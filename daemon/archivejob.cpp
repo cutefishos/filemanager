@@ -72,7 +72,23 @@ static void removeFile(const std::string &path)
 // A rename that never replaces an existing file.
 static bool renameNoReplace(const std::string &from, const std::string &to)
 {
-    return ::renameat2(AT_FDCWD, from.c_str(), AT_FDCWD, to.c_str(), RENAME_NOREPLACE) == 0;
+    if (::renameat2(AT_FDCWD, from.c_str(), AT_FDCWD, to.c_str(), RENAME_NOREPLACE) == 0)
+        return true;
+
+    // FUSE filesystems such as ntfs-3g reject rename flags with EINVAL.
+    if (errno != EINVAL && errno != ENOSYS && errno != EOPNOTSUPP)
+        return false;
+
+    struct stat st;
+    if (::lstat(to.c_str(), &st) == 0) {
+        errno = EEXIST;
+        return false;
+    }
+
+    if (errno != ENOENT)
+        return false;
+
+    return ::rename(from.c_str(), to.c_str()) == 0;
 }
 
 // Moves from into folder under name, or the first free numbered form of it
