@@ -4,6 +4,7 @@
 #include "core/dsstore.h"
 
 #include "base/file.h"
+#include "base/strings.h"
 
 #include <algorithm>
 #include <cmath>
@@ -405,10 +406,8 @@ static AliasTarget aliasTarget(std::string_view alias)
 
 static bool isImageName(const std::string& name)
 {
-    std::string lower = name;
-    std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return char(std::tolower(c)); });
     for (const char* suffix : {".png", ".tif", ".tiff", ".jpg", ".jpeg", ".gif", ".bmp", ".heic"}) {
-        if (lower.ends_with(suffix))
+        if (base::strings::endsWith(name, suffix, base::strings::CaseSensitivity::Insensitive))
             return true;
     }
     return false;
