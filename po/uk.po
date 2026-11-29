@@ -1,0 +1,1327 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: cutefish-filemanager\n"
+"Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
+"POT-Creation-Date: 2026-11-22 18:34+0800\n"
+"PO-Revision-Date: 2026-11-29 12:00+0800\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: daemon/archivejob.cpp
+msgid "Unknown ZIP error"
+msgstr "Невідома помилка ZIP"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected RAR archives are not supported"
+msgstr "Захищені паролем архіви RAR не підтримуються"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected 7z archives are not supported"
+msgstr "Захищені паролем архіви 7z не підтримуються"
+
+#: daemon/archivejob.cpp
+msgid "This kind of ZIP encryption is not supported"
+msgstr "Цей тип шифрування ZIP не підтримується"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected archives of this format are not supported"
+msgstr "Захищені паролем архіви цього формату не підтримуються"
+
+#: daemon/archivejob.cpp
+msgid "Unknown archive error"
+msgstr "Невідома помилка архіву"
+
+#: daemon/archivejob.cpp
+msgid "Could not allocate memory for the archive"
+msgstr "Не вдалося виділити пам’ять для архіву"
+
+#: daemon/archivejob.cpp
+msgid "The first part of this multi-part archive is missing"
+msgstr "Бракує першої частини цього багатотомного архіву"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The source no longer exists: {path}"
+msgstr "Джерело більше не існує: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not read symbolic link: {path}"
+msgstr "Не вдалося прочитати символьне посилання: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The source is not a regular file: {path}"
+msgstr "Джерело не є звичайним файлом: {path}"
+
+#: daemon/archivejob.cpp
+msgid "No files were selected"
+msgstr "Не вибрано жодного файлу"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The destination folder does not exist: {path}"
+msgstr "Тека призначення не існує: {path}"
+
+#: daemon/archivejob.cpp
+msgid "Could not allocate memory for symbolic link"
+msgstr "Не вдалося виділити пам’ять для символьного посилання"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create {path}"
+msgstr "Не вдалося створити {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create {path}: {error}"
+msgstr "Не вдалося створити {path}: {error}"
+
+#: daemon/archivejob.cpp
+msgid "Only one archive can be extracted at a time"
+msgstr "Одночасно можна розпаковувати лише один архів"
+
+#: daemon/archivejob.cpp
+msgid "Unrecognized archive format"
+msgstr "Нерозпізнаний формат архіву"
+
+#: daemon/archivejob.cpp
+msgid "Could not create a temporary extraction folder"
+msgstr "Не вдалося створити тимчасову теку для розпакування"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Unsafe path in archive: {path}"
+msgstr "Небезпечний шлях в архіві: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Hard links in archives are not supported: {path}"
+msgstr "Жорсткі посилання в архівах не підтримуються: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Invalid symbolic link path in archive: {path}"
+msgstr "Недійсний шлях символьного посилання в архіві: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Invalid symbolic link target: {path}"
+msgstr "Недійсна ціль символьного посилання: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Special files in archives are not supported: {path}"
+msgstr "Спеціальні файли в архівах не підтримуються: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create the parent folder for {path}"
+msgstr "Не вдалося створити батьківську теку для {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not write {path}: {error}"
+msgstr "Не вдалося записати {path}: {error}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Symbolic link parent in archive: {path}"
+msgstr "Символьне посилання як батьківський елемент в архіві: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Duplicate path in archive: {path}"
+msgstr "Повторюваний шлях в архіві: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not restore symbolic link: {path}"
+msgstr "Не вдалося відновити символьне посилання: {path}"
+
+#: daemon/fileoperationsservice.cpp
+msgid "The task could not be published"
+msgstr "Не вдалося опублікувати завдання"
+
+#: mountd/apfs.cpp mountd/hfsplus.cpp
+msgid "The volume in the disk image is damaged."
+msgstr "Том в образі диска пошкоджено."
+
+#: mountd/apfs.cpp mountd/diskimagebackend.cpp
+msgid "The disk image holds no volume that can be opened."
+msgstr "Образ диска не містить тому, який можна відкрити."
+
+#: mountd/apfs.cpp mountd/diskimage.cpp
+msgid "Encrypted disk images cannot be opened."
+msgstr "Зашифровані образи дисків неможливо відкрити."
+
+#: mountd/diskimage.cpp
+msgid "The file is not a disk image that can be opened."
+msgstr "Файл не є образом диска, який можна відкрити."
+
+#: mountd/diskimage.cpp
+msgid "Sparse disk images cannot be opened."
+msgstr "Розріджені образи дисків неможливо відкрити."
+
+#: mountd/diskimage.cpp
+msgid "Disk images split into several files cannot be opened."
+msgstr "Образи дисків, розділені на кілька файлів, неможливо відкрити."
+
+#: mountd/diskimage.cpp
+msgid "The disk image is damaged."
+msgstr "Образ диска пошкоджено."
+
+#: mountd/diskimage.cpp
+msgid "The disk image uses a compression that cannot be read."
+msgstr "Образ диска використовує стиснення, яке неможливо прочитати."
+
+#: mountd/fusemount.cpp
+#, python-brace-format
+msgid "Cannot create {path}"
+msgstr "Неможливо створити {path}"
+
+#: mountd/fusemount.cpp
+msgid "Cannot start the FUSE session"
+msgstr "Неможливо запустити сеанс FUSE"
+
+#: mountd/fusemount.cpp
+#, python-brace-format
+msgid "Cannot mount {path}"
+msgstr "Неможливо змонтувати {path}"
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "“{path}” is not an absolute path."
+msgstr "«{path}» не є абсолютним шляхом."
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "“{location}” is not a location that can be connected to."
+msgstr "«{location}» не є розташуванням, до якого можна під’єднатися."
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "Already connecting to “{location}”."
+msgstr "Під’єднання до «{location}» уже триває."
+
+#: mountd/mtpbackend.cpp
+msgid "The device could not be opened. Unplug it and connect it again."
+msgstr "Не вдалося відкрити пристрій. Від’єднайте його та під’єднайте знову."
+
+#: mountd/mtpbackend.cpp
+msgid "The device's files are not available. Unlock it and allow access to its data on its screen; if that does not help, choose file transfer in its USB settings."
+msgstr "Файли пристрою недоступні. Розблокуйте його та дозвольте доступ до даних на його екрані; якщо це не допоможе, виберіть передавання файлів у його налаштуваннях USB."
+
+#: mountd/sftpbackend.cpp
+msgid "Cannot start an SSH session"
+msgstr "Неможливо запустити сеанс SSH"
+
+#: mountd/smbbackend.cpp
+msgid "The share does not exist."
+msgstr "Спільний ресурс не існує."
+
+#: mountd/smbbackend.cpp
+msgid "The server could not be reached."
+msgstr "Не вдалося зв’язатися із сервером."
+
+#: src/app/dialogs.cpp src/model/foldermodel.cpp
+msgid "Delete"
+msgstr "Видалити"
+
+#: src/app/dialogs.cpp
+msgid "Do you want to delete it permanently?"
+msgstr "Видалити його остаточно?"
+
+#: src/app/dialogs.cpp src/model/foldermodel.cpp
+msgid "Empty Trash"
+msgstr "Очистити смітник"
+
+#: src/app/dialogs.cpp
+msgid "Do you want to permanently delete all files from the Trash?"
+msgstr "Остаточно видалити всі файли зі смітника?"
+
+#: src/app/dialogs.cpp
+msgid "Run Program"
+msgstr "Запуск програми"
+
+#: src/app/dialogs.cpp
+#, python-brace-format
+msgid "“{name}” is a program. Only run it if you trust where it came from."
+msgstr "«{name}» — це програма. Запускайте її, лише якщо довіряєте її джерелу."
+
+#: src/app/dialogs.cpp
+msgid "Run"
+msgstr "Запустити"
+
+#: src/chooser/chooserwindow.cpp src/model/places.cpp src/views/sidebar.cpp
+msgid "Favorites"
+msgstr "Обране"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Save As:"
+msgstr "Зберегти як:"
+
+#: src/chooser/chooserwindow.cpp
+msgid "File Type:"
+msgstr "Тип файлу:"
+
+#: src/chooser/chooserwindow.cpp src/model/foldermodel.cpp
+msgid "New Folder"
+msgstr "Нова тека"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/archivepassworddialog.cpp
+#: src/dialogs/openwithdialog.cpp src/dialogs/serverdialogs.cpp
+#: src/dialogs/unlockdialog.cpp
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Replace File?"
+msgstr "Замінити файл?"
+
+#: src/chooser/chooserwindow.cpp
+#, python-brace-format
+msgid "“{name}” already exists. Replace it?"
+msgstr "«{name}» уже існує. Замінити його?"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/iotaskdialog.cpp
+msgid "Replace"
+msgstr "Замінити"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Device unavailable"
+msgstr "Пристрій недоступний"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/iotaskdialog.cpp
+#: src/views/sidebar.cpp
+msgid "Close"
+msgstr "Закрити"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Folder name"
+msgstr "Назва теки"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Create"
+msgstr "Створити"
+
+#: src/chooser/filechooser.cpp
+msgid "Save File"
+msgstr "Зберегти файл"
+
+#: src/chooser/filechooser.cpp src/dialogs/openwithdialog.cpp
+#: src/model/foldermodel.cpp
+msgid "Open"
+msgstr "Відкрити"
+
+#: src/chooser/filechooser.cpp
+msgid "Save"
+msgstr "Зберегти"
+
+#: src/chooser/filechooser.cpp
+msgid "Select Folder"
+msgstr "Вибрати теку"
+
+#: src/chooser/filechooser.cpp
+msgid "Select a file"
+msgstr "Виберіть файл"
+
+#: src/chooser/filechooser.cpp
+#, python-brace-format
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "Вибрано {n} елемент"
+msgstr[1] "Вибрано {n} елементи"
+msgstr[2] "Вибрано {n} елементів"
+
+#: src/chooser/filechooser.cpp
+msgid "This folder is unavailable or cannot be read."
+msgstr "Ця тека недоступна або її неможливо прочитати."
+
+#: src/chooser/filechooser.cpp
+msgid "The folder could not be created. Choose another name."
+msgstr "Не вдалося створити теку. Виберіть іншу назву."
+
+#: src/chooser/filechooser.cpp
+msgid "Enter a file name without slashes."
+msgstr "Введіть назву файлу без скісних рисок."
+
+#: src/chooser/filechooser.cpp
+msgid "You do not have permission to save here."
+msgstr "У вас немає дозволу на збереження тут."
+
+#: src/chooser/filechooser.cpp
+msgid "Choose a local file or folder."
+msgstr "Виберіть локальний файл або теку."
+
+#: src/chooser/filechooser.cpp
+msgid "The selected item is no longer available."
+msgstr "Вибраний елемент більше не доступний."
+
+#: src/chooser/filechooser.cpp
+msgid "Select folders only."
+msgstr "Вибирайте лише теки."
+
+#: src/chooser/filechooser.cpp
+msgid "Select files only."
+msgstr "Вибирайте лише файли."
+
+#: src/chooser/filechooser.cpp
+msgid "Select a file to open."
+msgstr "Виберіть файл, щоб відкрити."
+
+#: src/chooser/filechooser.cpp
+msgid "A suggested file name is invalid."
+msgstr "Запропонована назва файлу недійсна."
+
+#: src/chooser/filechooser.cpp
+msgid "No file names were provided."
+msgstr "Не надано жодної назви файлу."
+
+#: src/core/dates.cpp
+msgid "Now"
+msgstr "Зараз"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} хвилину тому"
+msgstr[1] "{n} хвилини тому"
+msgstr[2] "{n} хвилин тому"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} годину тому"
+msgstr[1] "{n} години тому"
+msgstr[2] "{n} годин тому"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} день тому"
+msgstr[1] "{n} дні тому"
+msgstr[2] "{n} днів тому"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "Today at {time}"
+msgstr "Сьогодні о {time}"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "Yesterday at {time}"
+msgstr "Учора о {time}"
+
+#: src/core/mounts.cpp
+msgid "No session bus"
+msgstr "Немає сеансової шини"
+
+#: src/core/standardfolders.cpp src/views/folderwindow.cpp
+msgid "Home"
+msgstr "Домівка"
+
+#: src/core/standardfolders.cpp src/desktop/desktopwindow.cpp
+msgid "Desktop"
+msgstr "Стільниця"
+
+#: src/core/standardfolders.cpp
+msgid "Documents"
+msgstr "Документи"
+
+#: src/core/standardfolders.cpp
+msgid "Downloads"
+msgstr "Завантаження"
+
+#: src/core/standardfolders.cpp
+msgid "Music"
+msgstr "Музика"
+
+#: src/core/standardfolders.cpp
+msgid "Pictures"
+msgstr "Зображення"
+
+#: src/core/standardfolders.cpp
+msgid "Videos"
+msgstr "Відео"
+
+#: src/core/standardfolders.cpp
+msgid "Templates"
+msgstr "Шаблони"
+
+#: src/core/standardfolders.cpp
+msgid "Public"
+msgstr "Загальнодоступні"
+
+#: src/core/standardfolders.cpp
+msgid "Applications"
+msgstr "Застосунки"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "File"
+msgstr "Файл"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "New Window"
+msgstr "Нове вікно"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "Edit"
+msgstr "Редагування"
+
+#: src/desktop/desktopwindow.cpp src/views/foldermenu.cpp
+#: src/views/folderwindow.cpp
+msgid "Select All"
+msgstr "Вибрати все"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "View"
+msgstr "Вигляд"
+
+#: src/dialogs/archivepassworddialog.cpp
+#, python-brace-format
+msgid "The password for “{name}” is incorrect. Try again."
+msgstr "Пароль для «{name}» неправильний. Спробуйте ще раз."
+
+#: src/dialogs/archivepassworddialog.cpp
+#, python-brace-format
+msgid "Enter the password to extract “{name}”."
+msgstr "Введіть пароль, щоб розпакувати «{name}»."
+
+#: src/dialogs/archivepassworddialog.cpp src/dialogs/serverdialogs.cpp
+msgid "Password"
+msgstr "Пароль"
+
+#: src/dialogs/archivepassworddialog.cpp
+msgid "Extract"
+msgstr "Розпакувати"
+
+#: src/dialogs/archivepassworddialog.cpp
+msgid "Password Required"
+msgstr "Потрібен пароль"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Replace Item"
+msgstr "Заміна елемента"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "An older item named “{name}” already exists in this location."
+msgstr "У цьому розташуванні вже є старіший елемент із назвою «{name}»."
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "A newer item named “{name}” already exists in this location."
+msgstr "У цьому розташуванні вже є новіший елемент із назвою «{name}»."
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "An item named “{name}” already exists in this location."
+msgstr "У цьому розташуванні вже є елемент із назвою «{name}»."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the link you’re creating?"
+msgstr "Замінити його посиланням, яке ви створюєте?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re moving?"
+msgstr "Замінити його новішим елементом, який ви переміщуєте?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re moving?"
+msgstr "Замінити його старішим елементом, який ви переміщуєте?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re moving?"
+msgstr "Замінити його елементом, який ви переміщуєте?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re restoring?"
+msgstr "Замінити його новішим елементом, який ви відновлюєте?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re restoring?"
+msgstr "Замінити його старішим елементом, який ви відновлюєте?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re restoring?"
+msgstr "Замінити його елементом, який ви відновлюєте?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re copying?"
+msgstr "Замінити його новішим елементом, який ви копіюєте?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re copying?"
+msgstr "Замінити його старішим елементом, який ви копіюєте?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re copying?"
+msgstr "Замінити його елементом, який ви копіюєте?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Apply to All"
+msgstr "Застосувати до всіх"
+
+#: src/dialogs/iotaskdialog.cpp src/dialogs/progressrow.cpp
+msgid "Stop"
+msgstr "Зупинити"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Skip"
+msgstr "Пропустити"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Keep Both"
+msgstr "Залишити обидва"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Modifying “{name}” requires an administrator name and password."
+msgstr "Щоб змінити «{name}», потрібні ім’я та пароль адміністратора."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Authenticate"
+msgstr "Автентифікувати"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Copying “{name}” to “{destination}”"
+msgstr "Копіювання «{name}» до «{destination}»"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Copying {n} item to “{destination}”"
+msgid_plural "Copying {n} items to “{destination}”"
+msgstr[0] "Копіювання {n} елемента до «{destination}»"
+msgstr[1] "Копіювання {n} елементів до «{destination}»"
+msgstr[2] "Копіювання {n} елементів до «{destination}»"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving “{name}” to “{destination}”"
+msgstr "Переміщення «{name}» до «{destination}»"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving {n} item to “{destination}”"
+msgid_plural "Moving {n} items to “{destination}”"
+msgstr[0] "Переміщення {n} елемента до «{destination}»"
+msgstr[1] "Переміщення {n} елементів до «{destination}»"
+msgstr[2] "Переміщення {n} елементів до «{destination}»"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving “{name}” to Trash"
+msgstr "Переміщення «{name}» до смітника"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving {n} item to Trash"
+msgid_plural "Moving {n} items to Trash"
+msgstr[0] "Переміщення {n} елемента до смітника"
+msgstr[1] "Переміщення {n} елементів до смітника"
+msgstr[2] "Переміщення {n} елементів до смітника"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Restoring “{name}”"
+msgstr "Відновлення «{name}»"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Restoring {n} item"
+msgid_plural "Restoring {n} items"
+msgstr[0] "Відновлення {n} елемента"
+msgstr[1] "Відновлення {n} елементів"
+msgstr[2] "Відновлення {n} елементів"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Deleting “{name}”"
+msgstr "Видалення «{name}»"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Deleting {n} item"
+msgid_plural "Deleting {n} items"
+msgstr[0] "Видалення {n} елемента"
+msgstr[1] "Видалення {n} елементів"
+msgstr[2] "Видалення {n} елементів"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Emptying Trash"
+msgstr "Очищення смітника"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Renaming “{name}” to “{destination}”"
+msgstr "Перейменування «{name}» на «{destination}»"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Creating “{name}”"
+msgstr "Створення «{name}»"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Creating links in “{destination}”"
+msgstr "Створення посилань у «{destination}»"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Compressing to “{destination}”"
+msgstr "Стиснення до «{destination}»"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Extracting to “{destination}”"
+msgstr "Розпакування до «{destination}»"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Preparing…"
+msgstr "Підготовка…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "About a second remaining"
+msgstr "Залишилося близько секунди"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "About {n} second remaining"
+msgid_plural "About {n} seconds remaining"
+msgstr[0] "Залишилося близько {n} секунди"
+msgstr[1] "Залишилося близько {n} секунд"
+msgstr[2] "Залишилося близько {n} секунд"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "About a minute remaining"
+msgstr "Залишилося близько хвилини"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "About {n} minute remaining"
+msgid_plural "About {n} minutes remaining"
+msgstr[0] "Залишилося близько {n} хвилини"
+msgstr[1] "Залишилося близько {n} хвилин"
+msgstr[2] "Залишилося близько {n} хвилин"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Stopping…"
+msgstr "Зупинення…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Waiting for your choice"
+msgstr "Очікування на ваш вибір"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Finishing…"
+msgstr "Завершення…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Working…"
+msgstr "Виконується…"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Working on “{name}”…"
+msgstr "Обробка «{name}»…"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{processed} of {total}"
+msgstr "{processed} з {total}"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{processed} of {n} item"
+msgid_plural "{processed} of {n} items"
+msgstr[0] "{processed} з {n} елемента"
+msgstr[1] "{processed} з {n} елементів"
+msgstr[2] "{processed} з {n} елементів"
+
+#. TRANSLATORS: progress and the time left, such as "3 of 10 items — About a minute remaining".
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{amount} — {remaining}"
+msgstr "{amount} — {remaining}"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "“{name}” already exists in this location."
+msgstr "«{name}» уже існує в цьому розташуванні."
+
+#: src/dialogs/openwithdialog.cpp
+msgid "Open With"
+msgstr "Відкрити за допомогою"
+
+#: src/dialogs/openwithdialog.cpp
+msgid "No applications"
+msgstr "Немає застосунків"
+
+#: src/dialogs/openwithdialog.cpp
+msgid "Set as default"
+msgstr "Зробити типовим"
+
+#: src/dialogs/propertiesdialog.cpp src/model/foldermodel.cpp
+msgid "Properties"
+msgstr "Властивості"
+
+#: src/dialogs/propertiesdialog.cpp
+#, python-brace-format
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} файл"
+msgstr[1] "{n} файли"
+msgstr[2] "{n} файлів"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Type:"
+msgstr "Тип:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Location:"
+msgstr "Розташування:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Size:"
+msgstr "Розмір:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Calculating…"
+msgstr "Обчислення…"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Created:"
+msgstr "Створено:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Modified:"
+msgstr "Змінено:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Accessed:"
+msgstr "Відкрито:"
+
+#. TRANSLATORS: example addresses; keep the two addresses as they are.
+#: src/dialogs/serverdialogs.cpp
+msgid "smb://server/share or sftp://user@server"
+msgstr "smb://server/share або sftp://user@server"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Recent Servers"
+msgstr "Недавні сервери"
+
+#: src/dialogs/serverdialogs.cpp src/views/sidebar.cpp
+msgid "Connect"
+msgstr "Під’єднатися"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Connect to Server"
+msgstr "Під’єднання до сервера"
+
+#: src/dialogs/serverdialogs.cpp
+#, python-brace-format
+msgid "The name or password for “{address}” is incorrect. Try again."
+msgstr "Ім’я або пароль для «{address}» неправильні. Спробуйте ще раз."
+
+#: src/dialogs/serverdialogs.cpp
+#, python-brace-format
+msgid "Enter your name and password for “{address}”."
+msgstr "Введіть своє ім’я та пароль для «{address}»."
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Registered user"
+msgstr "Зареєстрований користувач"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Guest"
+msgstr "Гість"
+
+#: src/dialogs/serverdialogs.cpp
+msgctxt "user name"
+msgid "Name"
+msgstr "Ім’я"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Domain (optional)"
+msgstr "Домен (необов’язково)"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Remember this password"
+msgstr "Запам’ятати цей пароль"
+
+#: src/dialogs/unlockdialog.cpp
+#, python-brace-format
+msgid "Enter the passphrase to unlock “{name}”."
+msgstr "Введіть парольну фразу, щоб розблокувати «{name}»."
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Passphrase"
+msgstr "Парольна фраза"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock"
+msgstr "Розблокувати"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlocking…"
+msgstr "Розблокування…"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock failed."
+msgstr "Не вдалося розблокувати."
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock Volume"
+msgstr "Розблокування тому"
+
+#: src/model/foldermodel.cpp src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} елемент"
+msgstr[1] "{n} елементи"
+msgstr[2] "{n} елементів"
+
+#: src/model/foldermodel.cpp
+msgid "Folder"
+msgstr "Тека"
+
+#: src/model/foldermodel.cpp
+msgid "Application"
+msgstr "Застосунок"
+
+#: src/model/foldermodel.cpp src/model/places.cpp src/views/folderwindow.cpp
+msgid "Trash"
+msgstr "Смітник"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "New Folder"
+msgstr "Нова тека"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "New Text"
+msgstr "Новий текст"
+
+#: src/model/foldermodel.cpp
+msgid "Only local files can be compressed."
+msgstr "Стискати можна лише локальні файли."
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "Archive"
+msgstr "Архів"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "Extracted"
+msgstr "Розпаковане"
+
+#: src/model/foldermodel.cpp
+msgid "Compressing canceled."
+msgstr "Стиснення скасовано."
+
+#: src/model/foldermodel.cpp
+msgid "Extracting canceled."
+msgstr "Розпакування скасовано."
+
+#: src/model/foldermodel.cpp
+msgid "Open with"
+msgstr "Відкрити за допомогою"
+
+#: src/model/foldermodel.cpp
+msgid "Show in Enclosing Folder"
+msgstr "Показати в теці, що містить"
+
+#: src/model/foldermodel.cpp
+msgid "Compress"
+msgstr "Стиснути"
+
+#: src/model/foldermodel.cpp
+msgid "Cut"
+msgstr "Вирізати"
+
+#: src/model/foldermodel.cpp
+msgid "Copy"
+msgstr "Копіювати"
+
+#: src/model/foldermodel.cpp
+msgid "Paste"
+msgstr "Вставити"
+
+#: src/model/foldermodel.cpp
+msgid "New Text"
+msgstr "Новий текстовий файл"
+
+#: src/model/foldermodel.cpp
+msgid "Move To Trash"
+msgstr "Перемістити до смітника"
+
+#: src/model/foldermodel.cpp
+msgid "Rename"
+msgstr "Перейменувати"
+
+#: src/model/foldermodel.cpp
+msgid "Open in Terminal"
+msgstr "Відкрити в терміналі"
+
+#: src/model/foldermodel.cpp
+msgid "Set as Wallpaper"
+msgstr "Зробити шпалерами"
+
+#: src/model/foldermodel.cpp
+msgid "Change background"
+msgstr "Змінити тло"
+
+#: src/model/foldermodel.cpp
+msgid "Restore"
+msgstr "Відновити"
+
+#: src/model/foldermodel.cpp
+msgid "Show Hidden Files"
+msgstr "Показати приховані файли"
+
+#: src/model/foldermodel.cpp src/views/pathbar.cpp src/views/sidebar.cpp
+msgid "Open In New Window"
+msgstr "Відкрити в новому вікні"
+
+#: src/model/foldermodel.cpp src/views/folderwindow.cpp src/views/pathbar.cpp
+#: src/views/sidebar.cpp
+msgid "Open In New Tab"
+msgstr "Відкрити в новій вкладці"
+
+#: src/model/foldermodel.cpp
+msgid "Undo"
+msgstr "Скасувати дію"
+
+#: src/model/foldermodel.cpp
+msgid "Redo"
+msgstr "Повторити"
+
+#: src/model/foldermodel.cpp
+#, python-brace-format
+msgid "Compress “{name}”"
+msgstr "Стиснути «{name}»"
+
+#: src/model/foldermodel.cpp
+msgid "Compress Items"
+msgstr "Стиснути елементи"
+
+#: src/model/foldermodel.cpp
+msgid "Hide Hidden Files"
+msgstr "Сховати приховані файли"
+
+#: src/model/pathbarmodel.cpp src/model/places.cpp
+msgid "Computer"
+msgstr "Комп’ютер"
+
+#: src/model/places.cpp
+msgid "Locations"
+msgstr "Розташування"
+
+#: src/model/places.cpp
+msgid "Internal Drives"
+msgstr "Внутрішні накопичувачі"
+
+#: src/model/places.cpp
+msgid "Network"
+msgstr "Мережа"
+
+#: src/model/places.cpp
+#, python-brace-format
+msgid "“{address}” is not a server address. Enter one such as smb://server/share or sftp://user@server."
+msgstr "«{address}» не є адресою сервера. Введіть адресу на зразок smb://server/share або sftp://user@server."
+
+#: src/model/places.cpp
+msgid "It is in use. Close the files open there and try again."
+msgstr "Він використовується. Закрийте відкриті там файли й спробуйте ще раз."
+
+#: src/ops/operations.cpp
+msgid "The file operations service stopped."
+msgstr "Служба файлових операцій зупинилася."
+
+#: src/ops/operations.cpp
+msgid "The session bus cannot be reached."
+msgstr "Не вдається зв’язатися із сеансовою шиною."
+
+#: src/preview/previewcontroller.cpp
+msgid "Preview is unavailable for this location."
+msgstr "Попередній перегляд недоступний для цього розташування."
+
+#: src/preview/previewcontroller.cpp
+msgid "This file is no longer available."
+msgstr "Цей файл більше не доступний."
+
+#. TRANSLATORS: the shown file's place among those previewed, such as "3 of 10".
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{index} of {count}"
+msgstr "{index} з {count}"
+
+#. TRANSLATORS: on a previewed font file. "Install" adds the font to the user's fonts, "Remove" takes
+#. it out of them again, "Installed" says the font came with the system.
+#: src/preview/previewwindow.cpp
+msgid "Install"
+msgstr "Установити"
+
+#: src/preview/previewwindow.cpp
+msgid "Remove"
+msgstr "Вилучити"
+
+#: src/preview/previewwindow.cpp
+msgid "Installed"
+msgstr "Установлено"
+
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "Open with {application}"
+msgstr "Відкрити в {application}"
+
+#. TRANSLATORS: a folder's size and how many items it holds, such as "4 KB, 3 items".
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{size}, {count}"
+msgstr "{size}, {count}"
+
+#: src/preview/previewwindow.cpp
+msgid "The rest of this file is not shown."
+msgstr "Решту цього файлу не показано."
+
+#: src/preview/previewwindow.cpp
+msgid "This image could not be displayed."
+msgstr "Не вдалося показати це зображення."
+
+#: src/preview/previewwindow.cpp
+msgid "Quick Look"
+msgstr "Швидкий перегляд"
+
+#: src/views/foldermenu.cpp
+msgid "New Documents"
+msgstr "Нові документи"
+
+#. TRANSLATORS: the last item of the Open with submenu, which lists every application.
+#: src/views/foldermenu.cpp
+msgid "Other"
+msgstr "Інше"
+
+#: src/views/folderpage.cpp
+msgid "No Results"
+msgstr "Нічого не знайдено"
+
+#: src/views/folderpage.cpp
+#, python-brace-format
+msgid "Searching “{text}”"
+msgstr "Пошук «{text}»"
+
+#: src/views/folderwindow.cpp
+msgid "Search:"
+msgstr "Шукати в:"
+
+#. TRANSLATORS: the folder a search looks in, in quotation marks.
+#: src/views/folderwindow.cpp
+#, python-brace-format
+msgid "“{name}”"
+msgstr "«{name}»"
+
+#. TRANSLATORS: a button that empties the Trash.
+#: src/views/folderwindow.cpp
+msgid "Empty"
+msgstr "Очистити"
+
+#: src/views/folderwindow.cpp data/cutefish-filemanager.desktop
+msgid "Files"
+msgstr "Файли"
+
+#: src/views/folderwindow.cpp
+msgid "Close Tab"
+msgstr "Закрити вкладку"
+
+#: src/views/folderwindow.cpp
+msgid "Browses and organizes your files."
+msgstr "Переглядає та впорядковує ваші файли."
+
+#: src/views/folderwindow.cpp
+msgid "About Files"
+msgstr "Про застосунок «Файли»"
+
+#: src/views/folderwindow.cpp
+msgid "Hide Files"
+msgstr "Сховати «Файли»"
+
+#: src/views/folderwindow.cpp
+msgid "New Tab"
+msgstr "Нова вкладка"
+
+#: src/views/folderwindow.cpp
+msgid "Find"
+msgstr "Знайти"
+
+#: src/views/folderwindow.cpp
+msgid "Close Window"
+msgstr "Закрити вікно"
+
+#: src/views/folderwindow.cpp
+msgid "as Icons"
+msgstr "Значками"
+
+#: src/views/folderwindow.cpp
+msgid "as List"
+msgstr "Списком"
+
+#: src/views/folderwindow.cpp
+msgid "Sort By"
+msgstr "Сортувати за"
+
+#: src/views/folderwindow.cpp
+msgid "Refresh"
+msgstr "Оновити"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Name"
+msgstr "Назва"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Original Location"
+msgstr "Початкове розташування"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Date Deleted"
+msgstr "Дата видалення"
+
+#: src/views/folderwindow.cpp
+msgid "Date"
+msgstr "Дата"
+
+#: src/views/folderwindow.cpp
+msgid "Type"
+msgstr "Тип"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Size"
+msgstr "Розмір"
+
+#: src/views/folderwindow.cpp
+msgid "Go"
+msgstr "Перехід"
+
+#: src/views/folderwindow.cpp
+msgid "Back"
+msgstr "Назад"
+
+#: src/views/folderwindow.cpp
+msgid "Forward"
+msgstr "Вперед"
+
+#: src/views/folderwindow.cpp
+msgid "Enclosing Folder"
+msgstr "Батьківська тека"
+
+#: src/views/folderwindow.cpp
+msgid "Go to Location…"
+msgstr "Перейти до розташування…"
+
+#: src/views/folderwindow.cpp
+msgid "Connect to Server…"
+msgstr "Під’єднатися до сервера…"
+
+#: src/views/folderwindow.cpp
+msgid "Window"
+msgstr "Вікно"
+
+#: src/views/folderwindow.cpp
+msgid "Minimize"
+msgstr "Згорнути"
+
+#: src/views/folderwindow.cpp
+msgid "Zoom"
+msgstr "Масштабувати"
+
+#: src/views/folderwindow.cpp
+msgid "Show Previous Tab"
+msgstr "Показати попередню вкладку"
+
+#: src/views/folderwindow.cpp
+msgid "Show Next Tab"
+msgstr "Показати наступну вкладку"
+
+#: src/views/listview.cpp
+msgid "Date Modified"
+msgstr "Дата зміни"
+
+#: src/views/listview.cpp
+msgid "Kind"
+msgstr "Вид"
+
+#: src/views/pathbar.cpp
+msgid "Search or Enter Path"
+msgstr "Шукайте або введіть шлях"
+
+#: src/views/previewclient.cpp
+#, python-brace-format
+msgid "Could not open preview: {error}"
+msgstr "Не вдалося відкрити попередній перегляд: {error}"
+
+#: src/views/renameeditor.cpp
+msgid "Choose a name other than . or .."
+msgstr "Виберіть назву, відмінну від . або .."
+
+#: src/views/renameeditor.cpp
+msgid "Names cannot contain / or line breaks."
+msgstr "Назви не можуть містити / або розриви рядків."
+
+#: src/views/sidebar.cpp
+msgid "Remove from Favorites"
+msgstr "Вилучити з обраного"
+
+#: src/views/sidebar.cpp
+msgid "Eject"
+msgstr "Вийняти"
+
+#: src/views/sidebar.cpp
+msgid "Unmount"
+msgstr "Демонтувати"
+
+#: src/views/sidebar.cpp
+msgid "Server Identity Changed"
+msgstr "Ідентифікатор сервера змінився"
+
+#: src/views/sidebar.cpp
+msgid "Unknown Server"
+msgstr "Невідомий сервер"
+
+#: src/views/sidebar.cpp
+#, python-brace-format
+msgid "The identity of “{address}” is not the one it had before. Someone may be impersonating it. Connect only if its administrator changed its key."
+msgstr "Ідентифікатор «{address}» не такий, як раніше. Можливо, хтось видає себе за цей сервер. Під’єднуйтеся, лише якщо його адміністратор змінив ключ."
+
+#: src/views/sidebar.cpp
+#, python-brace-format
+msgid "The identity of “{address}” cannot be verified. Check that its key fingerprint is the one you expect before you connect."
+msgstr "Неможливо перевірити ідентифікатор «{address}». Перед під’єднанням переконайтеся, що відбиток його ключа саме той, на який ви очікуєте."
+
+#: src/views/sidebar.cpp
+msgid "Connect Anyway"
+msgstr "Однаково під’єднатися"
+
+#: src/views/sidebar.cpp
+msgid "Device operation failed"
+msgstr "Не вдалося виконати операцію з пристроєм"
+
+#: data/cutefish-filemanager.desktop
+msgid "File Manager"
+msgstr "Файловий менеджер"
+
+#: data/cutefish-filemanager.desktop
+msgid "Browse and manage your files"
+msgstr "Переглядайте свої файли та керуйте ними"

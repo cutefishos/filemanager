@@ -1,0 +1,1313 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: cutefish-filemanager\n"
+"Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
+"POT-Creation-Date: 2026-11-22 18:34+0800\n"
+"PO-Revision-Date: 2026-11-29 22:22+0800\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: daemon/archivejob.cpp
+msgid "Unknown ZIP error"
+msgstr "Onbekende ZIP-fout"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected RAR archives are not supported"
+msgstr "Met een wachtwoord beveiligde RAR-archieven worden niet ondersteund"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected 7z archives are not supported"
+msgstr "Met een wachtwoord beveiligde 7z-archieven worden niet ondersteund"
+
+#: daemon/archivejob.cpp
+msgid "This kind of ZIP encryption is not supported"
+msgstr "Dit soort ZIP-versleuteling wordt niet ondersteund"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected archives of this format are not supported"
+msgstr "Met een wachtwoord beveiligde archieven in deze indeling worden niet ondersteund"
+
+#: daemon/archivejob.cpp
+msgid "Unknown archive error"
+msgstr "Onbekende archieffout"
+
+#: daemon/archivejob.cpp
+msgid "Could not allocate memory for the archive"
+msgstr "Kan geen geheugen toewijzen voor het archief"
+
+#: daemon/archivejob.cpp
+msgid "The first part of this multi-part archive is missing"
+msgstr "Het eerste deel van dit meerdelige archief ontbreekt"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The source no longer exists: {path}"
+msgstr "De bron bestaat niet meer: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not read symbolic link: {path}"
+msgstr "Kan symbolische koppeling niet lezen: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The source is not a regular file: {path}"
+msgstr "De bron is geen gewoon bestand: {path}"
+
+#: daemon/archivejob.cpp
+msgid "No files were selected"
+msgstr "Er zijn geen bestanden geselecteerd"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The destination folder does not exist: {path}"
+msgstr "De doelmap bestaat niet: {path}"
+
+#: daemon/archivejob.cpp
+msgid "Could not allocate memory for symbolic link"
+msgstr "Kan geen geheugen toewijzen voor symbolische koppeling"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create {path}"
+msgstr "Kan {path} niet aanmaken"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create {path}: {error}"
+msgstr "Kan {path} niet aanmaken: {error}"
+
+#: daemon/archivejob.cpp
+msgid "Only one archive can be extracted at a time"
+msgstr "Er kan maar één archief tegelijk worden uitgepakt"
+
+#: daemon/archivejob.cpp
+msgid "Unrecognized archive format"
+msgstr "Onbekende archiefindeling"
+
+#: daemon/archivejob.cpp
+msgid "Could not create a temporary extraction folder"
+msgstr "Kan geen tijdelijke uitpakmap aanmaken"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Unsafe path in archive: {path}"
+msgstr "Onveilig pad in archief: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Hard links in archives are not supported: {path}"
+msgstr "Harde koppelingen in archieven worden niet ondersteund: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Invalid symbolic link path in archive: {path}"
+msgstr "Ongeldig pad van symbolische koppeling in archief: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Invalid symbolic link target: {path}"
+msgstr "Ongeldig doel van symbolische koppeling: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Special files in archives are not supported: {path}"
+msgstr "Speciale bestanden in archieven worden niet ondersteund: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create the parent folder for {path}"
+msgstr "Kan de bovenliggende map voor {path} niet aanmaken"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not write {path}: {error}"
+msgstr "Kan {path} niet schrijven: {error}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Symbolic link parent in archive: {path}"
+msgstr "Symbolische koppeling als bovenliggende map in archief: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Duplicate path in archive: {path}"
+msgstr "Dubbel pad in archief: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not restore symbolic link: {path}"
+msgstr "Kan symbolische koppeling niet herstellen: {path}"
+
+#: daemon/fileoperationsservice.cpp
+msgid "The task could not be published"
+msgstr "De taak kan niet worden gepubliceerd"
+
+#: mountd/apfs.cpp mountd/hfsplus.cpp
+msgid "The volume in the disk image is damaged."
+msgstr "Het volume in de schijfkopie is beschadigd."
+
+#: mountd/apfs.cpp mountd/diskimagebackend.cpp
+msgid "The disk image holds no volume that can be opened."
+msgstr "De schijfkopie bevat geen volume dat kan worden geopend."
+
+#: mountd/apfs.cpp mountd/diskimage.cpp
+msgid "Encrypted disk images cannot be opened."
+msgstr "Versleutelde schijfkopieën kunnen niet worden geopend."
+
+#: mountd/diskimage.cpp
+msgid "The file is not a disk image that can be opened."
+msgstr "Het bestand is geen schijfkopie die kan worden geopend."
+
+#: mountd/diskimage.cpp
+msgid "Sparse disk images cannot be opened."
+msgstr "Sparse schijfkopieën kunnen niet worden geopend."
+
+#: mountd/diskimage.cpp
+msgid "Disk images split into several files cannot be opened."
+msgstr "Schijfkopieën die over meerdere bestanden zijn verdeeld, kunnen niet worden geopend."
+
+#: mountd/diskimage.cpp
+msgid "The disk image is damaged."
+msgstr "De schijfkopie is beschadigd."
+
+#: mountd/diskimage.cpp
+msgid "The disk image uses a compression that cannot be read."
+msgstr "De schijfkopie gebruikt een compressie die niet kan worden gelezen."
+
+#: mountd/fusemount.cpp
+#, python-brace-format
+msgid "Cannot create {path}"
+msgstr "Kan {path} niet aanmaken"
+
+#: mountd/fusemount.cpp
+msgid "Cannot start the FUSE session"
+msgstr "Kan de FUSE-sessie niet starten"
+
+#: mountd/fusemount.cpp
+#, python-brace-format
+msgid "Cannot mount {path}"
+msgstr "Kan {path} niet koppelen"
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "“{path}” is not an absolute path."
+msgstr "“{path}” is geen absoluut pad."
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "“{location}” is not a location that can be connected to."
+msgstr "“{location}” is geen locatie waarmee verbinding kan worden gemaakt."
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "Already connecting to “{location}”."
+msgstr "Er wordt al verbinding gemaakt met “{location}”."
+
+#: mountd/mtpbackend.cpp
+msgid "The device could not be opened. Unplug it and connect it again."
+msgstr "Het apparaat kan niet worden geopend. Koppel het los en sluit het opnieuw aan."
+
+#: mountd/mtpbackend.cpp
+msgid "The device's files are not available. Unlock it and allow access to its data on its screen; if that does not help, choose file transfer in its USB settings."
+msgstr "De bestanden van het apparaat zijn niet beschikbaar. Ontgrendel het en sta toegang tot de gegevens toe op het scherm ervan; als dat niet helpt, kies je bestandsoverdracht in de USB-instellingen van het apparaat."
+
+#: mountd/sftpbackend.cpp
+msgid "Cannot start an SSH session"
+msgstr "Kan geen SSH-sessie starten"
+
+#: mountd/smbbackend.cpp
+msgid "The share does not exist."
+msgstr "De gedeelde map bestaat niet."
+
+#: mountd/smbbackend.cpp
+msgid "The server could not be reached."
+msgstr "De server is niet bereikbaar."
+
+#: src/app/dialogs.cpp src/model/foldermodel.cpp
+msgid "Delete"
+msgstr "Verwijderen"
+
+#: src/app/dialogs.cpp
+msgid "Do you want to delete it permanently?"
+msgstr "Wil je het definitief verwijderen?"
+
+#: src/app/dialogs.cpp src/model/foldermodel.cpp
+msgid "Empty Trash"
+msgstr "Prullenmand legen"
+
+#: src/app/dialogs.cpp
+msgid "Do you want to permanently delete all files from the Trash?"
+msgstr "Wil je alle bestanden in de prullenmand definitief verwijderen?"
+
+#: src/app/dialogs.cpp
+msgid "Run Program"
+msgstr "Programma uitvoeren"
+
+#: src/app/dialogs.cpp
+#, python-brace-format
+msgid "“{name}” is a program. Only run it if you trust where it came from."
+msgstr "“{name}” is een programma. Voer het alleen uit als je de herkomst vertrouwt."
+
+#: src/app/dialogs.cpp
+msgid "Run"
+msgstr "Uitvoeren"
+
+#: src/chooser/chooserwindow.cpp src/model/places.cpp src/views/sidebar.cpp
+msgid "Favorites"
+msgstr "Favorieten"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Save As:"
+msgstr "Bewaar als:"
+
+#: src/chooser/chooserwindow.cpp
+msgid "File Type:"
+msgstr "Bestandstype:"
+
+#: src/chooser/chooserwindow.cpp src/model/foldermodel.cpp
+msgid "New Folder"
+msgstr "Nieuwe map"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/archivepassworddialog.cpp
+#: src/dialogs/openwithdialog.cpp src/dialogs/serverdialogs.cpp
+#: src/dialogs/unlockdialog.cpp
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Replace File?"
+msgstr "Bestand vervangen?"
+
+#: src/chooser/chooserwindow.cpp
+#, python-brace-format
+msgid "“{name}” already exists. Replace it?"
+msgstr "“{name}” bestaat al. Vervangen?"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/iotaskdialog.cpp
+msgid "Replace"
+msgstr "Vervangen"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Device unavailable"
+msgstr "Apparaat niet beschikbaar"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/iotaskdialog.cpp
+#: src/views/sidebar.cpp
+msgid "Close"
+msgstr "Sluiten"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Folder name"
+msgstr "Mapnaam"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Create"
+msgstr "Aanmaken"
+
+#: src/chooser/filechooser.cpp
+msgid "Save File"
+msgstr "Bestand opslaan"
+
+#: src/chooser/filechooser.cpp src/dialogs/openwithdialog.cpp
+#: src/model/foldermodel.cpp
+msgid "Open"
+msgstr "Openen"
+
+#: src/chooser/filechooser.cpp
+msgid "Save"
+msgstr "Opslaan"
+
+#: src/chooser/filechooser.cpp
+msgid "Select Folder"
+msgstr "Map selecteren"
+
+#: src/chooser/filechooser.cpp
+msgid "Select a file"
+msgstr "Selecteer een bestand"
+
+#: src/chooser/filechooser.cpp
+#, python-brace-format
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n} onderdeel geselecteerd"
+msgstr[1] "{n} onderdelen geselecteerd"
+
+#: src/chooser/filechooser.cpp
+msgid "This folder is unavailable or cannot be read."
+msgstr "Deze map is niet beschikbaar of kan niet worden gelezen."
+
+#: src/chooser/filechooser.cpp
+msgid "The folder could not be created. Choose another name."
+msgstr "De map kan niet worden aangemaakt. Kies een andere naam."
+
+#: src/chooser/filechooser.cpp
+msgid "Enter a file name without slashes."
+msgstr "Voer een bestandsnaam zonder schuine strepen in."
+
+#: src/chooser/filechooser.cpp
+msgid "You do not have permission to save here."
+msgstr "Je hebt geen toestemming om hier op te slaan."
+
+#: src/chooser/filechooser.cpp
+msgid "Choose a local file or folder."
+msgstr "Kies een lokaal bestand of een lokale map."
+
+#: src/chooser/filechooser.cpp
+msgid "The selected item is no longer available."
+msgstr "Het geselecteerde onderdeel is niet meer beschikbaar."
+
+#: src/chooser/filechooser.cpp
+msgid "Select folders only."
+msgstr "Selecteer alleen mappen."
+
+#: src/chooser/filechooser.cpp
+msgid "Select files only."
+msgstr "Selecteer alleen bestanden."
+
+#: src/chooser/filechooser.cpp
+msgid "Select a file to open."
+msgstr "Selecteer een bestand om te openen."
+
+#: src/chooser/filechooser.cpp
+msgid "A suggested file name is invalid."
+msgstr "Een voorgestelde bestandsnaam is ongeldig."
+
+#: src/chooser/filechooser.cpp
+msgid "No file names were provided."
+msgstr "Er zijn geen bestandsnamen opgegeven."
+
+#: src/core/dates.cpp
+msgid "Now"
+msgstr "Nu"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} minuut geleden"
+msgstr[1] "{n} minuten geleden"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} uur geleden"
+msgstr[1] "{n} uur geleden"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} dag geleden"
+msgstr[1] "{n} dagen geleden"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "Today at {time}"
+msgstr "Vandaag om {time}"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "Yesterday at {time}"
+msgstr "Gisteren om {time}"
+
+#: src/core/mounts.cpp
+msgid "No session bus"
+msgstr "Geen sessiebus"
+
+#: src/core/standardfolders.cpp src/views/folderwindow.cpp
+msgid "Home"
+msgstr "Thuismap"
+
+#: src/core/standardfolders.cpp src/desktop/desktopwindow.cpp
+msgid "Desktop"
+msgstr "Bureaublad"
+
+#: src/core/standardfolders.cpp
+msgid "Documents"
+msgstr "Documenten"
+
+#: src/core/standardfolders.cpp
+msgid "Downloads"
+msgstr "Downloads"
+
+#: src/core/standardfolders.cpp
+msgid "Music"
+msgstr "Muziek"
+
+#: src/core/standardfolders.cpp
+msgid "Pictures"
+msgstr "Afbeeldingen"
+
+#: src/core/standardfolders.cpp
+msgid "Videos"
+msgstr "Video's"
+
+#: src/core/standardfolders.cpp
+msgid "Templates"
+msgstr "Sjablonen"
+
+#: src/core/standardfolders.cpp
+msgid "Public"
+msgstr "Openbaar"
+
+#: src/core/standardfolders.cpp
+msgid "Applications"
+msgstr "Apps"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "File"
+msgstr "Bestand"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "New Window"
+msgstr "Nieuw venster"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "Edit"
+msgstr "Bewerken"
+
+#: src/desktop/desktopwindow.cpp src/views/foldermenu.cpp
+#: src/views/folderwindow.cpp
+msgid "Select All"
+msgstr "Alles selecteren"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "View"
+msgstr "Weergave"
+
+#: src/dialogs/archivepassworddialog.cpp
+#, python-brace-format
+msgid "The password for “{name}” is incorrect. Try again."
+msgstr "Het wachtwoord voor “{name}” is onjuist. Probeer het opnieuw."
+
+#: src/dialogs/archivepassworddialog.cpp
+#, python-brace-format
+msgid "Enter the password to extract “{name}”."
+msgstr "Voer het wachtwoord in om “{name}” uit te pakken."
+
+#: src/dialogs/archivepassworddialog.cpp src/dialogs/serverdialogs.cpp
+msgid "Password"
+msgstr "Wachtwoord"
+
+#: src/dialogs/archivepassworddialog.cpp
+msgid "Extract"
+msgstr "Uitpakken"
+
+#: src/dialogs/archivepassworddialog.cpp
+msgid "Password Required"
+msgstr "Wachtwoord vereist"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Replace Item"
+msgstr "Onderdeel vervangen"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "An older item named “{name}” already exists in this location."
+msgstr "Er staat op deze locatie al een ouder onderdeel met de naam “{name}”."
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "A newer item named “{name}” already exists in this location."
+msgstr "Er staat op deze locatie al een nieuwer onderdeel met de naam “{name}”."
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "An item named “{name}” already exists in this location."
+msgstr "Er staat op deze locatie al een onderdeel met de naam “{name}”."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the link you’re creating?"
+msgstr "Wil je het vervangen door de koppeling die je aanmaakt?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re moving?"
+msgstr "Wil je het vervangen door het nieuwere onderdeel dat je verplaatst?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re moving?"
+msgstr "Wil je het vervangen door het oudere onderdeel dat je verplaatst?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re moving?"
+msgstr "Wil je het vervangen door het onderdeel dat je verplaatst?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re restoring?"
+msgstr "Wil je het vervangen door het nieuwere onderdeel dat je herstelt?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re restoring?"
+msgstr "Wil je het vervangen door het oudere onderdeel dat je herstelt?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re restoring?"
+msgstr "Wil je het vervangen door het onderdeel dat je herstelt?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re copying?"
+msgstr "Wil je het vervangen door het nieuwere onderdeel dat je kopieert?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re copying?"
+msgstr "Wil je het vervangen door het oudere onderdeel dat je kopieert?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re copying?"
+msgstr "Wil je het vervangen door het onderdeel dat je kopieert?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Apply to All"
+msgstr "Op alles toepassen"
+
+#: src/dialogs/iotaskdialog.cpp src/dialogs/progressrow.cpp
+msgid "Stop"
+msgstr "Stoppen"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Skip"
+msgstr "Overslaan"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Keep Both"
+msgstr "Beide behouden"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Modifying “{name}” requires an administrator name and password."
+msgstr "Voor het wijzigen van “{name}” zijn een beheerdersnaam en wachtwoord vereist."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Authenticate"
+msgstr "Authenticeren"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Copying “{name}” to “{destination}”"
+msgstr "“{name}” kopiëren naar “{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Copying {n} item to “{destination}”"
+msgid_plural "Copying {n} items to “{destination}”"
+msgstr[0] "{n} onderdeel kopiëren naar “{destination}”"
+msgstr[1] "{n} onderdelen kopiëren naar “{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving “{name}” to “{destination}”"
+msgstr "“{name}” verplaatsen naar “{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving {n} item to “{destination}”"
+msgid_plural "Moving {n} items to “{destination}”"
+msgstr[0] "{n} onderdeel verplaatsen naar “{destination}”"
+msgstr[1] "{n} onderdelen verplaatsen naar “{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving “{name}” to Trash"
+msgstr "“{name}” naar prullenmand verplaatsen"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving {n} item to Trash"
+msgid_plural "Moving {n} items to Trash"
+msgstr[0] "{n} onderdeel naar prullenmand verplaatsen"
+msgstr[1] "{n} onderdelen naar prullenmand verplaatsen"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Restoring “{name}”"
+msgstr "“{name}” herstellen"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Restoring {n} item"
+msgid_plural "Restoring {n} items"
+msgstr[0] "{n} onderdeel herstellen"
+msgstr[1] "{n} onderdelen herstellen"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Deleting “{name}”"
+msgstr "“{name}” verwijderen"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Deleting {n} item"
+msgid_plural "Deleting {n} items"
+msgstr[0] "{n} onderdeel verwijderen"
+msgstr[1] "{n} onderdelen verwijderen"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Emptying Trash"
+msgstr "Prullenmand legen"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Renaming “{name}” to “{destination}”"
+msgstr "“{name}” hernoemen naar “{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Creating “{name}”"
+msgstr "“{name}” aanmaken"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Creating links in “{destination}”"
+msgstr "Koppelingen aanmaken in “{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Compressing to “{destination}”"
+msgstr "Comprimeren naar “{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Extracting to “{destination}”"
+msgstr "Uitpakken naar “{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Preparing…"
+msgstr "Voorbereiden…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "About a second remaining"
+msgstr "Nog ongeveer een seconde"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "About {n} second remaining"
+msgid_plural "About {n} seconds remaining"
+msgstr[0] "Nog ongeveer {n} seconde"
+msgstr[1] "Nog ongeveer {n} seconden"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "About a minute remaining"
+msgstr "Nog ongeveer een minuut"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "About {n} minute remaining"
+msgid_plural "About {n} minutes remaining"
+msgstr[0] "Nog ongeveer {n} minuut"
+msgstr[1] "Nog ongeveer {n} minuten"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Stopping…"
+msgstr "Stoppen…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Waiting for your choice"
+msgstr "Wachten op je keuze"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Finishing…"
+msgstr "Afronden…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Working…"
+msgstr "Bezig…"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Working on “{name}”…"
+msgstr "Bezig met “{name}”…"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{processed} of {total}"
+msgstr "{processed} van {total}"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{processed} of {n} item"
+msgid_plural "{processed} of {n} items"
+msgstr[0] "{processed} van {n} onderdeel"
+msgstr[1] "{processed} van {n} onderdelen"
+
+#. TRANSLATORS: progress and the time left, such as "3 of 10 items — About a minute remaining".
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{amount} — {remaining}"
+msgstr "{amount} — {remaining}"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "“{name}” already exists in this location."
+msgstr "“{name}” bestaat al op deze locatie."
+
+#: src/dialogs/openwithdialog.cpp
+msgid "Open With"
+msgstr "Openen met"
+
+#: src/dialogs/openwithdialog.cpp
+msgid "No applications"
+msgstr "Geen apps"
+
+#: src/dialogs/openwithdialog.cpp
+msgid "Set as default"
+msgstr "Als standaard instellen"
+
+#: src/dialogs/propertiesdialog.cpp src/model/foldermodel.cpp
+msgid "Properties"
+msgstr "Eigenschappen"
+
+#: src/dialogs/propertiesdialog.cpp
+#, python-brace-format
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} bestand"
+msgstr[1] "{n} bestanden"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Type:"
+msgstr "Type:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Location:"
+msgstr "Locatie:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Size:"
+msgstr "Grootte:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Calculating…"
+msgstr "Berekenen…"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Created:"
+msgstr "Aangemaakt:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Modified:"
+msgstr "Gewijzigd:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Accessed:"
+msgstr "Geopend:"
+
+#. TRANSLATORS: example addresses; keep the two addresses as they are.
+#: src/dialogs/serverdialogs.cpp
+msgid "smb://server/share or sftp://user@server"
+msgstr "smb://server/share of sftp://user@server"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Recent Servers"
+msgstr "Recente servers"
+
+#: src/dialogs/serverdialogs.cpp src/views/sidebar.cpp
+msgid "Connect"
+msgstr "Verbinden"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Connect to Server"
+msgstr "Verbinden met server"
+
+#: src/dialogs/serverdialogs.cpp
+#, python-brace-format
+msgid "The name or password for “{address}” is incorrect. Try again."
+msgstr "De naam of het wachtwoord voor “{address}” is onjuist. Probeer het opnieuw."
+
+#: src/dialogs/serverdialogs.cpp
+#, python-brace-format
+msgid "Enter your name and password for “{address}”."
+msgstr "Voer je naam en wachtwoord in voor “{address}”."
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Registered user"
+msgstr "Geregistreerde gebruiker"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Guest"
+msgstr "Gast"
+
+#: src/dialogs/serverdialogs.cpp
+msgctxt "user name"
+msgid "Name"
+msgstr "Naam"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Domain (optional)"
+msgstr "Domein (optioneel)"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Remember this password"
+msgstr "Dit wachtwoord onthouden"
+
+#: src/dialogs/unlockdialog.cpp
+#, python-brace-format
+msgid "Enter the passphrase to unlock “{name}”."
+msgstr "Voer de wachtzin in om “{name}” te ontgrendelen."
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Passphrase"
+msgstr "Wachtzin"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock"
+msgstr "Ontgrendelen"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlocking…"
+msgstr "Ontgrendelen…"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock failed."
+msgstr "Ontgrendelen mislukt."
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock Volume"
+msgstr "Volume ontgrendelen"
+
+#: src/model/foldermodel.cpp src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} onderdeel"
+msgstr[1] "{n} onderdelen"
+
+#: src/model/foldermodel.cpp
+msgid "Folder"
+msgstr "Map"
+
+#: src/model/foldermodel.cpp
+msgid "Application"
+msgstr "App"
+
+#: src/model/foldermodel.cpp src/model/places.cpp src/views/folderwindow.cpp
+msgid "Trash"
+msgstr "Prullenmand"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "New Folder"
+msgstr "Nieuwe map"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "New Text"
+msgstr "Nieuwe tekst"
+
+#: src/model/foldermodel.cpp
+msgid "Only local files can be compressed."
+msgstr "Alleen lokale bestanden kunnen worden gecomprimeerd."
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "Archive"
+msgstr "Archief"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "Extracted"
+msgstr "Uitgepakt"
+
+#: src/model/foldermodel.cpp
+msgid "Compressing canceled."
+msgstr "Comprimeren geannuleerd."
+
+#: src/model/foldermodel.cpp
+msgid "Extracting canceled."
+msgstr "Uitpakken geannuleerd."
+
+#: src/model/foldermodel.cpp
+msgid "Open with"
+msgstr "Openen met"
+
+#: src/model/foldermodel.cpp
+msgid "Show in Enclosing Folder"
+msgstr "Tonen in bovenliggende map"
+
+#: src/model/foldermodel.cpp
+msgid "Compress"
+msgstr "Comprimeren"
+
+#: src/model/foldermodel.cpp
+msgid "Cut"
+msgstr "Knippen"
+
+#: src/model/foldermodel.cpp
+msgid "Copy"
+msgstr "Kopiëren"
+
+#: src/model/foldermodel.cpp
+msgid "Paste"
+msgstr "Plakken"
+
+#: src/model/foldermodel.cpp
+msgid "New Text"
+msgstr "Nieuwe tekst"
+
+#: src/model/foldermodel.cpp
+msgid "Move To Trash"
+msgstr "Naar prullenmand verplaatsen"
+
+#: src/model/foldermodel.cpp
+msgid "Rename"
+msgstr "Hernoemen"
+
+#: src/model/foldermodel.cpp
+msgid "Open in Terminal"
+msgstr "Openen in Terminal"
+
+#: src/model/foldermodel.cpp
+msgid "Set as Wallpaper"
+msgstr "Instellen als achtergrond"
+
+#: src/model/foldermodel.cpp
+msgid "Change background"
+msgstr "Achtergrond wijzigen"
+
+#: src/model/foldermodel.cpp
+msgid "Restore"
+msgstr "Terugzetten"
+
+#: src/model/foldermodel.cpp
+msgid "Show Hidden Files"
+msgstr "Verborgen bestanden tonen"
+
+#: src/model/foldermodel.cpp src/views/pathbar.cpp src/views/sidebar.cpp
+msgid "Open In New Window"
+msgstr "Openen in nieuw venster"
+
+#: src/model/foldermodel.cpp src/views/folderwindow.cpp src/views/pathbar.cpp
+#: src/views/sidebar.cpp
+msgid "Open In New Tab"
+msgstr "Openen in nieuw tabblad"
+
+#: src/model/foldermodel.cpp
+msgid "Undo"
+msgstr "Ongedaan maken"
+
+#: src/model/foldermodel.cpp
+msgid "Redo"
+msgstr "Opnieuw"
+
+#: src/model/foldermodel.cpp
+#, python-brace-format
+msgid "Compress “{name}”"
+msgstr "“{name}” comprimeren"
+
+#: src/model/foldermodel.cpp
+msgid "Compress Items"
+msgstr "Onderdelen comprimeren"
+
+#: src/model/foldermodel.cpp
+msgid "Hide Hidden Files"
+msgstr "Verborgen bestanden verbergen"
+
+#: src/model/pathbarmodel.cpp src/model/places.cpp
+msgid "Computer"
+msgstr "Computer"
+
+#: src/model/places.cpp
+msgid "Locations"
+msgstr "Locaties"
+
+#: src/model/places.cpp
+msgid "Internal Drives"
+msgstr "Interne schijven"
+
+#: src/model/places.cpp
+msgid "Network"
+msgstr "Netwerk"
+
+#: src/model/places.cpp
+#, python-brace-format
+msgid "“{address}” is not a server address. Enter one such as smb://server/share or sftp://user@server."
+msgstr "“{address}” is geen serveradres. Voer er een in zoals smb://server/share of sftp://user@server."
+
+#: src/model/places.cpp
+msgid "It is in use. Close the files open there and try again."
+msgstr "Het is in gebruik. Sluit de bestanden die daar geopend zijn en probeer het opnieuw."
+
+#: src/ops/operations.cpp
+msgid "The file operations service stopped."
+msgstr "De dienst voor bestandsbewerkingen is gestopt."
+
+#: src/ops/operations.cpp
+msgid "The session bus cannot be reached."
+msgstr "De sessiebus is niet bereikbaar."
+
+#: src/preview/previewcontroller.cpp
+msgid "Preview is unavailable for this location."
+msgstr "Voorvertoning is niet beschikbaar voor deze locatie."
+
+#: src/preview/previewcontroller.cpp
+msgid "This file is no longer available."
+msgstr "Dit bestand is niet meer beschikbaar."
+
+#. TRANSLATORS: the shown file's place among those previewed, such as "3 of 10".
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{index} of {count}"
+msgstr "{index} van {count}"
+
+#. TRANSLATORS: on a previewed font file. "Install" adds the font to the user's fonts, "Remove" takes
+#. it out of them again, "Installed" says the font came with the system.
+#: src/preview/previewwindow.cpp
+msgid "Install"
+msgstr "Installeren"
+
+#: src/preview/previewwindow.cpp
+msgid "Remove"
+msgstr "Verwijderen"
+
+#: src/preview/previewwindow.cpp
+msgid "Installed"
+msgstr "Geïnstalleerd"
+
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "Open with {application}"
+msgstr "Openen met {application}"
+
+#. TRANSLATORS: a folder's size and how many items it holds, such as "4 KB, 3 items".
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{size}, {count}"
+msgstr "{size}, {count}"
+
+#: src/preview/previewwindow.cpp
+msgid "The rest of this file is not shown."
+msgstr "De rest van dit bestand wordt niet getoond."
+
+#: src/preview/previewwindow.cpp
+msgid "This image could not be displayed."
+msgstr "Deze afbeelding kan niet worden weergegeven."
+
+#: src/preview/previewwindow.cpp
+msgid "Quick Look"
+msgstr "Snel bekijken"
+
+#: src/views/foldermenu.cpp
+msgid "New Documents"
+msgstr "Nieuwe documenten"
+
+#. TRANSLATORS: the last item of the Open with submenu, which lists every application.
+#: src/views/foldermenu.cpp
+msgid "Other"
+msgstr "Andere"
+
+#: src/views/folderpage.cpp
+msgid "No Results"
+msgstr "Geen resultaten"
+
+#: src/views/folderpage.cpp
+#, python-brace-format
+msgid "Searching “{text}”"
+msgstr "Zoeken naar “{text}”"
+
+#: src/views/folderwindow.cpp
+msgid "Search:"
+msgstr "Zoeken:"
+
+#. TRANSLATORS: the folder a search looks in, in quotation marks.
+#: src/views/folderwindow.cpp
+#, python-brace-format
+msgid "“{name}”"
+msgstr "“{name}”"
+
+#. TRANSLATORS: a button that empties the Trash.
+#: src/views/folderwindow.cpp
+msgid "Empty"
+msgstr "Legen"
+
+#: src/views/folderwindow.cpp data/cutefish-filemanager.desktop
+msgid "Files"
+msgstr "Bestanden"
+
+#: src/views/folderwindow.cpp
+msgid "Close Tab"
+msgstr "Tabblad sluiten"
+
+#: src/views/folderwindow.cpp
+msgid "Browses and organizes your files."
+msgstr "Bladert door en ordent je bestanden."
+
+#: src/views/folderwindow.cpp
+msgid "About Files"
+msgstr "Over Bestanden"
+
+#: src/views/folderwindow.cpp
+msgid "Hide Files"
+msgstr "Bestanden verbergen"
+
+#: src/views/folderwindow.cpp
+msgid "New Tab"
+msgstr "Nieuw tabblad"
+
+#: src/views/folderwindow.cpp
+msgid "Find"
+msgstr "Zoeken"
+
+#: src/views/folderwindow.cpp
+msgid "Close Window"
+msgstr "Venster sluiten"
+
+#: src/views/folderwindow.cpp
+msgid "as Icons"
+msgstr "als symbolen"
+
+#: src/views/folderwindow.cpp
+msgid "as List"
+msgstr "als lijst"
+
+#: src/views/folderwindow.cpp
+msgid "Sort By"
+msgstr "Sorteer op"
+
+#: src/views/folderwindow.cpp
+msgid "Refresh"
+msgstr "Vernieuwen"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Name"
+msgstr "Naam"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Original Location"
+msgstr "Oorspronkelijke locatie"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Date Deleted"
+msgstr "Verwijderd op"
+
+#: src/views/folderwindow.cpp
+msgid "Date"
+msgstr "Datum"
+
+#: src/views/folderwindow.cpp
+msgid "Type"
+msgstr "Type"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Size"
+msgstr "Grootte"
+
+#: src/views/folderwindow.cpp
+msgid "Go"
+msgstr "Ga"
+
+#: src/views/folderwindow.cpp
+msgid "Back"
+msgstr "Terug"
+
+#: src/views/folderwindow.cpp
+msgid "Forward"
+msgstr "Vooruit"
+
+#: src/views/folderwindow.cpp
+msgid "Enclosing Folder"
+msgstr "Bovenliggende map"
+
+#: src/views/folderwindow.cpp
+msgid "Go to Location…"
+msgstr "Ga naar locatie…"
+
+#: src/views/folderwindow.cpp
+msgid "Connect to Server…"
+msgstr "Verbinden met server…"
+
+#: src/views/folderwindow.cpp
+msgid "Window"
+msgstr "Venster"
+
+#: src/views/folderwindow.cpp
+msgid "Minimize"
+msgstr "Minimaliseren"
+
+#: src/views/folderwindow.cpp
+msgid "Zoom"
+msgstr "Zoomen"
+
+#: src/views/folderwindow.cpp
+msgid "Show Previous Tab"
+msgstr "Vorig tabblad tonen"
+
+#: src/views/folderwindow.cpp
+msgid "Show Next Tab"
+msgstr "Volgend tabblad tonen"
+
+#: src/views/listview.cpp
+msgid "Date Modified"
+msgstr "Gewijzigd op"
+
+#: src/views/listview.cpp
+msgid "Kind"
+msgstr "Soort"
+
+#: src/views/pathbar.cpp
+msgid "Search or Enter Path"
+msgstr "Zoek of voer pad in"
+
+#: src/views/previewclient.cpp
+#, python-brace-format
+msgid "Could not open preview: {error}"
+msgstr "Kan voorvertoning niet openen: {error}"
+
+#: src/views/renameeditor.cpp
+msgid "Choose a name other than . or .."
+msgstr "Kies een andere naam dan . of .."
+
+#: src/views/renameeditor.cpp
+msgid "Names cannot contain / or line breaks."
+msgstr "Namen mogen geen / of regeleinden bevatten."
+
+#: src/views/sidebar.cpp
+msgid "Remove from Favorites"
+msgstr "Verwijderen uit favorieten"
+
+#: src/views/sidebar.cpp
+msgid "Eject"
+msgstr "Uitwerpen"
+
+#: src/views/sidebar.cpp
+msgid "Unmount"
+msgstr "Ontkoppelen"
+
+#: src/views/sidebar.cpp
+msgid "Server Identity Changed"
+msgstr "Serveridentiteit gewijzigd"
+
+#: src/views/sidebar.cpp
+msgid "Unknown Server"
+msgstr "Onbekende server"
+
+#: src/views/sidebar.cpp
+#, python-brace-format
+msgid "The identity of “{address}” is not the one it had before. Someone may be impersonating it. Connect only if its administrator changed its key."
+msgstr "De identiteit van “{address}” is niet meer dezelfde als eerder. Iemand doet zich mogelijk voor als deze server. Maak alleen verbinding als de beheerder de sleutel heeft gewijzigd."
+
+#: src/views/sidebar.cpp
+#, python-brace-format
+msgid "The identity of “{address}” cannot be verified. Check that its key fingerprint is the one you expect before you connect."
+msgstr "De identiteit van “{address}” kan niet worden geverifieerd. Controleer of de vingerafdruk van de sleutel de verwachte is voordat je verbinding maakt."
+
+#: src/views/sidebar.cpp
+msgid "Connect Anyway"
+msgstr "Toch verbinden"
+
+#: src/views/sidebar.cpp
+msgid "Device operation failed"
+msgstr "Apparaatbewerking mislukt"
+
+#: data/cutefish-filemanager.desktop
+msgid "File Manager"
+msgstr "Bestandsbeheer"
+
+#: data/cutefish-filemanager.desktop
+msgid "Browse and manage your files"
+msgstr "Je bestanden bekijken en beheren"
