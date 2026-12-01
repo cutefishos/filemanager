@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cutefish-filemanager\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-11-22 18:34+0800\n"
+"POT-Creation-Date: 2026-12-01 14:50+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -797,6 +797,42 @@ msgstr ""
 
 #: src/dialogs/propertiesdialog.cpp
 msgid "Accessed:"
+msgstr ""
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Owner:"
+msgstr ""
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Group:"
+msgstr ""
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Everyone:"
+msgstr ""
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Permissions"
+msgstr ""
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Read & Write"
+msgstr ""
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Read Only"
+msgstr ""
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "No Access"
+msgstr ""
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Custom"
+msgstr ""
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Allow running as a program"
 msgstr ""
 
 #. TRANSLATORS: example addresses; keep the two addresses as they are.

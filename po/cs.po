@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cutefish-filemanager\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-11-22 18:34+0800\n"
+"POT-Creation-Date: 2026-12-01 14:50+0800\n"
 "PO-Revision-Date: 2026-11-13 16:33+0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -810,6 +810,42 @@ msgstr "Změněno:"
 #: src/dialogs/propertiesdialog.cpp
 msgid "Accessed:"
 msgstr "Otevřeno:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Owner:"
+msgstr "Vlastník:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Group:"
+msgstr "Skupina:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Everyone:"
+msgstr "Všichni:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Permissions"
+msgstr "Oprávnění"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Read & Write"
+msgstr "Čtení a zápis"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Read Only"
+msgstr "Pouze čtení"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "No Access"
+msgstr "Bez přístupu"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Custom"
+msgstr "Vlastní"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Allow running as a program"
+msgstr "Povolit spouštění jako program"
 
 #. TRANSLATORS: example addresses; keep the two addresses as they are.
 #: src/dialogs/serverdialogs.cpp

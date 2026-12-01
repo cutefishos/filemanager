@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cutefish-filemanager\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-11-22 18:34+0800\n"
+"POT-Creation-Date: 2026-12-01 14:50+0800\n"
 "PO-Revision-Date: 2026-11-13 16:33+0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -784,6 +784,42 @@ msgstr "Ngày sửa đổi:"
 #: src/dialogs/propertiesdialog.cpp
 msgid "Accessed:"
 msgstr "Truy cập lần cuối:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Owner:"
+msgstr "Chủ sở hữu:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Group:"
+msgstr "Nhóm:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Everyone:"
+msgstr "Mọi người:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Permissions"
+msgstr "Quyền truy cập"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Read & Write"
+msgstr "Đọc & Ghi"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Read Only"
+msgstr "Chỉ đọc"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "No Access"
+msgstr "Không truy cập"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Custom"
+msgstr "Tùy chỉnh"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Allow running as a program"
+msgstr "Cho phép chạy như chương trình"
 
 #. TRANSLATORS: example addresses; keep the two addresses as they are.
 #: src/dialogs/serverdialogs.cpp
