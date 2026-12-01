@@ -2,19 +2,28 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "dialogs/propertiesdialog.h"
+#include "core/permissions.h"
 #include "core/standardfolders.h"
 
 #include "base/i18n.h"
 #include "base/locale.h"
+#include "ui/cell_layout.h"
+#include "ui/check_box.h"
+#include "ui/color_provider.h"
+#include "ui/combo_box.h"
 #include "ui/icon.h"
 #include "ui/label.h"
-#include "ui/cell_layout.h"
+#include "ui/painter.h"
 #include "ui/theme.h"
 #include "ui/window_controls.h"
 
 #include <algorithm>
+#include <cmath>
 #include <dirent.h>
+#include <grp.h>
+#include <pwd.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 using cutefish::i18n::tr;
 using cutefish::i18n::trn;
@@ -24,6 +33,89 @@ namespace fm {
 
 static constexpr double kSmallSpacing = 6;
 static constexpr double kLargeSpacing = 12;
+static constexpr double kAccessBoxHeight = 28;
+static constexpr double kChevronSize = 12;
+// The check box's own padding, kept on all but its trailing side.
+static constexpr double kCheckPadding = 4;
+
+// A line one device pixel high across the content.
+class Separator : public ui::View
+{
+public:
+    Separator() { setLayoutHints({.fillWidth = true}); }
+
+    ui::SizeF sizeHint() const override { return {0, 1}; }
+    double heightForWidth(double) const override { return 1; }
+
+protected:
+    void paint(ui::Painter& painter) override
+    {
+        const double height = 1 / painter.scale();
+        painter.drawRoundedRect({0, ui::rounding::centeredStart(geometry().height, height), geometry().width, height},
+                                {}, ui::color(ui::ColorId::Separator));
+    }
+};
+
+// A check box's text set apart from it: a click on it toggles the box.
+class ClickableLabel : public ui::Label
+{
+public:
+    using ui::Label::Label;
+
+    std::function<void()> onClicked;
+
+    bool acceptsPointer() const override { return isEnabled(); }
+
+protected:
+    void pointerRelease(const ui::PointerEvent& event) override
+    {
+        if (event.button == ui::MouseButton::Left && localRect().contains(event.position) && onClicked)
+            onClicked();
+    }
+};
+
+// A section's title after a chevron that points down while it is open.
+class Disclosure : public ui::View
+{
+public:
+    explicit Disclosure(std::string text)
+    {
+        m_icon = addChild<ui::Icon>("chevron-right", kChevronSize);
+        m_label = addChild<ui::Label>(std::move(text));
+    }
+
+    void setOpen(bool open) { m_icon->setIconName(open ? "chevron-down" : "chevron-right"); }
+
+    std::function<void()> onClicked;
+
+    ui::SizeF sizeHint() const override
+    {
+        const ui::SizeF text = m_label->sizeHint();
+        return {kChevronSize + kSmallSpacing + std::ceil(text.width), std::max(kChevronSize, std::ceil(text.height))};
+    }
+    double heightForWidth(double) const override { return sizeHint().height; }
+    bool acceptsPointer() const override { return true; }
+
+protected:
+    void layout() override
+    {
+        const double height = geometry().height;
+        m_icon->setGeometry({0, std::round((height - kChevronSize) / 2), kChevronSize, kChevronSize});
+        const ui::SizeF text = m_label->sizeHint();
+        m_label->setGeometry({kChevronSize + kSmallSpacing, std::round((height - text.height) / 2),
+                              std::ceil(text.width), text.height});
+    }
+
+    void pointerRelease(const ui::PointerEvent& event) override
+    {
+        if (event.button == ui::MouseButton::Left && localRect().contains(event.position) && onClicked)
+            onClicked();
+    }
+
+private:
+    ui::Icon* m_icon;
+    ui::Label* m_label;
+};
 
 // "Fri Oct 16 09:30:00 2026", local time.
 static std::string textDate(int64_t milliseconds)
@@ -57,6 +149,26 @@ static uint64_t totalSize(const std::string& path, const std::atomic_bool& cance
     return total;
 }
 
+static std::string userName(uid_t uid)
+{
+    std::vector<char> buffer(4096);
+    passwd entry;
+    passwd* found = nullptr;
+    if (::getpwuid_r(uid, &entry, buffer.data(), buffer.size(), &found) == 0 && found)
+        return found->pw_name;
+    return std::to_string(uid);
+}
+
+static std::string groupName(gid_t gid)
+{
+    std::vector<char> buffer(4096);
+    group entry;
+    group* found = nullptr;
+    if (::getgrgid_r(gid, &entry, buffer.data(), buffer.size(), &found) == 0 && found)
+        return found->gr_name;
+    return std::to_string(gid);
+}
+
 PropertiesDialog::PropertiesDialog(FileItemList items)
     : FramelessDialog(tr("Properties"), true)
     , m_items(std::move(items))
@@ -73,6 +185,15 @@ PropertiesDialog::PropertiesDialog(FileItemList items)
         m_created = textDate(first.created);
         m_modified = textDate(first.modified);
         m_accessed = textDate(first.accessed);
+        struct stat st;
+        if (first.isLocalFile() && ::stat(first.path.c_str(), &st) == 0) {
+            m_mode = st.st_mode & 07777;
+            m_isDir = S_ISDIR(st.st_mode);
+            m_isFile = S_ISREG(st.st_mode);
+            m_canChangeMode = ::geteuid() == 0 || ::geteuid() == st.st_uid;
+            m_owner = userName(st.st_uid);
+            m_group = groupName(st.st_gid);
+        }
     } else {
         m_fileName = trn("{n} file", "{n} files", m_items.size());
         m_location = parentPath(first.path);
@@ -145,10 +266,16 @@ std::unique_ptr<ui::View> PropertiesDialog::createContent()
         {trNoop("Accessed:"), m_accessed},
     };
 
-    // Hidden rows leave the grid, so the label column is measured over all.
+    // Hidden rows leave the grid, so the label column is measured over all, the
+    // permission rows' too.
+    std::vector<std::string> labels;
+    for (const Row& row : rows)
+        labels.push_back(row.label);
+    if (m_mode)
+        labels.insert(labels.end(), {trNoop("Owner:"), trNoop("Group:"), trNoop("Everyone:")});
     double labelWidth = 48;
-    for (const Row& row : rows) {
-        ui::Label probe(tr(row.label.c_str()));
+    for (const std::string& text : labels) {
+        ui::Label probe(tr(text.c_str()));
         if (window())
             probe.setTextLayoutMode(window()->textLayoutMode());
         labelWidth = std::max(labelWidth, probe.sizeHint().width);
@@ -186,7 +313,117 @@ std::unique_ptr<ui::View> PropertiesDialog::createContent()
         if (row.size)
             m_sizeLabel = value;
     }
+    addPermissions(layout.get(), labelWidth);
     return layout;
+}
+
+void PropertiesDialog::addPermissions(ui::View* layout, double labelWidth)
+{
+    for (ui::ComboBox*& box : m_accessBoxes)
+        box = nullptr;
+    m_executableBox = nullptr;
+    m_permissionsForm = nullptr;
+    if (!m_mode)
+        return;
+
+    layout->addChild<Separator>();
+    auto* disclosure = layout->addChild<Disclosure>(tr("Permissions"));
+    disclosure->setOpen(m_permissionsShown);
+
+    auto* form = layout->addChild<ui::GridLayout>(2);
+    form->setColumnSpacing(kLargeSpacing);
+    form->setRowSpacing(kSmallSpacing);
+    form->setLayoutHints({.fillWidth = true});
+    form->setVisible(m_permissionsShown);
+    m_permissionsForm = form;
+    disclosure->onClicked = [this, disclosure] {
+        m_permissionsShown = !m_permissionsShown;
+        disclosure->setOpen(m_permissionsShown);
+        m_permissionsForm->setVisible(m_permissionsShown);
+        fit();
+    };
+
+    struct Row
+    {
+        const char* label;
+        std::string name;
+    };
+    const Row rows[] = {
+        {trNoop("Owner:"), m_owner},
+        {trNoop("Group:"), m_group},
+        {trNoop("Everyone:"), {}},
+    };
+    std::vector<std::string> levels = {tr("Read & Write"), tr("Read Only"), tr("No Access")};
+    // Only bits no level describes get an item for them.
+    for (permissions::Who who : {permissions::Who::Owner, permissions::Who::Group, permissions::Who::Others}) {
+        if (permissions::access(*m_mode, who, m_isDir) == permissions::Access::Custom) {
+            levels.push_back(tr("Custom"));
+            break;
+        }
+    }
+
+    double boxWidth = 0;
+    for (int i = 0; i < 3; ++i) {
+        auto* label = form->addChild<ui::Label>(tr(rows[i].label));
+        label->setColor(ui::ColorId::DisabledText);
+        label->setTextAlignment(ui::Label::TextAlignment::Right);
+        label->setLayoutHints({.preferredWidth = labelWidth, .horizontalAlignment = ui::Alignment::End});
+
+        auto* value = form->addChild<ui::RowLayout>();
+        value->setSpacing(kSmallSpacing * 1.5);
+        auto* box = value->addChild<ui::ComboBox>(levels);
+        box->setEnabled(m_canChangeMode);
+        const auto who = permissions::Who(i);
+        box->onActivated = [this, who](int index) {
+            if (index < int(permissions::Access::Custom))
+                setMode(permissions::withAccess(*m_mode, who, permissions::Access(index), m_isDir));
+            else
+                updatePermissions();
+        };
+        m_accessBoxes[i] = box;
+        boxWidth = std::max(boxWidth, box->sizeHint().width);
+        if (!rows[i].name.empty()) {
+            auto* name = value->addChild<ui::Label>(rows[i].name);
+            name->setColor(ui::ColorId::DisabledText);
+            name->setElide(ui::Label::Elide::Right);
+        }
+    }
+    for (ui::ComboBox* box : m_accessBoxes)
+        box->setLayoutHints({.preferredWidth = boxWidth, .preferredHeight = kAccessBoxHeight});
+
+    if (m_isFile) {
+        m_executableBox = form->addChild<ui::CheckBox>();
+        m_executableBox->setEnabled(m_canChangeMode);
+        // The box ends where the labels above do.
+        m_executableBox->setPadding({kCheckPadding, kCheckPadding, 0, kCheckPadding});
+        m_executableBox->setLayoutHints({.horizontalAlignment = ui::Alignment::End});
+        m_executableBox->onToggled = [this](bool checked) {
+            setMode(permissions::withExecutable(*m_mode, checked));
+        };
+        auto* text = form->addChild<ClickableLabel>(tr("Allow running as a program"));
+        text->setEnabled(m_canChangeMode);
+        if (!m_canChangeMode)
+            text->setColor(ui::ColorId::DisabledText);
+        text->onClicked = [this] { setMode(permissions::withExecutable(*m_mode, !m_executableBox->isChecked())); };
+    }
+    updatePermissions();
+}
+
+void PropertiesDialog::setMode(mode_t mode)
+{
+    if (::chmod(m_items.front()->path.c_str(), mode) == 0)
+        m_mode = mode;
+    updatePermissions();
+}
+
+void PropertiesDialog::updatePermissions()
+{
+    for (int i = 0; i < 3; ++i) {
+        if (m_accessBoxes[i])
+            m_accessBoxes[i]->setCurrentIndex(int(permissions::access(*m_mode, permissions::Who(i), m_isDir)));
+    }
+    if (m_executableBox)
+        m_executableBox->setChecked(permissions::isExecutable(*m_mode));
 }
 
 } // namespace fm

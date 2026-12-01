@@ -24,6 +24,10 @@ add_test(NAME fileoperationsdaemon
 add_executable(filemanager-capture capture.cpp)
 target_link_libraries(filemanager-capture PRIVATE fm-ui)
 
+add_executable(permissions-tests permissions_test.cpp)
+target_link_libraries(permissions-tests PRIVATE fm-core GTest::gtest_main)
+gtest_discover_tests(permissions-tests)
+
 # The models and the UI on a headless application, on a bus of their own.
 add_executable(filemanager-tests testmain.cpp chooser_test.cpp foldermodel_test.cpp places_test.cpp preview_test.cpp
     launcher_test.cpp positioner_test.cpp shortcut_test.cpp header_test.cpp gridcolumns_test.cpp
