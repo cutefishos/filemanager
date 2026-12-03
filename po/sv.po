@@ -1,0 +1,1373 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: filemanager\n"
+"Report-Msgid-Bugs-To: https://github.com/cutefishos/filemanager/issues\n"
+"POT-Creation-Date: 2026-12-01 14:50+0800\n"
+"PO-Revision-Date: 2026-12-03 21:16+0100\n"
+"Last-Translator: Daniel Nylander <po@danielnylander.se>\n"
+"Language-Team: Swedish\n"
+"Language: sv_SE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: daemon/archivejob.cpp
+msgid "Unknown ZIP error"
+msgstr "Okänt ZIP-fel"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected RAR archives are not supported"
+msgstr "Lösenordsskyddade RAR-arkiv stöds inte"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected 7z archives are not supported"
+msgstr "Lösenordsskyddade 7z-arkiv stöds inte"
+
+#: daemon/archivejob.cpp
+msgid "This kind of ZIP encryption is not supported"
+msgstr "Denna typ av ZIP-kryptering stöds inte"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected archives of this format are not supported"
+msgstr "Lösenordsskyddade arkiv av detta format stöds inte"
+
+#: daemon/archivejob.cpp
+msgid "Unknown archive error"
+msgstr "Okänt arkivfel"
+
+#: daemon/archivejob.cpp
+msgid "Could not allocate memory for the archive"
+msgstr "Det gick inte att reservera minne för arkivet"
+
+#: daemon/archivejob.cpp
+msgid "The first part of this multi-part archive is missing"
+msgstr "Den första delen av detta flerdelade arkiv saknas"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The source no longer exists: {path}"
+msgstr "Källan finns inte längre: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not read symbolic link: {path}"
+msgstr "Det gick inte att läsa den symboliska länken: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The source is not a regular file: {path}"
+msgstr "Källan är inte en vanlig fil: {path}"
+
+#: daemon/archivejob.cpp
+msgid "No files were selected"
+msgstr "Inga filer har valts"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The destination folder does not exist: {path}"
+msgstr "Målmappen finns inte: {path}"
+
+#: daemon/archivejob.cpp
+msgid "Could not allocate memory for symbolic link"
+msgstr "Det gick inte att reservera minne för den symboliska länken"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create {path}"
+msgstr "Kunde inte skapa {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create {path}: {error}"
+msgstr "Kunde inte skapa {path}: {error}"
+
+#: daemon/archivejob.cpp
+msgid "Only one archive can be extracted at a time"
+msgstr "Endast ett arkiv kan extraheras åt gången"
+
+#: daemon/archivejob.cpp
+msgid "Unrecognized archive format"
+msgstr "Okänt arkivformat"
+
+#: daemon/archivejob.cpp
+msgid "Could not create a temporary extraction folder"
+msgstr "Det gick inte att skapa en tillfällig extraheringsmapp"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Unsafe path in archive: {path}"
+msgstr "Osäker sökväg i arkivet: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Hard links in archives are not supported: {path}"
+msgstr "Hårda länkar i arkiv stöds inte: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Invalid symbolic link path in archive: {path}"
+msgstr "Ogiltig symbolisk länksökväg i arkivet: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Invalid symbolic link target: {path}"
+msgstr "Ogiltigt symboliskt länkmål: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Special files in archives are not supported: {path}"
+msgstr "Specialfiler i arkiv stöds inte: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create the parent folder for {path}"
+msgstr "Det gick inte att skapa den överordnade mappen för {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not write {path}: {error}"
+msgstr "Kunde inte skriva {path}: {error}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Symbolic link parent in archive: {path}"
+msgstr "Symbolisk länks överordnade mapp i arkivet: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Duplicate path in archive: {path}"
+msgstr "Dubblerad sökväg i arkivet: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not restore symbolic link: {path}"
+msgstr "Kunde inte återställa symbolisk länk: {path}"
+
+#: daemon/fileoperationsservice.cpp
+msgid "The task could not be published"
+msgstr "Det gick inte att starta åtgärden"
+
+#: mountd/apfs.cpp mountd/hfsplus.cpp
+msgid "The volume in the disk image is damaged."
+msgstr "Volymen i diskavbildningen är skadad."
+
+#: mountd/apfs.cpp mountd/diskimagebackend.cpp
+msgid "The disk image holds no volume that can be opened."
+msgstr "Diskavbildningen innehåller ingen volym som kan öppnas."
+
+#: mountd/apfs.cpp mountd/diskimage.cpp
+msgid "Encrypted disk images cannot be opened."
+msgstr "Krypterade diskbilder kan inte öppnas."
+
+#: mountd/diskimage.cpp
+msgid "The file is not a disk image that can be opened."
+msgstr "Filen är inte en diskavbildning som kan öppnas."
+
+#: mountd/diskimage.cpp
+msgid "Sparse disk images cannot be opened."
+msgstr "Glesa diskavbildningar kan inte öppnas."
+
+#: mountd/diskimage.cpp
+msgid "Disk images split into several files cannot be opened."
+msgstr "Diskbilder som är uppdelade i flera filer kan inte öppnas."
+
+#: mountd/diskimage.cpp
+msgid "The disk image is damaged."
+msgstr "Diskavbildningen är skadad."
+
+#: mountd/diskimage.cpp
+msgid "The disk image uses a compression that cannot be read."
+msgstr "Diskavbildningen använder en komprimering som inte kan läsas."
+
+#: mountd/fusemount.cpp
+#, python-brace-format
+msgid "Cannot create {path}"
+msgstr "Kan inte skapa {path}"
+
+#: mountd/fusemount.cpp
+msgid "Cannot start the FUSE session"
+msgstr "Kan inte starta FUSE-sessionen"
+
+#: mountd/fusemount.cpp
+#, python-brace-format
+msgid "Cannot mount {path}"
+msgstr "Kan inte montera {path}"
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "“{path}” is not an absolute path."
+msgstr "\"{path}\" är inte en absolut sökväg."
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "“{location}” is not a location that can be connected to."
+msgstr "Det går inte att ansluta till ”{location}”."
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "Already connecting to “{location}”."
+msgstr "Ansluter redan till \"{location}\"."
+
+#: mountd/mtpbackend.cpp
+msgid "The device could not be opened. Unplug it and connect it again."
+msgstr "Enheten kunde inte öppnas. Koppla ur den och anslut den igen."
+
+#: mountd/mtpbackend.cpp
+msgid ""
+"The device's files are not available. Unlock it and allow access to its data"
+" on its screen; if that does not help, choose file transfer in its USB "
+"settings."
+msgstr ""
+"Enhetens filer är inte tillgängliga. Lås upp den och tillåt åtkomst till "
+"dess data på skärmen. Om det inte hjälper väljer du filöverföring i USB-"
+"inställningarna."
+
+#: mountd/sftpbackend.cpp
+msgid "Cannot start an SSH session"
+msgstr "Kan inte starta en SSH-session"
+
+#: mountd/smbbackend.cpp
+msgid "The share does not exist."
+msgstr "Den delade resursen finns inte."
+
+#: mountd/smbbackend.cpp
+msgid "The server could not be reached."
+msgstr "Servern kunde inte nås."
+
+#: src/app/dialogs.cpp src/model/foldermodel.cpp
+msgid "Delete"
+msgstr "Ta bort"
+
+#: src/app/dialogs.cpp
+msgid "Do you want to delete it permanently?"
+msgstr "Vill du radera den permanent?"
+
+#: src/app/dialogs.cpp src/model/foldermodel.cpp
+msgid "Empty Trash"
+msgstr "Töm papperskorgen"
+
+#: src/app/dialogs.cpp
+msgid "Do you want to permanently delete all files from the Trash?"
+msgstr "Vill du ta bort alla filer permanent från papperskorgen?"
+
+#: src/app/dialogs.cpp
+msgid "Run Program"
+msgstr "Kör program"
+
+#: src/app/dialogs.cpp
+#, python-brace-format
+msgid "“{name}” is a program. Only run it if you trust where it came from."
+msgstr "”{name}” är ett program. Kör det bara om du litar på källan."
+
+#: src/app/dialogs.cpp
+msgid "Run"
+msgstr "Kör"
+
+#: src/chooser/chooserwindow.cpp src/model/places.cpp src/views/sidebar.cpp
+msgid "Favorites"
+msgstr "Favoriter"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Save As:"
+msgstr "Spara som:"
+
+#: src/chooser/chooserwindow.cpp
+msgid "File Type:"
+msgstr "Filtyp:"
+
+#: src/chooser/chooserwindow.cpp src/model/foldermodel.cpp
+msgid "New Folder"
+msgstr "Ny mapp"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/archivepassworddialog.cpp
+#: src/dialogs/openwithdialog.cpp src/dialogs/serverdialogs.cpp
+#: src/dialogs/unlockdialog.cpp
+msgid "Cancel"
+msgstr "Avbryt"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Replace File?"
+msgstr "Ersätta fil?"
+
+#: src/chooser/chooserwindow.cpp
+#, python-brace-format
+msgid "“{name}” already exists. Replace it?"
+msgstr "\"{name}\" finns redan. Byt ut den?"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/iotaskdialog.cpp
+msgid "Replace"
+msgstr "Byt ut"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Device unavailable"
+msgstr "Enheten är inte tillgänglig"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/iotaskdialog.cpp
+#: src/views/sidebar.cpp
+msgid "Close"
+msgstr "Stäng"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Folder name"
+msgstr "Mappnamn"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Create"
+msgstr "Skapa"
+
+#: src/chooser/filechooser.cpp
+msgid "Save File"
+msgstr "Spara fil"
+
+#: src/chooser/filechooser.cpp src/dialogs/openwithdialog.cpp
+#: src/model/foldermodel.cpp
+msgid "Open"
+msgstr "Öppna"
+
+#: src/chooser/filechooser.cpp
+msgid "Save"
+msgstr "Spara"
+
+#: src/chooser/filechooser.cpp
+msgid "Select Folder"
+msgstr "Välj mapp"
+
+#: src/chooser/filechooser.cpp
+msgid "Select a file"
+msgstr "Välj en fil"
+
+#: src/chooser/filechooser.cpp
+#, python-brace-format
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n} objekt markerat"
+msgstr[1] "{n} objekt markerade"
+
+#: src/chooser/filechooser.cpp
+msgid "This folder is unavailable or cannot be read."
+msgstr "Den här mappen är inte tillgänglig eller kan inte läsas."
+
+#: src/chooser/filechooser.cpp
+msgid "The folder could not be created. Choose another name."
+msgstr "Mappen kunde inte skapas. Välj ett annat namn."
+
+#: src/chooser/filechooser.cpp
+msgid "Enter a file name without slashes."
+msgstr "Ange ett filnamn utan snedstreck."
+
+#: src/chooser/filechooser.cpp
+msgid "You do not have permission to save here."
+msgstr "Du har inte behörighet att spara här."
+
+#: src/chooser/filechooser.cpp
+msgid "Choose a local file or folder."
+msgstr "Välj en lokal fil eller mapp."
+
+#: src/chooser/filechooser.cpp
+msgid "The selected item is no longer available."
+msgstr "Det valda objektet är inte längre tillgängligt."
+
+#: src/chooser/filechooser.cpp
+msgid "Select folders only."
+msgstr "Välj endast mappar."
+
+#: src/chooser/filechooser.cpp
+msgid "Select files only."
+msgstr "Välj endast filer."
+
+#: src/chooser/filechooser.cpp
+msgid "Select a file to open."
+msgstr "Välj en fil att öppna."
+
+#: src/chooser/filechooser.cpp
+msgid "A suggested file name is invalid."
+msgstr "Ett föreslaget filnamn är ogiltigt."
+
+#: src/chooser/filechooser.cpp
+msgid "No file names were provided."
+msgstr "Inga filnamn angavs."
+
+#: src/core/dates.cpp
+msgid "Now"
+msgstr "Nu"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} minut sedan"
+msgstr[1] "{n} minuter sedan"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} timme sedan"
+msgstr[1] "{n} timmar sedan"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} dag sedan"
+msgstr[1] "{n} dagar sedan"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "Today at {time}"
+msgstr "I dag kl. {time}"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "Yesterday at {time}"
+msgstr "I går kl. {time}"
+
+#: src/core/mounts.cpp
+msgid "No session bus"
+msgstr "Ingen sessionsbuss"
+
+#: src/core/standardfolders.cpp src/views/folderwindow.cpp
+msgid "Home"
+msgstr "Hem"
+
+#: src/core/standardfolders.cpp src/desktop/desktopwindow.cpp
+msgid "Desktop"
+msgstr "Skrivbord"
+
+#: src/core/standardfolders.cpp
+msgid "Documents"
+msgstr "Dokument"
+
+#: src/core/standardfolders.cpp
+msgid "Downloads"
+msgstr "Nedladdningar"
+
+#: src/core/standardfolders.cpp
+msgid "Music"
+msgstr "Musik"
+
+#: src/core/standardfolders.cpp
+msgid "Pictures"
+msgstr "Bilder"
+
+#: src/core/standardfolders.cpp
+msgid "Videos"
+msgstr "Videor"
+
+#: src/core/standardfolders.cpp
+msgid "Templates"
+msgstr "Mallar"
+
+#: src/core/standardfolders.cpp
+msgid "Public"
+msgstr "Offentligt"
+
+#: src/core/standardfolders.cpp
+msgid "Applications"
+msgstr "Program"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "File"
+msgstr "Arkiv"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "New Window"
+msgstr "Nytt fönster"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "Edit"
+msgstr "Redigera"
+
+#: src/desktop/desktopwindow.cpp src/views/foldermenu.cpp
+#: src/views/folderwindow.cpp
+msgid "Select All"
+msgstr "Markera allt"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "View"
+msgstr "Visa"
+
+#: src/dialogs/archivepassworddialog.cpp
+#, python-brace-format
+msgid "The password for “{name}” is incorrect. Try again."
+msgstr "Lösenordet för ”{name}” är felaktigt. Försök igen."
+
+#: src/dialogs/archivepassworddialog.cpp
+#, python-brace-format
+msgid "Enter the password to extract “{name}”."
+msgstr "Ange lösenordet för att extrahera \"{name}\"."
+
+#: src/dialogs/archivepassworddialog.cpp src/dialogs/serverdialogs.cpp
+msgid "Password"
+msgstr "Lösenord"
+
+#: src/dialogs/archivepassworddialog.cpp
+msgid "Extract"
+msgstr "Extrahera"
+
+#: src/dialogs/archivepassworddialog.cpp
+msgid "Password Required"
+msgstr "Lösenord krävs"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Replace Item"
+msgstr "Byt ut objekt"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "An older item named “{name}” already exists in this location."
+msgstr "Det finns redan ett äldre objekt med namnet ”{name}” här."
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "A newer item named “{name}” already exists in this location."
+msgstr "Det finns redan ett nyare objekt med namnet ”{name}” här."
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "An item named “{name}” already exists in this location."
+msgstr "Det finns redan ett objekt med namnet ”{name}” här."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the link you’re creating?"
+msgstr "Vill du ersätta den med länken du skapar?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re moving?"
+msgstr "Vill du ersätta den med den nyare du flyttar?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re moving?"
+msgstr "Vill du ersätta den med den äldre du ska flytta?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re moving?"
+msgstr "Vill du ersätta den med den du flyttar?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re restoring?"
+msgstr "Vill du ersätta den med den nyare du återställer?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re restoring?"
+msgstr "Vill du ersätta den med den äldre du återställer?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re restoring?"
+msgstr "Vill du ersätta den med den du återställer?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re copying?"
+msgstr "Vill du ersätta den med den nyare du kopierar?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re copying?"
+msgstr "Vill du ersätta den med den äldre du kopierar?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re copying?"
+msgstr "Vill du ersätta den med den du kopierar?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Apply to All"
+msgstr "Verkställ för alla"
+
+#: src/dialogs/iotaskdialog.cpp src/dialogs/progressrow.cpp
+msgid "Stop"
+msgstr "Stoppa"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Skip"
+msgstr "Hoppa över"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Keep Both"
+msgstr "Behåll båda"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Modifying “{name}” requires an administrator name and password."
+msgstr "För att ändra \"{name}\" krävs ett administratörsnamn och lösenord."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Authenticate"
+msgstr "Autentisera"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Copying “{name}” to “{destination}”"
+msgstr "Kopierar ”{name}” till ”{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Copying {n} item to “{destination}”"
+msgid_plural "Copying {n} items to “{destination}”"
+msgstr[0] "Kopierar {n} objekt till ”{destination}”"
+msgstr[1] "Kopierar {n} objekt till ”{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving “{name}” to “{destination}”"
+msgstr "Flyttar ”{name}” till ”{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving {n} item to “{destination}”"
+msgid_plural "Moving {n} items to “{destination}”"
+msgstr[0] "Flyttar {n} objekt till ”{destination}”"
+msgstr[1] "Flyttar {n} objekt till ”{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving “{name}” to Trash"
+msgstr "Flyttar ”{name}” till papperskorgen"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving {n} item to Trash"
+msgid_plural "Moving {n} items to Trash"
+msgstr[0] "Flyttar {n} objekt till papperskorgen"
+msgstr[1] "Flyttar {n} objekt till papperskorgen"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Restoring “{name}”"
+msgstr "Återställer \"{name}\""
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Restoring {n} item"
+msgid_plural "Restoring {n} items"
+msgstr[0] "Återställer {n} objekt"
+msgstr[1] "Återställer {n} objekt"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Deleting “{name}”"
+msgstr "Tar bort ”{name}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Deleting {n} item"
+msgid_plural "Deleting {n} items"
+msgstr[0] "Tar bort {n} objekt"
+msgstr[1] "Tar bort {n} objekt"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Emptying Trash"
+msgstr "Tömmer papperskorgen"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Renaming “{name}” to “{destination}”"
+msgstr "Byter namn på \"{name}\" till \"{destination}\""
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Creating “{name}”"
+msgstr "Skapar \"{name}\""
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Creating links in “{destination}”"
+msgstr "Skapar länkar i ”{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Compressing to “{destination}”"
+msgstr "Komprimerar till \"{destination}\""
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Extracting to “{destination}”"
+msgstr "Extraherar till \"{destination}\""
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Preparing…"
+msgstr "Förbereder..."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "About a second remaining"
+msgstr "Cirka en sekund återstår"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "About {n} second remaining"
+msgid_plural "About {n} seconds remaining"
+msgstr[0] "Cirka {n} sekund återstår"
+msgstr[1] "Cirka {n} sekunder återstår"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "About a minute remaining"
+msgstr "Cirka en minut återstår"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "About {n} minute remaining"
+msgid_plural "About {n} minutes remaining"
+msgstr[0] "Cirka {n} minut kvar"
+msgstr[1] "Cirka {n} minuter kvar"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Stopping…"
+msgstr "Stoppar..."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Waiting for your choice"
+msgstr "Väntar på ditt val"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Finishing…"
+msgstr "Avslutar..."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Working…"
+msgstr "Arbetar…"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Working on “{name}”…"
+msgstr "Arbetar med \"{name}\"..."
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{processed} of {total}"
+msgstr "{processed} av {total}"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{processed} of {n} item"
+msgid_plural "{processed} of {n} items"
+msgstr[0] "{processed} av {n} objekt"
+msgstr[1] "{processed} av {n} objekt"
+
+#. TRANSLATORS: progress and the time left, such as "3 of 10 items — About a
+#. minute remaining".
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{amount} — {remaining}"
+msgstr "{amount} — {remaining}"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "“{name}” already exists in this location."
+msgstr "\"{name}\" finns redan på den här platsen."
+
+#: src/dialogs/openwithdialog.cpp
+msgid "Open With"
+msgstr "Öppna med"
+
+#: src/dialogs/openwithdialog.cpp
+msgid "No applications"
+msgstr "Inga program"
+
+#: src/dialogs/openwithdialog.cpp
+msgid "Set as default"
+msgstr "Ange som standard"
+
+#: src/dialogs/propertiesdialog.cpp src/model/foldermodel.cpp
+msgid "Properties"
+msgstr "Egenskaper"
+
+#: src/dialogs/propertiesdialog.cpp
+#, python-brace-format
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} fil"
+msgstr[1] "{n} filer"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Type:"
+msgstr "Typ:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Location:"
+msgstr "Plats:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Size:"
+msgstr "Storlek:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Calculating…"
+msgstr "Beräknar..."
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Created:"
+msgstr "Skapad:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Modified:"
+msgstr "Ändrad:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Accessed:"
+msgstr "Åtkomst till:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Owner:"
+msgstr "Ägare:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Group:"
+msgstr "Grupp:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Everyone:"
+msgstr "Alla:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Permissions"
+msgstr "Behörigheter"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Read & Write"
+msgstr "Läs och skriv"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Read Only"
+msgstr "Skrivskyddad"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "No Access"
+msgstr "Ingen åtkomst"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Custom"
+msgstr "Anpassad"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Allow running as a program"
+msgstr "Tillåt att filen körs som ett program"
+
+#. TRANSLATORS: example addresses; keep the two addresses as they are.
+#: src/dialogs/serverdialogs.cpp
+msgid "smb://server/share or sftp://user@server"
+msgstr "smb://server/share eller sftp://user@server"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Recent Servers"
+msgstr "Senaste servrar"
+
+#: src/dialogs/serverdialogs.cpp src/views/sidebar.cpp
+msgid "Connect"
+msgstr "Anslut"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Connect to Server"
+msgstr "Anslut till server"
+
+#: src/dialogs/serverdialogs.cpp
+#, python-brace-format
+msgid "The name or password for “{address}” is incorrect. Try again."
+msgstr "Namnet eller lösenordet för \"{address}\" är felaktigt. Försök igen."
+
+#: src/dialogs/serverdialogs.cpp
+#, python-brace-format
+msgid "Enter your name and password for “{address}”."
+msgstr "Ange användarnamn och lösenord för ”{address}”."
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Registered user"
+msgstr "Registrerad användare"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Guest"
+msgstr "Gäst"
+
+#: src/dialogs/serverdialogs.cpp
+msgctxt "user name"
+msgid "Name"
+msgstr "Namn"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Domain (optional)"
+msgstr "Domän (valfritt)"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Remember this password"
+msgstr "Kom ihåg detta lösenord"
+
+#: src/dialogs/unlockdialog.cpp
+#, python-brace-format
+msgid "Enter the passphrase to unlock “{name}”."
+msgstr "Ange lösenordsfrasen för att låsa upp \"{name}\"."
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Passphrase"
+msgstr "Lösenfras"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock"
+msgstr "Lås upp"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlocking…"
+msgstr "Låser upp..."
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock failed."
+msgstr "Upplåsning misslyckades."
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock Volume"
+msgstr "Lås upp volymen"
+
+#: src/model/foldermodel.cpp src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} objekt"
+msgstr[1] "{n} objekt"
+
+#: src/model/foldermodel.cpp
+msgid "Folder"
+msgstr "Mapp"
+
+#: src/model/foldermodel.cpp
+msgid "Application"
+msgstr "Program"
+
+#: src/model/foldermodel.cpp src/model/places.cpp src/views/folderwindow.cpp
+msgid "Trash"
+msgstr "Papperskorgen"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "New Folder"
+msgstr "Ny mapp"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "New Text"
+msgstr "Ny text"
+
+#: src/model/foldermodel.cpp
+msgid "Only local files can be compressed."
+msgstr "Endast lokala filer kan komprimeras."
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "Archive"
+msgstr "Arkiv"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "Extracted"
+msgstr "Extraherat"
+
+#: src/model/foldermodel.cpp
+msgid "Compressing canceled."
+msgstr "Komprimeringen avbröts."
+
+#: src/model/foldermodel.cpp
+msgid "Extracting canceled."
+msgstr "Extrahering avbröts."
+
+#: src/model/foldermodel.cpp
+msgid "Open with"
+msgstr "Öppna med"
+
+#: src/model/foldermodel.cpp
+msgid "Show in Enclosing Folder"
+msgstr "Visa i överordnad mapp"
+
+#: src/model/foldermodel.cpp
+msgid "Compress"
+msgstr "Komprimera"
+
+#: src/model/foldermodel.cpp
+msgid "Cut"
+msgstr "Klipp"
+
+#: src/model/foldermodel.cpp
+msgid "Copy"
+msgstr "Kopiera"
+
+#: src/model/foldermodel.cpp
+msgid "Paste"
+msgstr "Klistra in"
+
+#: src/model/foldermodel.cpp
+msgid "New Text"
+msgstr "Ny text"
+
+#: src/model/foldermodel.cpp
+msgid "Move To Trash"
+msgstr "Flytta till papperskorgen"
+
+#: src/model/foldermodel.cpp
+msgid "Rename"
+msgstr "Byt namn"
+
+#: src/model/foldermodel.cpp
+msgid "Open in Terminal"
+msgstr "Öppna i Terminal"
+
+#: src/model/foldermodel.cpp
+msgid "Set as Wallpaper"
+msgstr "Ställ in som bakgrund"
+
+#: src/model/foldermodel.cpp
+msgid "Change background"
+msgstr "Ändra bakgrund"
+
+#: src/model/foldermodel.cpp
+msgid "Restore"
+msgstr "Återställ"
+
+#: src/model/foldermodel.cpp
+msgid "Show Hidden Files"
+msgstr "Visa dolda filer"
+
+#: src/model/foldermodel.cpp src/views/pathbar.cpp src/views/sidebar.cpp
+msgid "Open In New Window"
+msgstr "Öppna i nytt fönster"
+
+#: src/model/foldermodel.cpp src/views/folderwindow.cpp src/views/pathbar.cpp
+#: src/views/sidebar.cpp
+msgid "Open In New Tab"
+msgstr "Öppna i ny flik"
+
+#: src/model/foldermodel.cpp
+msgid "Undo"
+msgstr "Ångra"
+
+#: src/model/foldermodel.cpp
+msgid "Redo"
+msgstr "Gör om"
+
+#: src/model/foldermodel.cpp
+#, python-brace-format
+msgid "Compress “{name}”"
+msgstr "Komprimera \"{name}\""
+
+#: src/model/foldermodel.cpp
+msgid "Compress Items"
+msgstr "Komprimera objekt"
+
+#: src/model/foldermodel.cpp
+msgid "Hide Hidden Files"
+msgstr "Dölj dolda filer"
+
+#: src/model/pathbarmodel.cpp src/model/places.cpp
+msgid "Computer"
+msgstr "Dator"
+
+#: src/model/places.cpp
+msgid "Locations"
+msgstr "Platser"
+
+#: src/model/places.cpp
+msgid "Internal Drives"
+msgstr "Interna enheter"
+
+#: src/model/places.cpp
+msgid "Network"
+msgstr "Nätverk"
+
+#: src/model/places.cpp
+#, python-brace-format
+msgid ""
+"“{address}” is not a server address. Enter one such as smb://server/share or"
+" sftp://user@server."
+msgstr ""
+"\"{address}\" är inte en serveradress. Ange en som smb://server/share eller "
+"sftp://user@server."
+
+#: src/model/places.cpp
+msgid "It is in use. Close the files open there and try again."
+msgstr "Den är i bruk. Stäng filerna som är öppna där och försök igen."
+
+#: src/ops/operations.cpp
+msgid "The file operations service stopped."
+msgstr "Filhanteringstjänsten stoppades."
+
+#: src/ops/operations.cpp
+msgid "The session bus cannot be reached."
+msgstr "Sessionsbussen kan inte nås."
+
+#: src/preview/previewcontroller.cpp
+msgid "Preview is unavailable for this location."
+msgstr "Förhandsgranskning är inte tillgänglig för den här platsen."
+
+#: src/preview/previewcontroller.cpp
+msgid "This file is no longer available."
+msgstr "Den här filen är inte längre tillgänglig."
+
+#. TRANSLATORS: the shown file's place among those previewed, such as "3 of
+#. 10".
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{index} of {count}"
+msgstr "{index} av {count}"
+
+#. TRANSLATORS: on a previewed font file. "Install" adds the font to the
+#. user's fonts, "Remove" takes
+#. it out of them again, "Installed" says the font came with the system.
+#: src/preview/previewwindow.cpp
+msgid "Install"
+msgstr "Installera"
+
+#: src/preview/previewwindow.cpp
+msgid "Remove"
+msgstr "Ta bort"
+
+#: src/preview/previewwindow.cpp
+msgid "Installed"
+msgstr "Installerad"
+
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "Open with {application}"
+msgstr "Öppna med {application}"
+
+#. TRANSLATORS: a folder's size and how many items it holds, such as "4 KB, 3
+#. items".
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{size}, {count}"
+msgstr "{size}, {count}"
+
+#: src/preview/previewwindow.cpp
+msgid "The rest of this file is not shown."
+msgstr "Resten av den här filen visas inte."
+
+#: src/preview/previewwindow.cpp
+msgid "This image could not be displayed."
+msgstr "Den här bilden kunde inte visas."
+
+#: src/preview/previewwindow.cpp
+msgid "Quick Look"
+msgstr "Snabbvisning"
+
+#: src/views/foldermenu.cpp
+msgid "New Documents"
+msgstr "Nya dokument"
+
+#. TRANSLATORS: the last item of the Open with submenu, which lists every
+#. application.
+#: src/views/foldermenu.cpp
+msgid "Other"
+msgstr "Annat"
+
+#: src/views/folderpage.cpp
+msgid "No Results"
+msgstr "Inga resultat"
+
+#: src/views/folderpage.cpp
+#, python-brace-format
+msgid "Searching “{text}”"
+msgstr "Söker \"{text}\""
+
+#: src/views/folderwindow.cpp
+msgid "Search:"
+msgstr "Sök:"
+
+#. TRANSLATORS: the folder a search looks in, in quotation marks.
+#: src/views/folderwindow.cpp
+#, python-brace-format
+msgid "“{name}”"
+msgstr "\"{name}\""
+
+#. TRANSLATORS: a button that empties the Trash.
+#: src/views/folderwindow.cpp
+msgid "Empty"
+msgstr "Tom"
+
+#: src/views/folderwindow.cpp data/cutefish-filemanager.desktop
+msgid "Files"
+msgstr "Filer"
+
+#: src/views/folderwindow.cpp
+msgid "Close Tab"
+msgstr "Stäng flik"
+
+#: src/views/folderwindow.cpp
+msgid "Browses and organizes your files."
+msgstr "Bläddrar och organiserar dina filer."
+
+#: src/views/folderwindow.cpp
+msgid "About Files"
+msgstr "Om Filer"
+
+#: src/views/folderwindow.cpp
+msgid "Hide Files"
+msgstr "Dölj Filer"
+
+#: src/views/folderwindow.cpp
+msgid "New Tab"
+msgstr "Ny flik"
+
+#: src/views/folderwindow.cpp
+msgid "Find"
+msgstr "Hitta"
+
+#: src/views/folderwindow.cpp
+msgid "Close Window"
+msgstr "Stäng fönstret"
+
+#: src/views/folderwindow.cpp
+msgid "as Icons"
+msgstr "som ikoner"
+
+#: src/views/folderwindow.cpp
+msgid "as List"
+msgstr "som lista"
+
+#: src/views/folderwindow.cpp
+msgid "Sort By"
+msgstr "Sortera efter"
+
+#: src/views/folderwindow.cpp
+msgid "Refresh"
+msgstr "Uppdatera"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Name"
+msgstr "Namn"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Original Location"
+msgstr "Ursprunglig plats"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Date Deleted"
+msgstr "Datum raderat"
+
+#: src/views/folderwindow.cpp
+msgid "Date"
+msgstr "Datum"
+
+#: src/views/folderwindow.cpp
+msgid "Type"
+msgstr "Typ"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Size"
+msgstr "Storlek"
+
+#: src/views/folderwindow.cpp
+msgid "Go"
+msgstr "Gå"
+
+#: src/views/folderwindow.cpp
+msgid "Back"
+msgstr "Tillbaka"
+
+#: src/views/folderwindow.cpp
+msgid "Forward"
+msgstr "Framåt"
+
+#: src/views/folderwindow.cpp
+msgid "Enclosing Folder"
+msgstr "Överordnad mapp"
+
+#: src/views/folderwindow.cpp
+msgid "Go to Location…"
+msgstr "Gå till plats..."
+
+#: src/views/folderwindow.cpp
+msgid "Connect to Server…"
+msgstr "Anslut till server..."
+
+#: src/views/folderwindow.cpp
+msgid "Window"
+msgstr "Fönster"
+
+#: src/views/folderwindow.cpp
+msgid "Minimize"
+msgstr "Minimera"
+
+#: src/views/folderwindow.cpp
+msgid "Zoom"
+msgstr "Zooma"
+
+#: src/views/folderwindow.cpp
+msgid "Show Previous Tab"
+msgstr "Visa föregående flik"
+
+#: src/views/folderwindow.cpp
+msgid "Show Next Tab"
+msgstr "Visa nästa flik"
+
+#: src/views/listview.cpp
+msgid "Date Modified"
+msgstr "Ändringsdatum"
+
+#: src/views/listview.cpp
+msgid "Kind"
+msgstr "Typ"
+
+#: src/views/pathbar.cpp
+msgid "Search or Enter Path"
+msgstr "Sök eller ange sökväg"
+
+#: src/views/previewclient.cpp
+#, python-brace-format
+msgid "Could not open preview: {error}"
+msgstr "Det gick inte att öppna förhandsvisningen: {error}"
+
+#: src/views/renameeditor.cpp
+msgid "Choose a name other than . or .."
+msgstr "Välj ett annat namn än . eller .."
+
+#: src/views/renameeditor.cpp
+msgid "Names cannot contain / or line breaks."
+msgstr "Namn får inte innehålla / eller radbrytningar."
+
+#: src/views/sidebar.cpp
+msgid "Remove from Favorites"
+msgstr "Ta bort från favoriter"
+
+#: src/views/sidebar.cpp
+msgid "Eject"
+msgstr "Mata ut"
+
+#: src/views/sidebar.cpp
+msgid "Unmount"
+msgstr "Avmontera"
+
+#: src/views/sidebar.cpp
+msgid "Server Identity Changed"
+msgstr "Serveridentitet ändrad"
+
+#: src/views/sidebar.cpp
+msgid "Unknown Server"
+msgstr "Okänd server"
+
+#: src/views/sidebar.cpp
+#, python-brace-format
+msgid ""
+"The identity of “{address}” is not the one it had before. Someone may be "
+"impersonating it. Connect only if its administrator changed its key."
+msgstr ""
+"Identiteten för ”{address}” har ändrats. Någon kan utge sig för att vara "
+"servern. Anslut bara om serverns administratör har bytt nyckel."
+
+#: src/views/sidebar.cpp
+#, python-brace-format
+msgid ""
+"The identity of “{address}” cannot be verified. Check that its key "
+"fingerprint is the one you expect before you connect."
+msgstr ""
+"Identiteten för ”{address}” kan inte verifieras. Kontrollera att nyckelns "
+"fingeravtryck stämmer innan du ansluter."
+
+#: src/views/sidebar.cpp
+msgid "Connect Anyway"
+msgstr "Anslut ändå"
+
+#: src/views/sidebar.cpp
+msgid "Device operation failed"
+msgstr "Enhetsåtgärden misslyckades"
+
+#: data/cutefish-filemanager.desktop
+msgid "File Manager"
+msgstr "Filhanteraren"
+
+#: data/cutefish-filemanager.desktop
+msgid "Browse and manage your files"
+msgstr "Bläddra bland och hantera dina filer"
