@@ -321,6 +321,37 @@ TEST(FolderModelTest, OpeningAFileShowsItsFolder)
     EXPECT_TRUE(runUntil(loop(), [&] { return !errors.empty(); }));
 }
 
+// A launcher outside the application folders, such as one on the desktop,
+// asks before it runs instead of opening as text.
+TEST(FolderModelTest, LauncherOutsideApplicationFoldersAsksToRun)
+{
+    TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    ASSERT_TRUE(writeFile(directory.filePath("game.desktop"),
+                          "[Desktop Entry]\nType=Application\nName=Game\nExec=true\n"));
+
+    struct Host : fm::FolderModelHost
+    {
+        std::vector<std::string> launches;
+        void openFolders(const std::vector<std::string>&) override {}
+        void showProperties(const fm::FileItemList&) override {}
+        void showOpenWith(const std::string&) override {}
+        void confirmDelete(const std::vector<std::string>&) override {}
+        void confirmEmptyTrash() override {}
+        void confirmLaunch(const std::string& path) override { launches.push_back(path); }
+        void notify(const std::string&) override {}
+    } host;
+
+    FolderModel folder(&host);
+    folder.setUrl(directory.path());
+    ASSERT_TRUE(runUntil(loop(), [&] { return ready(folder) && folder.count() == 1; }));
+    ASSERT_EQ(folder.item(0)->mimeType, "application/x-desktop");
+
+    folder.setSelected(0);
+    folder.openSelected();
+    EXPECT_EQ(host.launches, std::vector<std::string> {directory.filePath("game.desktop")});
+}
+
 TEST(FolderModelTest, BackAndForwardKeepViewPositions)
 {
     TemporaryDir directory;

@@ -75,6 +75,11 @@ public:
     std::vector<std::string> recentServers() const;
     void addRecentServer(const std::string& address);
 
+    // [Launchers] trusted: launchers outside the application folders that the
+    // user agreed to run, by the digest of their path and contents, newest first.
+    bool trustsLauncher(const std::string& digest) const;
+    void trustLauncher(const std::string& digest);
+
     // Any of the above changed.
     // Changes stay in memory, the file untouched (tools and tests).
     void setReadOnly(bool readOnly) { m_readOnly = readOnly; }

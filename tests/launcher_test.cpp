@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "core/launcher.h"
+#include "testutil.h"
 
 #include "base/process.h"
 
@@ -62,4 +63,28 @@ TEST(LauncherTest, HandedDescriptorStaysOutOfChildren)
 
     ::close(pair[0]);
     ::close(pair[1]);
+}
+
+// Run in the launch prompt, a launcher stops asking until it is edited.
+TEST(LauncherTest, RunLauncherStaysTrustedUntilEdited)
+{
+    fmtest::TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    const std::string launcher = directory.filePath("game.desktop");
+    ASSERT_TRUE(fmtest::writeFile(launcher, "[Desktop Entry]\nType=Application\nName=Game\nExec=true\n"));
+    fm::Preferences preferences(directory.filePath("filemanager.conf"));
+
+    EXPECT_FALSE(fm::launcher::isTrusted(launcher, preferences));
+    ASSERT_TRUE(fm::launcher::trustAndLaunch(launcher, preferences));
+    EXPECT_TRUE(fm::launcher::isTrusted(launcher, preferences));
+    EXPECT_TRUE(fm::launcher::isTrusted(launcher, fm::Preferences(directory.filePath("filemanager.conf"))));
+
+    ASSERT_TRUE(fmtest::writeFile(launcher, "[Desktop Entry]\nType=Application\nName=Game\nExec=false\n"));
+    EXPECT_FALSE(fm::launcher::isTrusted(launcher, preferences));
+
+    const std::string link = directory.filePath("site.desktop");
+    ASSERT_TRUE(fmtest::writeFile(link, "[Desktop Entry]\nType=Link\nName=Site\nURL=https://cutefish.org\n"));
+    EXPECT_FALSE(fm::launcher::isApplication(link));
+    EXPECT_FALSE(fm::launcher::trustAndLaunch(link, preferences));
+    EXPECT_FALSE(fm::launcher::isTrusted(link, preferences));
 }

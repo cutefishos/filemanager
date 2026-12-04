@@ -9,6 +9,7 @@
 #include "base/application_registry.h"
 #include "base/dbus.h"
 #include "base/file.h"
+#include "base/hash.h"
 #include "base/mime_apps.h"
 #include "base/mime_database.h"
 #include "base/process.h"
@@ -183,7 +184,26 @@ bool canGetBundleRunner()
     return offer.property<bool>("installable").value_or(false);
 }
 
-bool isTrusted(const std::string& path)
+bool isApplication(const std::string& path)
+{
+    const auto contents = base::file::read(path);
+    return contents && base::DesktopEntry::parse(fileName(path), path, *contents).has_value();
+}
+
+// Editing a trusted launcher, or putting another in its place, makes it ask again.
+static std::string launcherDigest(const std::string& path)
+{
+    char resolved[PATH_MAX];
+    if (!::realpath(path.c_str(), resolved))
+        return {};
+    const auto contents = base::file::read(resolved);
+    if (!contents)
+        return {};
+    return base::CryptographicHash::hashHex(std::string(resolved) + '\0' + *contents,
+                                            base::CryptographicHash::Algorithm::Sha256);
+}
+
+bool isTrusted(const std::string& path, const Preferences& preferences)
 {
     if (!isDesktopFile(path))
         return false;
@@ -200,14 +220,23 @@ bool isTrusted(const std::string& path)
         if (directory == base || directory.starts_with(base + '/'))
             return true;
     }
-    return false;
+    const std::string digest = launcherDigest(path);
+    return !digest.empty() && preferences.trustsLauncher(digest);
 }
 
-bool trustAndLaunch(const std::string& path)
+bool trustAndLaunch(const std::string& path, Preferences& preferences)
 {
     struct stat st;
-    if (::stat(path.c_str(), &st) != 0 || isDesktopFile(path))
+    if (::stat(path.c_str(), &st) != 0)
         return false;
+    if (isDesktopFile(path)) {
+        if (!isApplication(path))
+            return false;
+        const std::string digest = launcherDigest(path);
+        if (!digest.empty())
+            preferences.trustLauncher(digest);
+        return launchApplication(path);
+    }
     // Fails on mounts without permissions; the user agreed to run it all the same.
     if (!(st.st_mode & S_IXUSR))
         ::chmod(path.c_str(), st.st_mode | S_IXUSR);

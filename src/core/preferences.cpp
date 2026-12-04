@@ -12,6 +12,7 @@
 namespace fm {
 
 static constexpr size_t kMaxRecentServers = 10;
+static constexpr size_t kMaxTrustedLaunchers = 200;
 
 Preferences& Preferences::instance()
 {
@@ -145,6 +146,25 @@ void Preferences::addRecentServer(const std::string& address)
     if (servers.size() > kMaxRecentServers)
         servers.resize(kMaxRecentServers);
     m_settings->setValue("Network/recentServers", servers);
+    m_settings->sync();
+}
+
+bool Preferences::trustsLauncher(const std::string& digest) const
+{
+    m_settings->reload();
+    const std::vector<std::string> trusted = m_settings->stringListValue("Launchers/trusted");
+    return std::find(trusted.begin(), trusted.end(), digest) != trusted.end();
+}
+
+void Preferences::trustLauncher(const std::string& digest)
+{
+    m_settings->reload();
+    std::vector<std::string> trusted = m_settings->stringListValue("Launchers/trusted");
+    std::erase(trusted, digest);
+    trusted.insert(trusted.begin(), digest);
+    if (trusted.size() > kMaxTrustedLaunchers)
+        trusted.resize(kMaxTrustedLaunchers);
+    m_settings->setValue("Launchers/trusted", trusted);
     m_settings->sync();
 }
 

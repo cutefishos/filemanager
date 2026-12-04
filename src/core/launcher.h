@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "core/preferences.h"
+
 #include <functional>
 #include <string>
 #include <vector>
@@ -35,11 +37,14 @@ bool launchApplication(const std::string& desktopFile, const std::string& file =
 bool launchFile(const std::string& path);
 // Whether the session can install the program that runs application bundles.
 bool canGetBundleRunner();
-// A launcher's name and icon can pose as anything, so only installed ones
-// run without asking.
-bool isTrusted(const std::string& path);
-// Makes the file executable for its owner and runs it, as the launch prompt's Run does.
-bool trustAndLaunch(const std::string& path);
+// Whether the launcher starts an application; links and folders have nothing to run.
+bool isApplication(const std::string& path);
+// A launcher's name and icon can pose as anything, so only installed ones and
+// those the user agreed to run, unchanged since, run without asking.
+bool isTrusted(const std::string& path, const Preferences& preferences = Preferences::instance());
+// Runs the file, as the launch prompt's Run does: a program is made executable
+// for its owner, a launcher is trusted from then on.
+bool trustAndLaunch(const std::string& path, Preferences& preferences = Preferences::instance());
 // The preferred terminal in the folder.
 void launchTerminal(const std::string& folder);
 // Any other program, through the runtime as well.
