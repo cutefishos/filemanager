@@ -169,6 +169,8 @@ void FramelessDialog::fit()
         return;
     if (m_width > 0)
         m_root->setContentWidth(m_width);
+    else
+        m_root->fitWidth();
     const ui::SizeF size {m_root->width(), m_root->fittedHeight()};
     m_window->setMinimumSize(size);
     m_window->setMaximumSize(size);
@@ -205,11 +207,8 @@ void FramelessDialog::show()
         m_root->setContent(m_factory(), m_width, m_padding);
     m_root->setGeometryRules(m_horizontal < 0 ? m_padding : m_horizontal, m_top < 0 ? m_padding : m_top,
                              m_bottom < 0 ? m_padding : m_bottom, m_header, m_buttonMargin);
-    // No width given: the content's own implicit width.
     if (!m_headerTitle.empty())
         m_root->setHeaderTitle(m_headerTitle);
-    if (m_width <= 0)
-        m_root->fitWidth();
     fit();
     m_window->show();
 }
@@ -228,8 +227,6 @@ void FramelessDialog::rebuildContent()
     m_root->setContent(m_factory(), m_width, m_padding);
     m_root->setGeometryRules(m_horizontal < 0 ? m_padding : m_horizontal, m_top < 0 ? m_padding : m_top,
                              m_bottom < 0 ? m_padding : m_bottom, m_header, m_buttonMargin);
-    if (m_width <= 0)
-        m_root->fitWidth();
     fit();
 }
 
