@@ -520,6 +520,20 @@ TEST_F(DiskImageTest, FindsTheVolumeInEveryLayout)
             EXPECT_EQ(volume.name(), "Fixture Disk");
         }
     }
+
+    // A partition shrunk after formatting can leave the header's block count larger than the partition.
+    std::string message;
+    Bytes shrunk = m_volume;
+    put32(shrunk, 1024 + 44, 2048);
+    put32(shrunk, 1024 + 48, 1200);
+    DiskImage shrunkImage;
+    ASSERT_TRUE(shrunkImage.open(write("shrunk.dmg", udif(withGpt(shrunk), Zlib)), &message)) << message;
+    const DiskImage::Volume part = shrunkImage.volumes().at(0);
+    HfsPlus shrunkVolume(&shrunkImage, part.offset, part.size);
+    ASSERT_TRUE(shrunkVolume.open(&message)) << message;
+    EXPECT_EQ(shrunkVolume.totalBlocks(), 1024u);
+    EXPECT_EQ(shrunkVolume.freeBlocks(), 176u);
+    EXPECT_EQ(shrunkVolume.name(), "Fixture Disk");
 }
 
 TEST_F(DiskImageTest, ReadsTheVolume)

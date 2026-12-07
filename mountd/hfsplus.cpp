@@ -232,9 +232,21 @@ bool HfsPlus::open(std::string *message)
     m_totalBlocks = be32(header + 44);
     m_freeBlocks = be32(header + 48);
     if (m_blockSize < 512 || m_blockSize > 1024 * 1024 || (m_blockSize & (m_blockSize - 1)) != 0
-        || m_totalBlocks * m_blockSize > m_size || m_freeBlocks > m_totalBlocks) {
+        || m_totalBlocks == 0 || m_freeBlocks > m_totalBlocks) {
         *message = damaged;
         return false;
+    }
+
+    // A partition shrunk after formatting can leave totalBlocks larger than the partition.
+    const uint64_t partitionBlocks = m_size / m_blockSize;
+    if (partitionBlocks == 0) {
+        *message = damaged;
+        return false;
+    }
+    if (m_totalBlocks > partitionBlocks) {
+        const uint64_t trimmed = m_totalBlocks - partitionBlocks;
+        m_totalBlocks = partitionBlocks;
+        m_freeBlocks = m_freeBlocks > trimmed ? m_freeBlocks - trimmed : 0;
     }
 
     // The extents tree first: the others may continue in it.
