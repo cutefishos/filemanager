@@ -100,7 +100,7 @@ public:
             row.icon->setThemeSize(20);
             row.label = addChild<ui::Label>();
             row.label->setElide(ui::Label::Elide::Right);
-            row.eject = addChild<ui::ThemeIcon>("media-eject-symbolic", 16);
+            row.eject = addChild<ui::ThemeIcon>("media-eject-symbolic", 14);
             row.eject->setThemeSize(16);
             row.section = addChild<ui::Label>();
             m_rows.push_back(row);
@@ -209,8 +209,9 @@ protected:
                              ejectSize, ejectSize};
             row.eject->setVisible(row.ejectVisible);
             const double glyph = snap(14);
+            // The eject glyph's bar outweighs its triangle, so it is raised to sit optically centered.
             row.eject->setGeometry({row.ejectRect.x + snap((ejectSize - glyph) / 2),
-                                    row.ejectRect.y + snap((ejectSize - glyph) / 2), glyph, glyph});
+                                    row.ejectRect.y + snap((ejectSize - glyph) / 2) - snap(0.5), glyph, glyph});
             row.eject->setColor(color);
             row.eject->setOpacity(m_ejectHovered == i ? 0.85 : 0.45);
 
