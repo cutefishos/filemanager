@@ -41,10 +41,20 @@ static bool readIsCutefishSystem()
     return false;
 }
 
+static bool& cutefishSystem()
+{
+    static bool cutefish = readIsCutefishSystem();
+    return cutefish;
+}
+
 bool isCutefishSystem()
 {
-    static const bool cutefish = readIsCutefishSystem();
-    return cutefish;
+    return cutefishSystem();
+}
+
+void setCutefishSystem(bool cutefish)
+{
+    cutefishSystem() = cutefish;
 }
 
 } // namespace fm

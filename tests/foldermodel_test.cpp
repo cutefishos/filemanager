@@ -4,6 +4,7 @@
 #include "archives.h"
 #include "testutil.h"
 
+#include "core/config.h"
 #include "core/preferences.h"
 #include "core/thumbnails.h"
 #include "model/foldermodel.h"
@@ -93,11 +94,14 @@ TEST(FolderModelTest, OnlyBundlesWithoutAnIconFileShowThumbnails)
     ASSERT_TRUE(writeFile(directory.filePath("Editor.app/Contents/Resources/AppIcon.icns"), "icns"));
     ASSERT_TRUE(writeFile(directory.filePath("Catalog.app/Contents/Info.plist"), plist));
 
+    const bool cutefish = fm::isCutefishSystem();
+    fm::setCutefishSystem(true);
     FolderModel folder;
     folder.setSortMode(fm::Preferences::Name);
     folder.setSortDesc(false);
     folder.setUrl(directory.path());
     ASSERT_TRUE(runUntil(loop(), [&] { return ready(folder) && folder.count() == 2; }));
+    fm::setCutefishSystem(cutefish);
     ASSERT_TRUE(folder.item(0)->isBundle && folder.item(1)->isBundle);
     EXPECT_EQ(folder.item(0)->iconName, fm::kBundleIconFallback);
     EXPECT_EQ(folder.showsThumbnail(0), fm::thumbnails::canThumbnail("application/x-apple-app"));
