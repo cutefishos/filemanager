@@ -19,6 +19,7 @@
 #include "cutefish/files/volume_manager.h"
 
 #include <algorithm>
+#include <fstream>
 #include <set>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -46,6 +47,23 @@ static bool isDirectory(const std::string& path)
 {
     struct stat st;
     return ::stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
+}
+
+// Only Cutefish can install application bundles into /Applications.
+static bool isCutefishSystem()
+{
+    for (const char* path : {"/etc/os-release", "/usr/lib/os-release"}) {
+        std::ifstream file(path);
+        if (!file)
+            continue;
+        std::string line;
+        while (std::getline(file, line)) {
+            if (line == "ID=cutefish" || line == "ID=\"cutefish\"" || line == "ID='cutefish'")
+                return true;
+        }
+        return false;
+    }
+    return false;
 }
 
 static PlacesModel::Place folderPlace(const std::string& path)
@@ -96,6 +114,8 @@ PlacesModel::PlacesModel(bool volumes, std::string settingsFile, base::dbus::Con
     std::vector<Place> standard;
     for (const auto& [path, icon] : defaults) {
         if (path.empty() || !isDirectory(path))
+            continue;
+        if (path == "/Applications" && !isCutefishSystem())
             continue;
         Place place;
         place.name = standardFolderName(path);
