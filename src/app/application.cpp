@@ -6,6 +6,7 @@
 #include "app/dialogs.h"
 #include "app/previewservice.h"
 #include "desktop/desktopwindow.h"
+#include "core/config.h"
 #include "core/launcher.h"
 #include "core/lister.h"
 #include "core/mounts.h"
@@ -219,7 +220,7 @@ void Application::openFiles(const std::vector<std::string>& paths)
             });
             continue;
         }
-        if (local && !base::bundle::bundlePath(*local).empty()
+        if (local && isCutefishSystem() && !base::bundle::bundlePath(*local).empty()
             && !base::ApplicationRegistry::instance().runsBundles() && launcher::canGetBundleRunner()) {
             launcher::launchFile(*local);
             continue;

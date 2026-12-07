@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "core/lister.h"
+#include "core/config.h"
 #include "core/standardfolders.h"
 
 #include "base/application_bundle.h"
@@ -71,9 +72,9 @@ FileItem DirectoryLister::makeItem(const std::string& path)
 DirectoryLister::DirectoryLister()
 {
     // A launcher shows under its own name and icon, an application bundle
-    // under its folder's name.
+    // under its folder's name; elsewhere a bundle is a plain folder.
     m_lister.setItemPreparer([](files::FileItem& item) {
-        if (item.isDir() && !base::bundle::bundlePath(item.localPath()).empty()) {
+        if (item.isDir() && isCutefishSystem() && !base::bundle::bundlePath(item.localPath()).empty()) {
             if (const auto bundle = base::bundle::read(item.localPath(), {})) {
                 item.setMimeType(base::bundle::kType);
                 item.setIconName(bundle->icon.empty() ? kBundleIconFallback : bundle->icon);
