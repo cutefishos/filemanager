@@ -71,6 +71,10 @@ public:
     bool showHiddenFiles() const { return m_showHiddenFiles; }
     void setShowHiddenFiles(bool show);
 
+    // Where a new search looks first: Home or the open folder.
+    bool searchHome() const { return m_searchHome; }
+    void setSearchHome(bool home);
+
     // [Network] recentServers, newest first, at most ten.
     std::vector<std::string> recentServers() const;
     void addRecentServer(const std::string& address);
@@ -105,6 +109,7 @@ private:
     double m_gridIconSize = 64;
     double m_sidebarWidth = 190;
     bool m_showHiddenFiles = false;
+    bool m_searchHome = false;
 };
 
 } // namespace fm
