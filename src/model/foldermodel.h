@@ -309,7 +309,7 @@ private:
     bool m_sortDirsFirst = true;
     bool m_showHiddenFiles = false;
     std::string m_searchText;
-    bool m_searchHome = true;
+    bool m_searchHome = false;
     bool m_searchBusy = false;
 
     // Selected files by URL, which survives reordering; the rows follow it.

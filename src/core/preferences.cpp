@@ -38,6 +38,7 @@ Preferences::Preferences(const std::string& path)
     m_gridIconSize = s.doubleValue("gridIconSize", m_gridIconSize);
     m_sidebarWidth = s.doubleValue("sidebarWidth", m_sidebarWidth);
     m_showHiddenFiles = s.boolValue("showHiddenFiles", m_showHiddenFiles);
+    m_searchHome = s.boolValue("searchHome", m_searchHome);
     // Type sorting used to be stored as 6, which is not a model column.
     if (m_sortMode == 6)
         m_sortMode = Type;
@@ -66,6 +67,7 @@ void Preferences::save()
     s.setValue("gridIconSize", m_gridIconSize);
     s.setValue("sidebarWidth", m_sidebarWidth);
     s.setValue("showHiddenFiles", m_showHiddenFiles);
+    s.setValue("searchHome", m_searchHome);
     s.sync();
     changed.emit();
 }
@@ -75,6 +77,14 @@ void Preferences::setShowHiddenFiles(bool show)
     if (m_showHiddenFiles == show)
         return;
     m_showHiddenFiles = show;
+    save();
+}
+
+void Preferences::setSearchHome(bool home)
+{
+    if (m_searchHome == home)
+        return;
+    m_searchHome = home;
     save();
 }
 

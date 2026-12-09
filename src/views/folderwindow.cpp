@@ -198,7 +198,7 @@ protected:
         const int pressed = m_pressed;
         m_pressed = -1;
         requestPaint();
-        if (pressed < 0 || pressed != scopeAt(event.position) || !m_model)
+        if (pressed < 0 || pressed != scopeAt(event.position) || !m_model || folderIsHome())
             return;
         m_model->setSearchHome(pressed == 0);
         requestLayout();

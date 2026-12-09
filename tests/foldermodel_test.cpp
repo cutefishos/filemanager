@@ -306,6 +306,39 @@ TEST(FolderModelTest, SearchingClearsTheSelection)
     EXPECT_TRUE(folder.selectedPath().empty());
 }
 
+// Searching starts inside the open folder rather than Home, and toggling the
+// scope is remembered for new tabs and windows.
+TEST(FolderModelTest, SearchingDefaultsToCurrentFolderAndRemembersScope)
+{
+    EXPECT_FALSE(fm::Preferences::instance().searchHome());
+
+    TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    ASSERT_TRUE(std::filesystem::create_directories(directory.filePath("sub")));
+    ASSERT_TRUE(writeFile(directory.filePath("sub/unique_scope_match.txt")));
+    ASSERT_TRUE(writeFile(directory.filePath("other.txt")));
+
+    FolderModel folder;
+    EXPECT_FALSE(folder.searchHome());
+    folder.setUrl(directory.path());
+    ASSERT_TRUE(runUntil(loop(), [&] { return ready(folder) && folder.count() == 2; }));
+
+    folder.setSearchText("unique_scope_match");
+    ASSERT_TRUE(runUntil(loop(), [&] { return ready(folder) && !folder.searchBusy() && folder.count() == 1; }));
+    EXPECT_EQ(folder.item(0)->name, "unique_scope_match.txt");
+
+    folder.setSearchText({});
+    folder.setSearchHome(true);
+    EXPECT_TRUE(fm::Preferences::instance().searchHome());
+    FolderModel second;
+    EXPECT_TRUE(second.searchHome());
+
+    folder.setSearchHome(false);
+    EXPECT_FALSE(fm::Preferences::instance().searchHome());
+    FolderModel third;
+    EXPECT_FALSE(third.searchHome());
+}
+
 TEST(FolderModelTest, OpeningAFileShowsItsFolder)
 {
     TemporaryDir directory;
