@@ -1,0 +1,1349 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: cutefish-filemanager\n"
+"Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
+"POT-Creation-Date: 2026-12-01 14:50+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: daemon/archivejob.cpp
+msgid "Unknown ZIP error"
+msgstr "Tuntematon ZIP-virhe"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected RAR archives are not supported"
+msgstr "Salasanasuojattuja RAR-paketteja ei tueta"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected 7z archives are not supported"
+msgstr "Salasanasuojattuja 7z-paketteja ei tueta"
+
+#: daemon/archivejob.cpp
+msgid "This kind of ZIP encryption is not supported"
+msgstr "Tämänlaista ZIP-salausta ei tueta"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected archives of this format are not supported"
+msgstr "Tämänmuotoisia salasanasuojattuja paketteja ei tueta"
+
+#: daemon/archivejob.cpp
+msgid "Unknown archive error"
+msgstr "Tuntematon pakkausvirhe"
+
+#: daemon/archivejob.cpp
+msgid "Could not allocate memory for the archive"
+msgstr "Paketille ei voitu varata muistia"
+
+#: daemon/archivejob.cpp
+msgid "The first part of this multi-part archive is missing"
+msgstr "Moniosaisen paketin ensimmäinen osa puuttuu"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The source no longer exists: {path}"
+msgstr "Lähdettä ei enää ole: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not read symbolic link: {path}"
+msgstr "Symbolista linkkiä ei voitu lukea: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The source is not a regular file: {path}"
+msgstr "Lähde ei ole tavallinen tiedosto: {path}"
+
+#: daemon/archivejob.cpp
+msgid "No files were selected"
+msgstr "Tiedostoja ei valittu"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The destination folder does not exist: {path}"
+msgstr "Kohdekansiota ei ole: {path}"
+
+#: daemon/archivejob.cpp
+msgid "Could not allocate memory for symbolic link"
+msgstr "Symboliselle linkille ei voitu varata muistia"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create {path}"
+msgstr "Kohdetta {path} ei voitu luoda"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create {path}: {error}"
+msgstr "Kohdetta {path} ei voitu luoda: {error}"
+
+#: daemon/archivejob.cpp
+msgid "Only one archive can be extracted at a time"
+msgstr "Vain yksi paketti voidaan purkaa kerrallaan"
+
+#: daemon/archivejob.cpp
+msgid "Unrecognized archive format"
+msgstr "Tuntematon pakkausmuoto"
+
+#: daemon/archivejob.cpp
+msgid "Could not create a temporary extraction folder"
+msgstr "Väliaikaista purkukansiota ei voitu luoda"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Unsafe path in archive: {path}"
+msgstr "Paketissa on vaarallinen polku: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Hard links in archives are not supported: {path}"
+msgstr "Pakettien kovia linkkejä ei tueta: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Invalid symbolic link path in archive: {path}"
+msgstr "Paketissa on virheellinen symbolisen linkin polku: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Invalid symbolic link target: {path}"
+msgstr "Symbolisen linkin kohde ei kelpaa: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Special files in archives are not supported: {path}"
+msgstr "Pakettien erikoistiedostoja ei tueta: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create the parent folder for {path}"
+msgstr "Kohteen {path} yläkansiota ei voitu luoda"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not write {path}: {error}"
+msgstr "Kohteeseen {path} ei voitu kirjoittaa: {error}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Symbolic link parent in archive: {path}"
+msgstr "Paketissa on symbolisen linkin yläkansio: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Duplicate path in archive: {path}"
+msgstr "Paketissa on sama polku useaan kertaan: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not restore symbolic link: {path}"
+msgstr "Symbolista linkkiä ei voitu palauttaa: {path}"
+
+#: daemon/fileoperationsservice.cpp
+msgid "The task could not be published"
+msgstr "Tehtävää ei voitu julkaista"
+
+#: mountd/apfs.cpp mountd/hfsplus.cpp
+msgid "The volume in the disk image is damaged."
+msgstr "Levykuvan taltio on vioittunut."
+
+#: mountd/apfs.cpp mountd/diskimagebackend.cpp
+msgid "The disk image holds no volume that can be opened."
+msgstr "Levykuva ei sisällä avattavaa taltiota."
+
+#: mountd/apfs.cpp mountd/diskimage.cpp
+msgid "Encrypted disk images cannot be opened."
+msgstr "Salattuja levykuvia ei voi avata."
+
+#: mountd/diskimage.cpp
+msgid "The file is not a disk image that can be opened."
+msgstr "Tiedosto ei ole avattava levykuva."
+
+#: mountd/diskimage.cpp
+msgid "Sparse disk images cannot be opened."
+msgstr "Harvoja levykuvia ei voi avata."
+
+#: mountd/diskimage.cpp
+msgid "Disk images split into several files cannot be opened."
+msgstr "Useaan tiedostoon jaettuja levykuvia ei voi avata."
+
+#: mountd/diskimage.cpp
+msgid "The disk image is damaged."
+msgstr "Levykuva on vioittunut."
+
+#: mountd/diskimage.cpp
+msgid "The disk image uses a compression that cannot be read."
+msgstr "Levykuvassa käytetään pakkausta, jota ei voi lukea."
+
+#: mountd/fusemount.cpp
+#, python-brace-format
+msgid "Cannot create {path}"
+msgstr "Kohdetta {path} ei voi luoda"
+
+#: mountd/fusemount.cpp
+msgid "Cannot start the FUSE session"
+msgstr "FUSE-istuntoa ei voi käynnistää"
+
+#: mountd/fusemount.cpp
+#, python-brace-format
+msgid "Cannot mount {path}"
+msgstr "Kohdetta {path} ei voi liittää"
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "“{path}” is not an absolute path."
+msgstr "”{path}” ei ole absoluuttinen polku."
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "“{location}” is not a location that can be connected to."
+msgstr "Sijaintiin ”{location}” ei voi muodostaa yhteyttä."
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "Already connecting to “{location}”."
+msgstr "Yhdistetään jo sijaintiin ”{location}”."
+
+#: mountd/mtpbackend.cpp
+msgid "The device could not be opened. Unplug it and connect it again."
+msgstr "Laitetta ei voitu avata. Irrota se ja kytke uudelleen."
+
+#: mountd/mtpbackend.cpp
+msgid "The device's files are not available. Unlock it and allow access to its data on its screen; if that does not help, choose file transfer in its USB settings."
+msgstr "Laitteen tiedostot eivät ole käytettävissä. Avaa laitteen lukitus ja salli tietojen käyttö sen näytöltä. Jos tämä ei auta, valitse USB-asetuksista tiedostonsiirto."
+
+#: mountd/sftpbackend.cpp
+msgid "Cannot start an SSH session"
+msgstr "SSH-istuntoa ei voi käynnistää"
+
+#: mountd/smbbackend.cpp
+msgid "The share does not exist."
+msgstr "Verkkojakoa ei ole olemassa."
+
+#: mountd/smbbackend.cpp
+msgid "The server could not be reached."
+msgstr "Palvelimeen ei saatu yhteyttä."
+
+#: src/app/dialogs.cpp src/model/foldermodel.cpp
+msgid "Delete"
+msgstr "Poista"
+
+#: src/app/dialogs.cpp
+msgid "Do you want to delete it permanently?"
+msgstr "Haluatko poistaa sen pysyvästi?"
+
+#: src/app/dialogs.cpp src/model/foldermodel.cpp
+msgid "Empty Trash"
+msgstr "Tyhjennä roskakori"
+
+#: src/app/dialogs.cpp
+msgid "Do you want to permanently delete all files from the Trash?"
+msgstr "Haluatko poistaa kaikki roskakorin tiedostot pysyvästi?"
+
+#: src/app/dialogs.cpp
+msgid "Run Program"
+msgstr "Suorita ohjelma"
+
+#: src/app/dialogs.cpp
+#, python-brace-format
+msgid "“{name}” is a program. Only run it if you trust where it came from."
+msgstr "”{name}” on ohjelma. Suorita se vain, jos luotat sen alkuperään."
+
+#: src/app/dialogs.cpp
+msgid "Run"
+msgstr "Suorita"
+
+#: src/chooser/chooserwindow.cpp src/model/places.cpp src/views/sidebar.cpp
+msgid "Favorites"
+msgstr "Suosikit"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Save As:"
+msgstr "Tallenna nimellä:"
+
+#: src/chooser/chooserwindow.cpp
+msgid "File Type:"
+msgstr "Tiedostotyyppi:"
+
+#: src/chooser/chooserwindow.cpp src/model/foldermodel.cpp
+msgid "New Folder"
+msgstr "Uusi kansio"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/archivepassworddialog.cpp
+#: src/dialogs/openwithdialog.cpp src/dialogs/serverdialogs.cpp
+#: src/dialogs/unlockdialog.cpp
+msgid "Cancel"
+msgstr "Peruuta"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Replace File?"
+msgstr "Korvataanko tiedosto?"
+
+#: src/chooser/chooserwindow.cpp
+#, python-brace-format
+msgid "“{name}” already exists. Replace it?"
+msgstr "”{name}” on jo olemassa. Korvataanko se?"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/iotaskdialog.cpp
+msgid "Replace"
+msgstr "Korvaa"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Device unavailable"
+msgstr "Laite ei ole käytettävissä"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/iotaskdialog.cpp
+#: src/views/sidebar.cpp
+msgid "Close"
+msgstr "Sulje"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Folder name"
+msgstr "Kansion nimi"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Create"
+msgstr "Luo"
+
+#: src/chooser/filechooser.cpp
+msgid "Save File"
+msgstr "Tallenna tiedosto"
+
+#: src/chooser/filechooser.cpp src/dialogs/openwithdialog.cpp
+#: src/model/foldermodel.cpp
+msgid "Open"
+msgstr "Avaa"
+
+#: src/chooser/filechooser.cpp
+msgid "Save"
+msgstr "Tallenna"
+
+#: src/chooser/filechooser.cpp
+msgid "Select Folder"
+msgstr "Valitse kansio"
+
+#: src/chooser/filechooser.cpp
+msgid "Select a file"
+msgstr "Valitse tiedosto"
+
+#: src/chooser/filechooser.cpp
+#, python-brace-format
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n} kohde valittu"
+msgstr[1] "{n} kohdetta valittu"
+
+#: src/chooser/filechooser.cpp
+msgid "This folder is unavailable or cannot be read."
+msgstr "Tämä kansio ei ole käytettävissä tai sitä ei voi lukea."
+
+#: src/chooser/filechooser.cpp
+msgid "The folder could not be created. Choose another name."
+msgstr "Kansiota ei voitu luoda. Valitse toinen nimi."
+
+#: src/chooser/filechooser.cpp
+msgid "Enter a file name without slashes."
+msgstr "Kirjoita tiedostonimi ilman kauttaviivoja."
+
+#: src/chooser/filechooser.cpp
+msgid "You do not have permission to save here."
+msgstr "Sinulla ei ole oikeutta tallentaa tähän."
+
+#: src/chooser/filechooser.cpp
+msgid "Choose a local file or folder."
+msgstr "Valitse paikallinen tiedosto tai kansio."
+
+#: src/chooser/filechooser.cpp
+msgid "The selected item is no longer available."
+msgstr "Valittu kohde ei ole enää käytettävissä."
+
+#: src/chooser/filechooser.cpp
+msgid "Select folders only."
+msgstr "Valitse vain kansioita."
+
+#: src/chooser/filechooser.cpp
+msgid "Select files only."
+msgstr "Valitse vain tiedostoja."
+
+#: src/chooser/filechooser.cpp
+msgid "Select a file to open."
+msgstr "Valitse avattava tiedosto."
+
+#: src/chooser/filechooser.cpp
+msgid "A suggested file name is invalid."
+msgstr "Ehdotettu tiedostonimi ei kelpaa."
+
+#: src/chooser/filechooser.cpp
+msgid "No file names were provided."
+msgstr "Tiedostonimiä ei annettu."
+
+#: src/core/dates.cpp
+msgid "Now"
+msgstr "Nyt"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} minuutti sitten"
+msgstr[1] "{n} minuuttia sitten"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} tunti sitten"
+msgstr[1] "{n} tuntia sitten"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} päivä sitten"
+msgstr[1] "{n} päivää sitten"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "Today at {time}"
+msgstr "Tänään {time}"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "Yesterday at {time}"
+msgstr "Eilen {time}"
+
+#: src/core/mounts.cpp
+msgid "No session bus"
+msgstr "Istuntoväylää ei ole"
+
+#: src/core/standardfolders.cpp src/views/folderwindow.cpp
+msgid "Home"
+msgstr "Koti"
+
+#: src/core/standardfolders.cpp src/desktop/desktopwindow.cpp
+msgid "Desktop"
+msgstr "Työpöytä"
+
+#: src/core/standardfolders.cpp
+msgid "Documents"
+msgstr "Asiakirjat"
+
+#: src/core/standardfolders.cpp
+msgid "Downloads"
+msgstr "Lataukset"
+
+#: src/core/standardfolders.cpp
+msgid "Music"
+msgstr "Musiikki"
+
+#: src/core/standardfolders.cpp
+msgid "Pictures"
+msgstr "Kuvat"
+
+#: src/core/standardfolders.cpp
+msgid "Videos"
+msgstr "Videot"
+
+#: src/core/standardfolders.cpp
+msgid "Templates"
+msgstr "Mallit"
+
+#: src/core/standardfolders.cpp
+msgid "Public"
+msgstr "Julkinen"
+
+#: src/core/standardfolders.cpp
+msgid "Applications"
+msgstr "Sovellukset"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "File"
+msgstr "Tiedosto"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "New Window"
+msgstr "Uusi ikkuna"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "Edit"
+msgstr "Muokkaa"
+
+#: src/desktop/desktopwindow.cpp src/views/foldermenu.cpp
+#: src/views/folderwindow.cpp
+msgid "Select All"
+msgstr "Valitse kaikki"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "View"
+msgstr "Näytä"
+
+#: src/dialogs/archivepassworddialog.cpp
+#, python-brace-format
+msgid "The password for “{name}” is incorrect. Try again."
+msgstr "Kohteen ”{name}” salasana on väärä. Yritä uudelleen."
+
+#: src/dialogs/archivepassworddialog.cpp
+#, python-brace-format
+msgid "Enter the password to extract “{name}”."
+msgstr "Anna salasana kohteen ”{name}” purkamista varten."
+
+#: src/dialogs/archivepassworddialog.cpp src/dialogs/serverdialogs.cpp
+msgid "Password"
+msgstr "Salasana"
+
+#: src/dialogs/archivepassworddialog.cpp
+msgid "Extract"
+msgstr "Pura"
+
+#: src/dialogs/archivepassworddialog.cpp
+msgid "Password Required"
+msgstr "Salasana tarvitaan"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Replace Item"
+msgstr "Korvaa kohde"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "An older item named “{name}” already exists in this location."
+msgstr "Tässä sijainnissa on jo vanhempi kohde nimeltä ”{name}”."
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "A newer item named “{name}” already exists in this location."
+msgstr "Tässä sijainnissa on jo uudempi kohde nimeltä ”{name}”."
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "An item named “{name}” already exists in this location."
+msgstr "Tässä sijainnissa on jo kohde nimeltä ”{name}”."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the link you’re creating?"
+msgstr "Haluatko korvata sen luomallasi linkillä?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re moving?"
+msgstr "Haluatko korvata sen siirtämälläsi uudemmalla kohteella?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re moving?"
+msgstr "Haluatko korvata sen siirtämälläsi vanhemmalla kohteella?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re moving?"
+msgstr "Haluatko korvata sen siirtämälläsi kohteella?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re restoring?"
+msgstr "Haluatko korvata sen palauttamallasi uudemmalla kohteella?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re restoring?"
+msgstr "Haluatko korvata sen palauttamallasi vanhemmalla kohteella?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re restoring?"
+msgstr "Haluatko korvata sen palauttamallasi kohteella?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re copying?"
+msgstr "Haluatko korvata sen kopioimallasi uudemmalla kohteella?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re copying?"
+msgstr "Haluatko korvata sen kopioimallasi vanhemmalla kohteella?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re copying?"
+msgstr "Haluatko korvata sen kopioimallasi kohteella?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Apply to All"
+msgstr "Käytä kaikkiin"
+
+#: src/dialogs/iotaskdialog.cpp src/dialogs/progressrow.cpp
+msgid "Stop"
+msgstr "Pysäytä"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Skip"
+msgstr "Ohita"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Keep Both"
+msgstr "Säilytä molemmat"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Modifying “{name}” requires an administrator name and password."
+msgstr "Kohteen ”{name}” muokkaaminen edellyttää ylläpitäjän käyttäjänimeä ja salasanaa."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Authenticate"
+msgstr "Todenna"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Copying “{name}” to “{destination}”"
+msgstr "Kopioidaan kohdetta ”{name}” sijaintiin ”{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Copying {n} item to “{destination}”"
+msgid_plural "Copying {n} items to “{destination}”"
+msgstr[0] "Kopioidaan {n} kohde sijaintiin ”{destination}”"
+msgstr[1] "Kopioidaan {n} kohdetta sijaintiin ”{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving “{name}” to “{destination}”"
+msgstr "Siirretään kohdetta ”{name}” sijaintiin ”{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving {n} item to “{destination}”"
+msgid_plural "Moving {n} items to “{destination}”"
+msgstr[0] "Siirretään {n} kohde sijaintiin ”{destination}”"
+msgstr[1] "Siirretään {n} kohdetta sijaintiin ”{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving “{name}” to Trash"
+msgstr "Siirretään kohdetta ”{name}” roskakoriin"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving {n} item to Trash"
+msgid_plural "Moving {n} items to Trash"
+msgstr[0] "Siirretään {n} kohde roskakoriin"
+msgstr[1] "Siirretään {n} kohdetta roskakoriin"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Restoring “{name}”"
+msgstr "Palautetaan kohdetta ”{name}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Restoring {n} item"
+msgid_plural "Restoring {n} items"
+msgstr[0] "Palautetaan {n} kohde"
+msgstr[1] "Palautetaan {n} kohdetta"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Deleting “{name}”"
+msgstr "Poistetaan kohdetta ”{name}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Deleting {n} item"
+msgid_plural "Deleting {n} items"
+msgstr[0] "Poistetaan {n} kohde"
+msgstr[1] "Poistetaan {n} kohdetta"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Emptying Trash"
+msgstr "Tyhjennetään roskakoria"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Renaming “{name}” to “{destination}”"
+msgstr "Nimetään kohde ”{name}” uudelleen nimelle ”{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Creating “{name}”"
+msgstr "Luodaan kohdetta ”{name}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Creating links in “{destination}”"
+msgstr "Luodaan linkkejä sijaintiin ”{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Compressing to “{destination}”"
+msgstr "Pakataan kohteeseen ”{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Extracting to “{destination}”"
+msgstr "Puretaan kohteeseen ”{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Preparing…"
+msgstr "Valmistellaan…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "About a second remaining"
+msgstr "Noin sekunti jäljellä"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "About {n} second remaining"
+msgid_plural "About {n} seconds remaining"
+msgstr[0] "Noin {n} sekunti jäljellä"
+msgstr[1] "Noin {n} sekuntia jäljellä"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "About a minute remaining"
+msgstr "Noin minuutti jäljellä"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "About {n} minute remaining"
+msgid_plural "About {n} minutes remaining"
+msgstr[0] "Noin {n} minuutti jäljellä"
+msgstr[1] "Noin {n} minuuttia jäljellä"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Stopping…"
+msgstr "Pysäytetään…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Waiting for your choice"
+msgstr "Odotetaan valintaasi"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Finishing…"
+msgstr "Viimeistellään…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Working…"
+msgstr "Käsitellään…"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Working on “{name}”…"
+msgstr "Käsitellään kohdetta ”{name}”…"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{processed} of {total}"
+msgstr "{processed}/{total}"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{processed} of {n} item"
+msgid_plural "{processed} of {n} items"
+msgstr[0] "{processed}/{n} kohde"
+msgstr[1] "{processed}/{n} kohdetta"
+
+#. TRANSLATORS: progress and the time left, such as "3 of 10 items — About a minute remaining".
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{amount} — {remaining}"
+msgstr "{amount} — {remaining}"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "“{name}” already exists in this location."
+msgstr "Kohde ”{name}” on jo tässä sijainnissa."
+
+#: src/dialogs/openwithdialog.cpp
+msgid "Open With"
+msgstr "Avaa sovelluksella"
+
+#: src/dialogs/openwithdialog.cpp
+msgid "No applications"
+msgstr "Ei sovelluksia"
+
+#: src/dialogs/openwithdialog.cpp
+msgid "Set as default"
+msgstr "Aseta oletukseksi"
+
+#: src/dialogs/propertiesdialog.cpp src/model/foldermodel.cpp
+msgid "Properties"
+msgstr "Ominaisuudet"
+
+#: src/dialogs/propertiesdialog.cpp
+#, python-brace-format
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} tiedosto"
+msgstr[1] "{n} tiedostoa"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Type:"
+msgstr "Tyyppi:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Location:"
+msgstr "Sijainti:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Size:"
+msgstr "Koko:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Calculating…"
+msgstr "Lasketaan…"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Created:"
+msgstr "Luotu:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Modified:"
+msgstr "Muokattu:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Accessed:"
+msgstr "Käytetty:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Owner:"
+msgstr "Omistaja:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Group:"
+msgstr "Ryhmä:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Everyone:"
+msgstr "Kaikki:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Permissions"
+msgstr "Käyttöoikeudet"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Read & Write"
+msgstr "Luku ja kirjoitus"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Read Only"
+msgstr "Vain luku"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "No Access"
+msgstr "Ei käyttöoikeutta"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Custom"
+msgstr "Mukautettu"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Allow running as a program"
+msgstr "Salli suorittaminen ohjelmana"
+
+#. TRANSLATORS: example addresses; keep the two addresses as they are.
+#: src/dialogs/serverdialogs.cpp
+msgid "smb://server/share or sftp://user@server"
+msgstr "smb://server/share tai sftp://user@server"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Recent Servers"
+msgstr "Viimeisimmät palvelimet"
+
+#: src/dialogs/serverdialogs.cpp src/views/sidebar.cpp
+msgid "Connect"
+msgstr "Yhdistä"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Connect to Server"
+msgstr "Yhdistä palvelimeen"
+
+#: src/dialogs/serverdialogs.cpp
+#, python-brace-format
+msgid "The name or password for “{address}” is incorrect. Try again."
+msgstr "Osoitteen ”{address}” käyttäjänimi tai salasana on väärä. Yritä uudelleen."
+
+#: src/dialogs/serverdialogs.cpp
+#, python-brace-format
+msgid "Enter your name and password for “{address}”."
+msgstr "Anna käyttäjänimesi ja salasanasi osoitteeseen ”{address}”."
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Registered user"
+msgstr "Rekisteröitynyt käyttäjä"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Guest"
+msgstr "Vieras"
+
+#: src/dialogs/serverdialogs.cpp
+msgctxt "user name"
+msgid "Name"
+msgstr "Nimi"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Domain (optional)"
+msgstr "Toimialue (valinnainen)"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Remember this password"
+msgstr "Muista tämä salasana"
+
+#: src/dialogs/unlockdialog.cpp
+#, python-brace-format
+msgid "Enter the passphrase to unlock “{name}”."
+msgstr "Anna tunnuslause kohteen ”{name}” lukituksen avaamiseksi."
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Passphrase"
+msgstr "Tunnuslause"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock"
+msgstr "Avaa lukitus"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlocking…"
+msgstr "Avataan lukitusta…"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock failed."
+msgstr "Lukituksen avaaminen epäonnistui."
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock Volume"
+msgstr "Avaa taltion lukitus"
+
+#: src/model/foldermodel.cpp src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} kohde"
+msgstr[1] "{n} kohdetta"
+
+#: src/model/foldermodel.cpp
+msgid "Folder"
+msgstr "Kansio"
+
+#: src/model/foldermodel.cpp
+msgid "Application"
+msgstr "Sovellus"
+
+#: src/model/foldermodel.cpp src/model/places.cpp src/views/folderwindow.cpp
+msgid "Trash"
+msgstr "Roskakori"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "New Folder"
+msgstr "Uusi kansio"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "New Text"
+msgstr "Uusi teksti"
+
+#: src/model/foldermodel.cpp
+msgid "Only local files can be compressed."
+msgstr "Vain paikallisia tiedostoja voi pakata."
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "Archive"
+msgstr "Paketti"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "Extracted"
+msgstr "Purettu"
+
+#: src/model/foldermodel.cpp
+msgid "Compressing canceled."
+msgstr "Pakkaaminen peruttiin."
+
+#: src/model/foldermodel.cpp
+msgid "Extracting canceled."
+msgstr "Purkaminen peruttiin."
+
+#: src/model/foldermodel.cpp
+msgid "Open with"
+msgstr "Avaa sovelluksella"
+
+#: src/model/foldermodel.cpp
+msgid "Show in Enclosing Folder"
+msgstr "Näytä yläkansiossa"
+
+#: src/model/foldermodel.cpp
+msgid "Compress"
+msgstr "Pakkaa"
+
+#: src/model/foldermodel.cpp
+msgid "Cut"
+msgstr "Leikkaa"
+
+#: src/model/foldermodel.cpp
+msgid "Copy"
+msgstr "Kopioi"
+
+#: src/model/foldermodel.cpp
+msgid "Paste"
+msgstr "Liitä"
+
+#: src/model/foldermodel.cpp
+msgid "New Text"
+msgstr "Uusi teksti"
+
+#: src/model/foldermodel.cpp
+msgid "Move To Trash"
+msgstr "Siirrä roskakoriin"
+
+#: src/model/foldermodel.cpp
+msgid "Rename"
+msgstr "Nimeä uudelleen"
+
+#: src/model/foldermodel.cpp
+msgid "Open in Terminal"
+msgstr "Avaa päätteessä"
+
+#: src/model/foldermodel.cpp
+msgid "Set as Wallpaper"
+msgstr "Aseta taustakuvaksi"
+
+#: src/model/foldermodel.cpp
+msgid "Change background"
+msgstr "Vaihda taustakuva"
+
+#: src/model/foldermodel.cpp
+msgid "Restore"
+msgstr "Palauta"
+
+#: src/model/foldermodel.cpp
+msgid "Show Hidden Files"
+msgstr "Näytä piilotiedostot"
+
+#: src/model/foldermodel.cpp src/views/pathbar.cpp src/views/sidebar.cpp
+msgid "Open In New Window"
+msgstr "Avaa uudessa ikkunassa"
+
+#: src/model/foldermodel.cpp src/views/folderwindow.cpp src/views/pathbar.cpp
+#: src/views/sidebar.cpp
+msgid "Open In New Tab"
+msgstr "Avaa uudessa välilehdessä"
+
+#: src/model/foldermodel.cpp
+msgid "Undo"
+msgstr "Kumoa"
+
+#: src/model/foldermodel.cpp
+msgid "Redo"
+msgstr "Tee uudelleen"
+
+#: src/model/foldermodel.cpp
+#, python-brace-format
+msgid "Compress “{name}”"
+msgstr "Pakkaa kohde ”{name}”"
+
+#: src/model/foldermodel.cpp
+msgid "Compress Items"
+msgstr "Pakkaa kohteet"
+
+#: src/model/foldermodel.cpp
+msgid "Hide Hidden Files"
+msgstr "Piilota piilotiedostot"
+
+#: src/model/pathbarmodel.cpp src/model/places.cpp
+msgid "Computer"
+msgstr "Tietokone"
+
+#: src/model/places.cpp
+msgid "Locations"
+msgstr "Sijainnit"
+
+#: src/model/places.cpp
+msgid "Internal Drives"
+msgstr "Sisäiset asemat"
+
+#: src/model/places.cpp
+msgid "Network"
+msgstr "Verkko"
+
+#: src/model/places.cpp
+#, python-brace-format
+msgid "“{address}” is not a server address. Enter one such as smb://server/share or sftp://user@server."
+msgstr "”{address}” ei ole palvelinosoite. Anna esimerkiksi smb://server/share tai sftp://user@server."
+
+#: src/model/places.cpp
+msgid "It is in use. Close the files open there and try again."
+msgstr "Kohde on käytössä. Sulje siellä avoinna olevat tiedostot ja yritä uudelleen."
+
+#: src/ops/operations.cpp
+msgid "The file operations service stopped."
+msgstr "Tiedostotoimintopalvelu pysähtyi."
+
+#: src/ops/operations.cpp
+msgid "The session bus cannot be reached."
+msgstr "Istuntoväylään ei saada yhteyttä."
+
+#: src/preview/previewcontroller.cpp
+msgid "Preview is unavailable for this location."
+msgstr "Esikatselu ei ole käytettävissä tässä sijainnissa."
+
+#: src/preview/previewcontroller.cpp
+msgid "This file is no longer available."
+msgstr "Tämä tiedosto ei ole enää käytettävissä."
+
+#. TRANSLATORS: the shown file's place among those previewed, such as "3 of 10".
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{index} of {count}"
+msgstr "{index}/{count}"
+
+#. TRANSLATORS: on a previewed font file. "Install" adds the font to the user's fonts, "Remove" takes
+#. it out of them again, "Installed" says the font came with the system.
+#: src/preview/previewwindow.cpp
+msgid "Install"
+msgstr "Asenna"
+
+#: src/preview/previewwindow.cpp
+msgid "Remove"
+msgstr "Poista"
+
+#: src/preview/previewwindow.cpp
+msgid "Installed"
+msgstr "Asennettu"
+
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "Open with {application}"
+msgstr "Avaa sovelluksella {application}"
+
+#. TRANSLATORS: a folder's size and how many items it holds, such as "4 KB, 3 items".
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{size}, {count}"
+msgstr "{size}, {count}"
+
+#: src/preview/previewwindow.cpp
+msgid "The rest of this file is not shown."
+msgstr "Tiedoston loppuosaa ei näytetä."
+
+#: src/preview/previewwindow.cpp
+msgid "This image could not be displayed."
+msgstr "Kuvaa ei voitu näyttää."
+
+#: src/preview/previewwindow.cpp
+msgid "Quick Look"
+msgstr "Pikakatselu"
+
+#: src/views/foldermenu.cpp
+msgid "New Documents"
+msgstr "Uudet asiakirjat"
+
+#. TRANSLATORS: the last item of the Open with submenu, which lists every application.
+#: src/views/foldermenu.cpp
+msgid "Other"
+msgstr "Muu"
+
+#: src/views/folderpage.cpp
+msgid "No Results"
+msgstr "Ei tuloksia"
+
+#: src/views/folderpage.cpp
+#, python-brace-format
+msgid "Searching “{text}”"
+msgstr "Haetaan kohdetta ”{text}”"
+
+#: src/views/folderwindow.cpp
+msgid "Search:"
+msgstr "Haku:"
+
+#. TRANSLATORS: the folder a search looks in, in quotation marks.
+#: src/views/folderwindow.cpp
+#, python-brace-format
+msgid "“{name}”"
+msgstr "”{name}”"
+
+#. TRANSLATORS: a button that empties the Trash.
+#: src/views/folderwindow.cpp
+msgid "Empty"
+msgstr "Tyhjennä"
+
+#: src/views/folderwindow.cpp data/cutefish-filemanager.desktop
+msgid "Files"
+msgstr "Tiedostot"
+
+#: src/views/folderwindow.cpp
+msgid "Close Tab"
+msgstr "Sulje välilehti"
+
+#: src/views/folderwindow.cpp
+msgid "Browses and organizes your files."
+msgstr "Selaa ja järjestää tiedostojasi."
+
+#: src/views/folderwindow.cpp
+msgid "About Files"
+msgstr "Tietoja Tiedostot-sovelluksesta"
+
+#: src/views/folderwindow.cpp
+msgid "Hide Files"
+msgstr "Kätke Tiedostot"
+
+#: src/views/folderwindow.cpp
+msgid "New Tab"
+msgstr "Uusi välilehti"
+
+#: src/views/folderwindow.cpp
+msgid "Find"
+msgstr "Etsi"
+
+#: src/views/folderwindow.cpp
+msgid "Close Window"
+msgstr "Sulje ikkuna"
+
+#: src/views/folderwindow.cpp
+msgid "as Icons"
+msgstr "kuvakkeina"
+
+#: src/views/folderwindow.cpp
+msgid "as List"
+msgstr "luettelona"
+
+#: src/views/folderwindow.cpp
+msgid "Sort By"
+msgstr "Lajitteluperuste"
+
+#: src/views/folderwindow.cpp
+msgid "Refresh"
+msgstr "Päivitä"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Name"
+msgstr "Nimi"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Original Location"
+msgstr "Alkuperäinen sijainti"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Date Deleted"
+msgstr "Poistopäivä"
+
+#: src/views/folderwindow.cpp
+msgid "Date"
+msgstr "Päiväys"
+
+#: src/views/folderwindow.cpp
+msgid "Type"
+msgstr "Tyyppi"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Size"
+msgstr "Koko"
+
+#: src/views/folderwindow.cpp
+msgid "Go"
+msgstr "Siirry"
+
+#: src/views/folderwindow.cpp
+msgid "Back"
+msgstr "Takaisin"
+
+#: src/views/folderwindow.cpp
+msgid "Forward"
+msgstr "Eteenpäin"
+
+#: src/views/folderwindow.cpp
+msgid "Enclosing Folder"
+msgstr "Yläkansio"
+
+#: src/views/folderwindow.cpp
+msgid "Go to Location…"
+msgstr "Siirry sijaintiin…"
+
+#: src/views/folderwindow.cpp
+msgid "Connect to Server…"
+msgstr "Yhdistä palvelimeen…"
+
+#: src/views/folderwindow.cpp
+msgid "Window"
+msgstr "Ikkuna"
+
+#: src/views/folderwindow.cpp
+msgid "Minimize"
+msgstr "Pienennä"
+
+#: src/views/folderwindow.cpp
+msgid "Zoom"
+msgstr "Zoomaa"
+
+#: src/views/folderwindow.cpp
+msgid "Show Previous Tab"
+msgstr "Näytä edellinen välilehti"
+
+#: src/views/folderwindow.cpp
+msgid "Show Next Tab"
+msgstr "Näytä seuraava välilehti"
+
+#: src/views/listview.cpp
+msgid "Date Modified"
+msgstr "Muokkauspäivä"
+
+#: src/views/listview.cpp
+msgid "Kind"
+msgstr "Laji"
+
+#: src/views/pathbar.cpp
+msgid "Search or Enter Path"
+msgstr "Hae tai kirjoita polku"
+
+#: src/views/previewclient.cpp
+#, python-brace-format
+msgid "Could not open preview: {error}"
+msgstr "Esikatselua ei voitu avata: {error}"
+
+#: src/views/renameeditor.cpp
+msgid "Choose a name other than . or .."
+msgstr "Valitse muu nimi kuin . tai .."
+
+#: src/views/renameeditor.cpp
+msgid "Names cannot contain / or line breaks."
+msgstr "Nimissä ei voi olla /-merkkiä tai rivinvaihtoja."
+
+#: src/views/sidebar.cpp
+msgid "Remove from Favorites"
+msgstr "Poista suosikeista"
+
+#: src/views/sidebar.cpp
+msgid "Eject"
+msgstr "Poista asemasta"
+
+#: src/views/sidebar.cpp
+msgid "Unmount"
+msgstr "Irrota"
+
+#: src/views/sidebar.cpp
+msgid "Server Identity Changed"
+msgstr "Palvelimen tunniste on muuttunut"
+
+#: src/views/sidebar.cpp
+msgid "Unknown Server"
+msgstr "Tuntematon palvelin"
+
+#: src/views/sidebar.cpp
+#, python-brace-format
+msgid "The identity of “{address}” is not the one it had before. Someone may be impersonating it. Connect only if its administrator changed its key."
+msgstr "Osoitteen ”{address}” tunniste on muuttunut. Joku saattaa esiintyä palvelimena. Yhdistä vain, jos palvelimen ylläpitäjä on vaihtanut sen avaimen."
+
+#: src/views/sidebar.cpp
+#, python-brace-format
+msgid "The identity of “{address}” cannot be verified. Check that its key fingerprint is the one you expect before you connect."
+msgstr "Osoitteen ”{address}” tunnistetta ei voida vahvistaa. Tarkista ennen yhdistämistä, että avaimen sormenjälki vastaa odottamaasi."
+
+#: src/views/sidebar.cpp
+msgid "Connect Anyway"
+msgstr "Yhdistä silti"
+
+#: src/views/sidebar.cpp
+msgid "Device operation failed"
+msgstr "Laitetoiminto epäonnistui"
+
+#: data/cutefish-filemanager.desktop
+msgid "File Manager"
+msgstr "Tiedostonhallinta"
+
+#: data/cutefish-filemanager.desktop
+msgid "Browse and manage your files"
+msgstr "Selaa ja hallitse tiedostojasi"
