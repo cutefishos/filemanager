@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "ui/window_header.h"
 #include "testutil.h"
 
 #include "model/foldermodel.h"
@@ -61,6 +62,39 @@ static void dragBy(ui::Window& window, ui::PointF from, ui::PointF delta)
     ui::TestInput::press(window, from);
     ui::TestInput::movePointer(window, to);
     ui::TestInput::release(window, to);
+}
+
+TEST(HeaderTest, SearchIsClickableBesideTheRightControls)
+{
+    struct RestoreWindowControlsSide {
+        bool right;
+        ~RestoreWindowControlsSide() { ui::window_controls::setOnRight(right); }
+    } restore{ui::window_controls::onRight()};
+    ASSERT_TRUE(ui::window_controls::setOnRight(true));
+
+    fmtest::TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    WindowHost host;
+    fm::FolderPage::Start start;
+    start.url = base::url::fromLocalFile(directory.path());
+    fm::FolderWindow folderWindow(&host, start);
+    ui::Window& window = folderWindow.window();
+    window.resize({600, 500});
+    window.setScale(1.25);
+    folderWindow.show();
+    window.grab();
+    ui::View* search = findView(window.contentView(), "searchButton");
+    ASSERT_NE(search, nullptr);
+    auto* header = dynamic_cast<ui::WindowHeader*>(search->parent()->parent()->parent());
+    ASSERT_NE(header, nullptr);
+    ASSERT_GT(header->trailingInset(), 0);
+    const ui::RectF bounds = search->geometry();
+    EXPECT_LE(search->mapToWindow({bounds.width, 0}).x, window.size().width - header->trailingInset());
+    ui::TestInput::click(window, search->mapToWindow({bounds.width / 2, bounds.height / 2}));
+    window.grab();
+    auto* editor = findView(window.contentView(), "pathEditor");
+    ASSERT_NE(editor, nullptr);
+    EXPECT_TRUE(editor->isVisible());
 }
 
 // A maximized window still moves from the path bar, as from the rest of the

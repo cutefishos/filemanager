@@ -318,8 +318,8 @@ protected:
             layoutTitle();
             return;
         }
-        double x = sidebarWidth + kNavigationStart;
-        const double right = geometry().width;
+        double x = std::max(sidebarWidth + kNavigationStart, m_header->leadingInset());
+        const double right = geometry().width - m_header->trailingInset();
         // The plate is centred on the window controls' line.
         const ui::SizeF plate = navigation->sizeHint();
         navigation->setGeometry({x, kButtonsTopMargin + (kButtonSize - plate.height) / 2, plate.width,
@@ -343,7 +343,7 @@ private:
         const double width = geometry().width;
         const double height = geometry().height;
         const double scale = window() ? window()->scale() : 1;
-        const double inset = m_header->leadingInset() + kSmallSpacing;
+        const double inset = std::max(m_header->leadingInset(), m_header->trailingInset()) + kSmallSpacing;
         const double available = std::max(0.0, width - 2 * inset);
         const ui::SizeF hint = title->sizeHint();
         const double textWidth = std::min(available, std::ceil(hint.width));
