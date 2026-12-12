@@ -16,8 +16,8 @@ namespace fm {
 
 // The file manager's own dialog windows (I/O progress, conflicts): a
 // FishUI.Window without a title bar, in the second background colour, as
-// tall as its content at a fixed width, moved by dragging anywhere and
-// closed by Escape.
+// tall as its content at a fixed width, moved by dragging anywhere (only
+// the header, when it has one) and closed by Escape.
 class FramelessDialog
 {
 public:
@@ -51,7 +51,7 @@ public:
     }
     // A header above the content, as FishUI.Window's, its window controls this
     // far from the top and the start; 0 for none (the content starts at the
-    // padding and the controls at 8, 8).
+    // padding and the controls at 8, 8). Only the header moves the window.
     void setHeader(double height, double buttonMargin);
     // FishUI.DialogWindow's title on the window controls' line, 14 px, 16 in.
     void setHeaderTitle(std::string title);

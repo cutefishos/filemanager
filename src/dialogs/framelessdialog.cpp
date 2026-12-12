@@ -100,9 +100,11 @@ protected:
         }
     }
 
-    // Dragging anywhere moves the window.
+    // With a header only the header moves the window; without one, anywhere.
     void pointerPress(const ui::PointerEvent& event) override
     {
+        if (m_header > 0 && event.position.y >= m_header)
+            return;
         if (event.button == ui::MouseButton::Left && window())
             window()->startMove();
     }
