@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "dialogs/propertiesdialog.h"
+#include "core/dates.h"
 #include "core/permissions.h"
 #include "core/standardfolders.h"
 
 #include "base/i18n.h"
-#include "base/locale.h"
 #include "ui/cell_layout.h"
 #include "ui/check_box.h"
 #include "ui/color_provider.h"
@@ -117,15 +117,6 @@ private:
     ui::Label* m_label;
 };
 
-// "Fri Oct 16 09:30:00 2026", local time.
-static std::string textDate(int64_t milliseconds)
-{
-    if (milliseconds <= 0)
-        return {};
-    const base::DateTime time = base::DateTime::fromSecondsSinceEpoch(milliseconds / 1000);
-    return base::Locale("C").toString(time, "ddd MMM d HH:mm:ss yyyy");
-}
-
 // What a copy of everything would take: files' sizes, folders walked.
 static uint64_t totalSize(const std::string& path, const std::atomic_bool& cancelled)
 {
@@ -182,9 +173,9 @@ PropertiesDialog::PropertiesDialog(FileItemList items)
         m_bytes = first.size;
         m_size = formatSize(first.size);
         m_location = parentPath(first.path);
-        m_created = textDate(first.created);
-        m_modified = textDate(first.modified);
-        m_accessed = textDate(first.accessed);
+        m_created = dates::detailTime(first.created);
+        m_modified = dates::detailTime(first.modified);
+        m_accessed = dates::detailTime(first.accessed);
         struct stat st;
         if (first.isLocalFile() && ::stat(first.path.c_str(), &st) == 0) {
             m_mode = st.st_mode & 07777;

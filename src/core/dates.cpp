@@ -77,4 +77,16 @@ std::string columnTime(int64_t milliseconds)
     return locale.toString(time, Locale::FormatType::Short);
 }
 
+std::string detailTime(int64_t milliseconds)
+{
+    if (milliseconds <= 0)
+        return {};
+
+    const Locale& locale = Locale::system();
+    const DateTime time = DateTime::fromSecondsSinceEpoch(milliseconds / 1000);
+    return format(tr("{date} at {time}"),
+                  {{"date", locale.toString(time.date, Locale::FormatType::Long)},
+                   {"time", locale.toString(time.time, Locale::FormatType::Short)}});
+}
+
 } // namespace fm::dates

@@ -2,11 +2,11 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: filemanager\n"
-"Report-Msgid-Bugs-To: https://github.com/cutefishos/filemanager/issues\n"
-"POT-Creation-Date: 2026-12-01 14:50+0800\n"
+"Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
+"POT-Creation-Date: 2026-12-12 23:30+0800\n"
 "PO-Revision-Date: 2026-12-03 21:16+0100\n"
-"Last-Translator: Daniel Nylander <po@danielnylander.se>\n"
-"Language-Team: Swedish\n"
+"Last-Translator: \n"
+"Language-Team: \n"
 "Language: sv_SE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -215,14 +215,8 @@ msgid "The device could not be opened. Unplug it and connect it again."
 msgstr "Enheten kunde inte öppnas. Koppla ur den och anslut den igen."
 
 #: mountd/mtpbackend.cpp
-msgid ""
-"The device's files are not available. Unlock it and allow access to its data"
-" on its screen; if that does not help, choose file transfer in its USB "
-"settings."
-msgstr ""
-"Enhetens filer är inte tillgängliga. Lås upp den och tillåt åtkomst till "
-"dess data på skärmen. Om det inte hjälper väljer du filöverföring i USB-"
-"inställningarna."
+msgid "The device's files are not available. Unlock it and allow access to its data on its screen; if that does not help, choose file transfer in its USB settings."
+msgstr "Enhetens filer är inte tillgängliga. Lås upp den och tillåt åtkomst till dess data på skärmen. Om det inte hjälper väljer du filöverföring i USB-inställningarna."
 
 #: mountd/sftpbackend.cpp
 msgid "Cannot start an SSH session"
@@ -423,6 +417,11 @@ msgstr "I dag kl. {time}"
 #, python-brace-format
 msgid "Yesterday at {time}"
 msgstr "I går kl. {time}"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{date} at {time}"
+msgstr "{date} kl. {time}"
 
 #: src/core/mounts.cpp
 msgid "No session bus"
@@ -743,8 +742,7 @@ msgid_plural "{processed} of {n} items"
 msgstr[0] "{processed} av {n} objekt"
 msgstr[1] "{processed} av {n} objekt"
 
-#. TRANSLATORS: progress and the time left, such as "3 of 10 items — About a
-#. minute remaining".
+#. TRANSLATORS: progress and the time left, such as "3 of 10 items — About a minute remaining".
 #: src/dialogs/iotaskdialog.cpp
 #, python-brace-format
 msgid "{amount} — {remaining}"
@@ -1070,12 +1068,8 @@ msgstr "Nätverk"
 
 #: src/model/places.cpp
 #, python-brace-format
-msgid ""
-"“{address}” is not a server address. Enter one such as smb://server/share or"
-" sftp://user@server."
-msgstr ""
-"\"{address}\" är inte en serveradress. Ange en som smb://server/share eller "
-"sftp://user@server."
+msgid "“{address}” is not a server address. Enter one such as smb://server/share or sftp://user@server."
+msgstr "\"{address}\" är inte en serveradress. Ange en som smb://server/share eller sftp://user@server."
 
 #: src/model/places.cpp
 msgid "It is in use. Close the files open there and try again."
@@ -1097,15 +1091,13 @@ msgstr "Förhandsgranskning är inte tillgänglig för den här platsen."
 msgid "This file is no longer available."
 msgstr "Den här filen är inte längre tillgänglig."
 
-#. TRANSLATORS: the shown file's place among those previewed, such as "3 of
-#. 10".
+#. TRANSLATORS: the shown file's place among those previewed, such as "3 of 10".
 #: src/preview/previewwindow.cpp
 #, python-brace-format
 msgid "{index} of {count}"
 msgstr "{index} av {count}"
 
-#. TRANSLATORS: on a previewed font file. "Install" adds the font to the
-#. user's fonts, "Remove" takes
+#. TRANSLATORS: on a previewed font file. "Install" adds the font to the user's fonts, "Remove" takes
 #. it out of them again, "Installed" says the font came with the system.
 #: src/preview/previewwindow.cpp
 msgid "Install"
@@ -1124,8 +1116,7 @@ msgstr "Installerad"
 msgid "Open with {application}"
 msgstr "Öppna med {application}"
 
-#. TRANSLATORS: a folder's size and how many items it holds, such as "4 KB, 3
-#. items".
+#. TRANSLATORS: a folder's size and how many items it holds, such as "4 KB, 3 items".
 #: src/preview/previewwindow.cpp
 #, python-brace-format
 msgid "{size}, {count}"
@@ -1147,8 +1138,7 @@ msgstr "Snabbvisning"
 msgid "New Documents"
 msgstr "Nya dokument"
 
-#. TRANSLATORS: the last item of the Open with submenu, which lists every
-#. application.
+#. TRANSLATORS: the last item of the Open with submenu, which lists every application.
 #: src/views/foldermenu.cpp
 msgid "Other"
 msgstr "Annat"
@@ -1340,21 +1330,13 @@ msgstr "Okänd server"
 
 #: src/views/sidebar.cpp
 #, python-brace-format
-msgid ""
-"The identity of “{address}” is not the one it had before. Someone may be "
-"impersonating it. Connect only if its administrator changed its key."
-msgstr ""
-"Identiteten för ”{address}” har ändrats. Någon kan utge sig för att vara "
-"servern. Anslut bara om serverns administratör har bytt nyckel."
+msgid "The identity of “{address}” is not the one it had before. Someone may be impersonating it. Connect only if its administrator changed its key."
+msgstr "Identiteten för ”{address}” har ändrats. Någon kan utge sig för att vara servern. Anslut bara om serverns administratör har bytt nyckel."
 
 #: src/views/sidebar.cpp
 #, python-brace-format
-msgid ""
-"The identity of “{address}” cannot be verified. Check that its key "
-"fingerprint is the one you expect before you connect."
-msgstr ""
-"Identiteten för ”{address}” kan inte verifieras. Kontrollera att nyckelns "
-"fingeravtryck stämmer innan du ansluter."
+msgid "The identity of “{address}” cannot be verified. Check that its key fingerprint is the one you expect before you connect."
+msgstr "Identiteten för ”{address}” kan inte verifieras. Kontrollera att nyckelns fingeravtryck stämmer innan du ansluter."
 
 #: src/views/sidebar.cpp
 msgid "Connect Anyway"

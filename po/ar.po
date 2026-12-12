@@ -2,11 +2,11 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: filemanager\n"
-"Report-Msgid-Bugs-To: https://github.com/cutefishos/filemanager/issues\n"
-"POT-Creation-Date: 2026-12-01 14:50+0800\n"
+"Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
+"POT-Creation-Date: 2026-12-12 23:30+0800\n"
 "PO-Revision-Date: 2026-12-06 17:58+0200\n"
-"Last-Translator: Ayman Salem <slayerbuggy9@gmail.com>\n"
-"Language-Team: Arabic\n"
+"Last-Translator: \n"
+"Language-Team: \n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -433,6 +433,11 @@ msgstr "اليوم الساعة {time}"
 #, python-brace-format
 msgid "Yesterday at {time}"
 msgstr "أمس الساعة {time}"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{date} at {time}"
+msgstr "{date} في {time}"
 
 #: src/core/mounts.cpp
 msgid "No session bus"
