@@ -14,6 +14,7 @@
 #include "ui/theme.h"
 
 #include <algorithm>
+#include <utility>
 
 namespace fm {
 
@@ -85,28 +86,63 @@ OpenWithDialog::OpenWithDialog(std::string path, std::string mimeType)
     onCloseRequested = [this] { done(); };
 }
 
+OpenWithDialog::OpenWithDialog(std::vector<launcher::Application> applications, const std::string& current)
+    : FramelessDialog(tr("Open With"), false)
+    , m_choosing(true)
+    , m_applications(std::move(applications))
+{
+    select(current);
+    setContentFactory([this] { return createContent(); }, kWidth, kPadding);
+    onCloseRequested = [this] { done(); };
+}
+
 void OpenWithDialog::retranslate()
 {
     setTitle(tr("Open With"));
     if (!isShown())
         return;
-    const std::string current = m_current >= 0 && m_current < int(m_applications.size())
-            ? m_applications[size_t(m_current)].desktopFile
-            : std::string();
+    if (m_choosing) {
+        rebuildContent();
+        return;
+    }
+    const std::string current = currentDesktopFile();
     const bool isDefault = m_default && m_default->isChecked();
     m_applications = launcher::applicationsFor(m_path, m_mimeType);
-    const auto found = std::find_if(m_applications.begin(), m_applications.end(),
-                                    [&current](const launcher::Application& application) {
-                                        return application.desktopFile == current;
-                                    });
-    m_current = found != m_applications.end() ? int(found - m_applications.begin()) : 0;
+    select(current);
     rebuildContent();
     m_default->setChecked(isDefault);
+}
+
+void OpenWithDialog::setApplications(std::vector<launcher::Application> applications)
+{
+    const std::string current = currentDesktopFile();
+    m_applications = std::move(applications);
+    select(current);
+    if (isShown())
+        rebuildContent();
+}
+
+std::string OpenWithDialog::currentDesktopFile() const
+{
+    if (m_current < 0 || m_current >= int(m_applications.size()))
+        return {};
+    return m_applications[size_t(m_current)].desktopFile;
+}
+
+void OpenWithDialog::select(const std::string& desktopFile)
+{
+    const auto found = std::find_if(m_applications.begin(), m_applications.end(),
+                                    [&desktopFile](const launcher::Application& application) {
+                                        return application.desktopFile == desktopFile;
+                                    });
+    m_current = found != m_applications.end() ? int(found - m_applications.begin()) : 0;
 }
 
 void OpenWithDialog::done()
 {
     hide();
+    if (auto chosen = std::exchange(onChosen, nullptr))
+        chosen({});
     if (onDone)
         onDone();
 }
@@ -116,6 +152,14 @@ void OpenWithDialog::openApplication()
     if (m_current < 0 || m_current >= int(m_applications.size()))
         return;
     const launcher::Application& application = m_applications[size_t(m_current)];
+    if (m_choosing) {
+        const std::string chosen = application.desktopFile;
+        auto callback = std::exchange(onChosen, nullptr);
+        done();
+        if (callback)
+            callback(chosen);
+        return;
+    }
     if (m_default && m_default->isChecked())
         launcher::setDefaultApplication(m_mimeType, application.desktopFile);
     launcher::launchApplication(application.desktopFile, m_path);
@@ -158,9 +202,11 @@ std::unique_ptr<ui::View> OpenWithDialog::createContent()
                             hint.height});
     }
 
-    m_default = layout->addChild<ui::CheckBox>(tr("Set as default"));
-    m_default->setPadding({});
-    m_default->setEnabled(!m_applications.empty());
+    if (!m_choosing) {
+        m_default = layout->addChild<ui::CheckBox>(tr("Set as default"));
+        m_default->setPadding({});
+        m_default->setEnabled(!m_applications.empty());
+    }
 
     auto* actions = layout->addChild<ui::RowLayout>();
     actions->setSpacing(8);

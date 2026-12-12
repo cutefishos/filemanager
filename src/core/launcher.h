@@ -26,6 +26,9 @@ std::string defaultApplication(const std::string& mimeType);
 std::vector<std::string> recommendedApplications(const std::string& mimeType);
 // For the Open With menu and dialog: the default first, then the others.
 std::vector<Application> applicationsFor(const std::string& path, const std::string& mimeType);
+// The installed applications among the desktop ids, in their order, by id;
+// ids of none are left out.
+std::vector<Application> applicationsById(const std::vector<std::string>& ids);
 bool setDefaultApplication(const std::string& mimeType, const std::string& desktopFile);
 
 // Where launches get an xdg-activation token: the active window's, asked

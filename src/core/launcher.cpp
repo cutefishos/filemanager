@@ -74,6 +74,22 @@ std::vector<Application> applicationsFor(const std::string&, const std::string& 
     return result;
 }
 
+std::vector<Application> applicationsById(const std::vector<std::string>& ids)
+{
+    std::vector<Application> result;
+    auto& registry = base::ApplicationRegistry::instance();
+    for (const std::string& id : ids) {
+        const bool listed = std::any_of(result.begin(), result.end(), [&id](const Application& application) {
+            return application.desktopFile == id;
+        });
+        const auto entry = registry.installedById(id);
+        if (listed || !entry)
+            continue;
+        result.push_back({id, entry->name, entry->icon});
+    }
+    return result;
+}
+
 bool setDefaultApplication(const std::string& mimeType, const std::string& desktopFile)
 {
     const auto entry = base::ApplicationRegistry::instance().byPath(desktopFile);

@@ -42,6 +42,13 @@ public:
         m_modal = modal;
     }
     ui::Window* parentWindow() const { return m_parent; }
+    // Another process's window ("wayland:<handle>"), from the next show, when
+    // there is no parent window.
+    void setForeignParent(std::string handle, bool modal)
+    {
+        m_foreignParent = std::move(handle);
+        m_modal = modal;
+    }
     // A header above the content, as FishUI.Window's, its window controls this
     // far from the top and the start; 0 for none (the content starts at the
     // padding and the controls at 8, 8).
@@ -79,6 +86,7 @@ private:
     double m_buttonMargin = 8;
     std::string m_headerTitle;
     ui::Window* m_parent = nullptr;
+    std::string m_foreignParent;
     bool m_modal = false;
     std::unique_ptr<ui::Window> m_window;
     Root* m_root = nullptr;

@@ -187,10 +187,13 @@ void FramelessDialog::show()
     }
     m_window = std::make_unique<ui::Window>();
     m_window->setTitle(m_title);
-    if (m_parent)
+    if (m_parent) {
         m_window->setTransientParent(m_parent, m_modal);
-    else
+    } else {
         m_window->setSkipTaskbar(true);
+        if (!m_foreignParent.empty())
+            m_window->setTransientForForeign(m_foreignParent, m_modal);
+    }
     auto root = std::make_unique<Root>(m_closeButton);
     m_root = root.get();
     m_window->setContentView(std::move(root));

@@ -16,10 +16,12 @@ namespace fm {
 
 class ChooserWindow;
 class FileChooser;
+class OpenWithDialog;
 
-// org.cutefish.FileChooser: xdg-desktop-portal-cutefish's file dialogs,
-// served by the session daemon. Open takes the request as a JSON object and
-// replies with the result once the dialog is answered or closed.
+// org.cutefish.FileChooser: xdg-desktop-portal-cutefish's file and application
+// choosers, served by the session daemon. Open and ChooseApplication take the
+// request as a JSON object and reply with the result once the dialog is
+// answered or closed.
 class ChooserService
 {
 public:
@@ -32,6 +34,10 @@ private:
     struct Dialog;
 
     void open(base::dbus::MethodCall& call);
+    void chooseApplication(base::dbus::MethodCall& call);
+    void updateChoices(const std::string& caller, const std::string& id, const std::vector<std::string>& choices);
+    bool isOpen(const std::string& caller, const std::string& id) const;
+    void cancel(Dialog* dialog);
     void close(const std::string& caller, const std::string& id);
     void finished(Dialog* dialog, const std::string& result);
     void watch(const std::string& caller);
