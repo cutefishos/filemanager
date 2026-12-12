@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "core/drop.h"
 #include "views/colors.h"
 #include "views/folderview.h"
 #include "model/foldermodel.h"
@@ -739,45 +740,71 @@ void FolderView::dropAt(const std::vector<std::string>& urls, uint32_t action, u
 
 bool FolderView::canDrop(const ui::DropOffer& offer) const
 {
-    return !m_chooser && offer.hasMimeType("text/uri-list");
+    return !m_chooser && Drop::accepts(offer);
 }
 
 void FolderView::dragEnter(const ui::DragEvent& event)
 {
-    m_dropUrls.clear();
-    m_dropUrlsKnown = false;
-    m_dropSourceActions = event.offer->sourceActions();
-    event.offer->read("text/uri-list", [this, alive = m_alive](std::string data) {
-        if (!*alive)
-            return;
-        ui::MimeData mime;
-        mime.setData("text/uri-list", std::move(data));
-        m_dropUrls = mime.urls();
-        m_dropUrlsKnown = true;
-    });
+    m_drop = Drop::read(*event.offer);
     updateDragScrollPosition(event.position.y);
+}
+
+uint32_t FolderView::updateImageTarget(ui::PointF position)
+{
+    const ui::PointF content = toContent(position);
+    const int row = dropRowAt(content);
+    const bool allowed = m_drop->canSave(m_model.dropTargetUrl(row));
+    const int index = row >= 0 ? indexAt(content) : -1;
+    if (index != m_dropTargetIndex || allowed != m_dropTargetAllowed) {
+        m_dropTargetIndex = index;
+        m_dropTargetAllowed = allowed;
+        stateChanged();
+    }
+    return allowed ? ui::CopyAction : ui::NoAction;
 }
 
 uint32_t FolderView::dragUpdate(const ui::DragEvent& event)
 {
     updateDragScrollPosition(event.position.y);
-    if (!m_dropUrlsKnown)
-        return ui::MoveAction;
-    return takenWhenRefused(updateDropTarget(m_dropUrls, m_dropSourceActions, event.position), m_dropSourceActions);
+    if (!m_drop->local())
+        return updateImageTarget(event.position);
+    return takenWhenRefused(updateDropTarget(m_drop->urls, m_drop->actions, event.position), m_drop->actions);
 }
 
 void FolderView::dragLeave()
 {
     stopDragScroll();
     clearDropTarget();
+    m_drop.reset();
 }
 
 uint32_t FolderView::drop(const ui::DragEvent& event)
 {
     stopDragScroll();
-    const uint32_t answer = m_model.dropActions(m_dropUrls, dropRowAt(toContent(event.position)), m_dropSourceActions);
-    const uint32_t action = ui::takenDropAction(takenWhenRefused(answer, m_dropSourceActions), event.offer->action());
-    dropAt(m_dropUrls, action, event.position);
+    const int row = dropRowAt(toContent(event.position));
+    if (!m_drop->local()) {
+        const uint32_t action = updateImageTarget(event.position);
+        const std::string target = m_model.dropTargetUrl(row);
+        if (action == ui::CopyAction) {
+            auto copy = [this, alive = m_alive, target, row, position = event.position](const auto& urls) {
+                if (*alive && m_model.dropTargetUrl(row) == target)
+                    dropAt(urls, ui::CopyAction, position);
+            };
+            const int cell = row < 0 ? cellAt(toContent(event.position)) : -1;
+            auto placed = [this, alive = m_alive, target, cell](const std::string& name) {
+                if (*alive && cell >= 0 && m_model.dropTargetUrl(-1) == target) {
+                    m_model.setSortMode(-1);
+                    m_model.reserveCell(name, cell);
+                }
+            };
+            m_drop->save(*event.offer, target, copy, placed);
+        }
+        clearDropTarget();
+        return action;
+    }
+    const uint32_t answer = m_model.dropActions(m_drop->urls, row, m_drop->actions);
+    const uint32_t action = ui::takenDropAction(takenWhenRefused(answer, m_drop->actions), event.offer->action());
+    dropAt(m_drop->urls, action, event.position);
     return action;
 }
 

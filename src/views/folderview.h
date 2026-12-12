@@ -23,6 +23,7 @@ class HeaderBackdrop;
 
 namespace fm {
 
+class Drop;
 class FolderModel;
 class RenameEditor;
 
@@ -204,6 +205,7 @@ private:
     class RubberBand;
     friend class Content;
 
+    uint32_t updateImageTarget(ui::PointF position);
     void pointerPressed(const ui::PointerEvent& event);
     void pointerMoved(const ui::PointerEvent& event);
     void pointerReleased(const ui::PointerEvent& event);
@@ -258,9 +260,7 @@ private:
     std::unique_ptr<FrameTicker> m_ticker;
 
     // The drag over the view and what it carries.
-    std::vector<std::string> m_dropUrls;
-    bool m_dropUrlsKnown = false;
-    uint32_t m_dropSourceActions = 0;
+    std::shared_ptr<Drop> m_drop;
 
     RenameEditor* m_editor = nullptr;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);

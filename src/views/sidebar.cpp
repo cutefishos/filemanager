@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "views/sidebar.h"
+#include "core/drop.h"
 #include "dialogs/serverdialogs.h"
 #include "dialogs/unlockdialog.h"
 #include "model/places.h"
@@ -412,24 +413,16 @@ protected:
     }
 
     // Drops: files go into a place, folders may also be pinned between favourites.
-    bool canDrop(const ui::DropOffer& offer) const override { return offer.hasMimeType("text/uri-list"); }
+    bool canDrop(const ui::DropOffer& offer) const override { return Drop::accepts(offer); }
 
     void dragEnter(const ui::DragEvent& event) override
     {
-        m_dropUrls.clear();
-        m_dropSourceActions = event.offer->sourceActions();
-        event.offer->read("text/uri-list", [this, alive = m_alive](std::string data) {
-            if (!*alive)
-                return;
-            ui::MimeData mime;
-            mime.setData("text/uri-list", std::move(data));
-            m_dropUrls = mime.urls();
-        });
+        m_drop = Drop::read(*event.offer);
     }
 
     uint32_t dragUpdate(const ui::DragEvent& event) override
     {
-        positionDrop(event.position.y, false, m_dropUrls);
+        positionDrop(event.position.y, false, m_drop->urls);
         requestPaint();
         if (m_dropTargetRow >= 0)
             return m_dropAnswer;
@@ -445,12 +438,24 @@ protected:
     uint32_t drop(const ui::DragEvent& event) override
     {
         PlacesModel& places = m_sidebar->places();
+        positionDrop(event.position.y, false, m_drop->urls);
         const uint32_t action = ui::takenDropAction(m_dropAnswer, event.offer->action());
         bool accepted = false;
-        if (m_dropTargetRow >= 0)
-            accepted = places.dropInto(m_dropUrls, m_dropTargetRow, action);
+        if (m_dropTargetRow >= 0 && !m_drop->local()) {
+            const int row = m_dropTargetRow;
+            const std::string target = places.at(row).url;
+            m_drop->save(*event.offer, target, [this, alive = std::weak_ptr(m_alive), row, target](const auto& urls) {
+                if (!alive.expired()) {
+                    auto& places = m_sidebar->places();
+                    if (row < places.count() && places.at(row).url == target)
+                        places.dropInto(urls, row, ui::CopyAction);
+                }
+            });
+            accepted = true;
+        } else if (m_dropTargetRow >= 0)
+            accepted = places.dropInto(m_drop->urls, m_dropTargetRow, action);
         else if (m_dropIndex >= 0)
-            accepted = places.addFavorites(m_dropUrls, m_dropIndex);
+            accepted = places.addFavorites(m_drop->urls, m_dropIndex);
         const int target = m_dropTargetRow;
         clearDrop();
         requestPaint();
@@ -483,7 +488,10 @@ private:
                 const double edge = canPin && row < count ? rect.height / 4 : 0;
                 if (y >= rect.y + edge && y <= rect.y + rect.height - edge) {
                     m_dropIndex = -1;
-                    m_dropAnswer = places.dropActions(urls, row, m_dropSourceActions);
+                    if (m_drop->local())
+                        m_dropAnswer = places.dropActions(urls, row, m_drop->actions);
+                    else
+                        m_dropAnswer = m_drop->canSave(places.at(row).url) ? ui::CopyAction : ui::NoAction;
                     if (m_dropAnswer != ui::NoAction)
                         m_dropTargetRow = row;
                     else
@@ -527,11 +535,10 @@ private:
     int m_dropTargetRow = -1;
     int m_dropRejectedRow = -1;
     double m_dropY = 0;
-    uint32_t m_dropSourceActions = ui::NoAction;
     uint32_t m_dropAnswer = ui::NoAction;
-    std::vector<std::string> m_dropUrls;
-    std::unique_ptr<ui::Menu> m_menu;
+    std::shared_ptr<Drop> m_drop;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
+    std::unique_ptr<ui::Menu> m_menu;
 };
 
 SideBar::SideBar(double headerHeight)

@@ -3,6 +3,7 @@
 
 #include "testutil.h"
 
+#include "core/drop.h"
 #include "desktop/desktopview.h"
 #include "desktop/desktopwindow.h"
 #include "model/foldermodel.h"
@@ -22,7 +23,10 @@
 #include <gtest/gtest.h>
 
 #include <filesystem>
+#include <netinet/in.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 using namespace cutefish;
 using fmtest::runUntil;
@@ -120,6 +124,14 @@ static bool exists(const std::string& path)
 }
 
 static constexpr uint32_t kCopyOrMove = ui::CopyAction | ui::MoveAction;
+
+TEST(DropTest, TrashItemsUseFileOperations)
+{
+    FileOffer offer({"trash:/home/photo.png"}, kCopyOrMove);
+    auto drop = fm::Drop::read(offer);
+    EXPECT_TRUE(drop->local());
+    EXPECT_EQ(drop->urls, std::vector<std::string> {"trash:/home/photo.png"});
+}
 
 TEST(DropTest, FolderPrefersAMoveWithinItsVolumeAndACopyToAnother)
 {
@@ -246,4 +258,155 @@ TEST(DropTest, DesktopDropTakesTheDefaultOrThePickedAction)
 
     daemon.terminate();
     EXPECT_TRUE(daemon.waitForFinished(std::chrono::seconds(3)));
+}
+
+namespace {
+
+const std::string gif("GIF89a\1\0\1\0\x80\0\0\0\0\0\xff\xff\xff,\0\0\0\0\1\0\1\0\0\2\2\x44\1\0;", 35);
+
+class DeferredOffer final : public ui::DropOffer
+{
+public:
+    explicit DeferredOffer(std::vector<std::string> types)
+        : m_types(std::move(types))
+    {
+    }
+
+    const std::vector<std::string>& mimeTypes() const override { return m_types; }
+    uint32_t sourceActions() const override { return kCopyOrMove; }
+    uint32_t action() const override { return ui::MoveAction; }
+
+    void read(const std::string& type, std::function<void(std::string)> done) override
+    {
+        EXPECT_TRUE(hasMimeType(type));
+        if (type == "text/uri-list" || type == "text/x-moz-url")
+            deliverUrls = std::move(done);
+        else
+            deliverImage = std::move(done);
+    }
+
+    std::function<void(std::string)> deliverUrls;
+    std::function<void(std::string)> deliverImage;
+
+private:
+    std::vector<std::string> m_types;
+};
+
+} // namespace
+
+TEST(DropTest, DesktopPlacesDelayedImagesAtReleaseAndPreservesExistingFiles)
+{
+    TemporaryDir target;
+    ASSERT_TRUE(fmtest::writeFile(target.filePath("Image.gif"), "existing"));
+    WindowHost host;
+    fm::DesktopWindow desktop(nullptr, host);
+    auto& model = desktop.model();
+    model.setUrl(url(target.path()));
+    auto& window = *desktop.window();
+    window.resize({1280, 800});
+    window.show();
+    auto& loop = s_app->loop();
+    ASSERT_TRUE(runUntil(loop, [&] { return model.status() == fm::FolderModel::Status::Ready; }));
+    window.grab();
+    auto& view = *desktop.view();
+    ASSERT_GT(view.columns(), 5);
+    const auto center = [&](int cell) {
+        const auto rect = view.cellRect(cell);
+        return view.mapToWindow({rect.x + rect.width / 2, rect.y + rect.height / 2});
+    };
+    DeferredOffer text({"text/plain"});
+    EXPECT_EQ(ui::TestInput::dragEnter(window, center(1), &text), ui::NoAction);
+    ui::TestInput::dragLeave(window);
+
+    for (int i = 1; i <= 2; ++i) {
+        const int cell = view.rows() * (i + 1) + 1;
+        DeferredOffer offer({i == 1 ? "image/gif" : "text/uri-list"});
+        EXPECT_EQ(ui::TestInput::dragEnter(window, center(1), &offer), ui::CopyAction);
+        EXPECT_EQ(ui::TestInput::dragMove(window, center(cell), ui::NoModifier), ui::CopyAction);
+        EXPECT_EQ(ui::TestInput::drop(window), ui::CopyAction);
+        if (i == 1) {
+            ASSERT_TRUE(offer.deliverImage);
+            offer.deliverImage(gif);
+        } else {
+            ASSERT_TRUE(offer.deliverUrls);
+            offer.deliverUrls("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAkQBADs=\r\n");
+        }
+        const auto path = target.filePath("Image (" + std::to_string(i) + ").gif");
+        ASSERT_TRUE(runUntil(loop, [&] { return view.positioner().cellOfUrl(url(path)) >= 0; }));
+        EXPECT_EQ(view.positioner().cellOfUrl(url(path)), cell);
+        std::ifstream input(path);
+        EXPECT_EQ(std::string(std::istreambuf_iterator<char>(input), {}), gif);
+    }
+    DeferredOffer both({"text/uri-list", "image/gif"});
+    const int cell = view.rows() * 4;
+    EXPECT_EQ(ui::TestInput::dragEnter(window, center(cell), &both), ui::CopyAction);
+    EXPECT_EQ(ui::TestInput::drop(window), ui::CopyAction);
+    ASSERT_TRUE(both.deliverImage);
+    ASSERT_TRUE(both.deliverUrls);
+    both.deliverImage(gif);
+    both.deliverUrls("https://example.invalid/My%20image.gif?token=1");
+    const auto named = url(target.filePath("My image.gif"));
+    ASSERT_TRUE(runUntil(loop, [&] { return view.positioner().cellOfUrl(named) == cell; }));
+    DeferredOffer web({"text/x-moz-url", "text/html", "text/plain", "text/plain;charset=utf-8",
+                       "application/octet-stream;name=photo.gif"});
+    const int webCell = view.rows() * 5;
+    EXPECT_EQ(ui::TestInput::dragEnter(window, center(webCell), &web), ui::CopyAction);
+    ASSERT_TRUE(web.deliverUrls);
+    const std::u16string source = u"https://example.invalid/photo.gif\nImage title";
+    web.deliverUrls(std::string(reinterpret_cast<const char*>(source.data()), source.size() * sizeof(char16_t)));
+    EXPECT_EQ(ui::TestInput::drop(window), ui::CopyAction);
+    ASSERT_TRUE(web.deliverImage);
+    web.deliverImage(gif);
+    const auto photo = url(target.filePath("photo.gif"));
+    ASSERT_TRUE(runUntil(loop, [&] { return view.positioner().cellOfUrl(photo) == webCell; }));
+    EXPECT_EQ(std::filesystem::file_size(target.filePath("Image.gif")), 8u);
+}
+
+TEST(DropTest, DownloadsImageIntoFolderUnderPointer)
+{
+    TemporaryDir target;
+    const auto folder = target.filePath("Photos");
+    ASSERT_TRUE(std::filesystem::create_directory(folder));
+    WindowHost host;
+    fm::DesktopWindow desktop(nullptr, host);
+    auto& model = desktop.model();
+    model.setUrl(url(target.path()));
+    auto& window = *desktop.window();
+    window.resize({1280, 800});
+    window.show();
+    auto& loop = s_app->loop();
+    ASSERT_TRUE(runUntil(loop, [&] { return model.status() == fm::FolderModel::Status::Ready; }));
+    window.grab();
+    auto& view = *desktop.view();
+    const int cell = view.positioner().cellOfUrl(url(folder));
+    ASSERT_GE(cell, 0);
+    const auto rect = view.cellRect(cell);
+    const auto at = view.mapToWindow({rect.x + rect.width / 2, rect.y + view.iconSize() / 2});
+
+    const int server = ::socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+    ASSERT_GE(server, 0);
+    sockaddr_in address {};
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    socklen_t length = sizeof(address);
+    ASSERT_EQ(::bind(server, reinterpret_cast<sockaddr*>(&address), length), 0);
+    ASSERT_EQ(::getsockname(server, reinterpret_cast<sockaddr*>(&address), &length), 0);
+    ASSERT_EQ(::listen(server, 1), 0);
+
+    const auto origin = "http://127.0.0.1:" + std::to_string(ntohs(address.sin_port));
+    FileOffer offer({origin + "/A%20photo.png?size=small#id"}, kCopyOrMove);
+    EXPECT_EQ(ui::TestInput::dragEnter(window, at, &offer), ui::CopyAction);
+    EXPECT_EQ(ui::TestInput::drop(window), ui::CopyAction);
+
+    int client = -1;
+    runUntil(loop, [&] { return (client = ::accept(server, nullptr, nullptr)) >= 0; });
+    ::close(server);
+    ASSERT_GE(client, 0);
+    char request[2048];
+    ASSERT_TRUE(runUntil(loop, [&] { return ::recv(client, request, sizeof(request), MSG_DONTWAIT) > 0; }));
+    const std::string response = "HTTP/1.1 200 OK\r\nContent-Length: " + std::to_string(gif.size()) + "\r\n\r\n" + gif;
+    EXPECT_EQ(::send(client, response.data(), response.size(), MSG_NOSIGNAL), ssize_t(response.size()));
+    ::close(client);
+    ASSERT_TRUE(runUntil(loop, [&] { return exists(folder + "/A photo.gif"); }));
+    EXPECT_EQ(std::filesystem::file_size(folder + "/A photo.gif"), gif.size());
 }

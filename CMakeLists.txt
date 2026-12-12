@@ -15,6 +15,7 @@ find_package(CutefishToolkit REQUIRED)
 find_package(CutefishFiles REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
+pkg_check_modules(LibCurl REQUIRED IMPORTED_TARGET libcurl>=7.85)
 
 # ---------------------------------------------------------------------------
 # cutefish-mountd: phones, servers and disk images mounted with FUSE, so their
@@ -132,6 +133,7 @@ target_link_libraries(fm-core PUBLIC Cutefish::Toolkit Cutefish::Files Cutefish:
 
 # The browser window, its views and dialogs.
 add_library(fm-ui STATIC
+    src/core/drop.cpp
     src/views/colors.cpp
     src/views/completionpopup.cpp
     src/views/foldermenu.cpp
@@ -163,7 +165,7 @@ add_library(fm-ui STATIC
     src/preview/previewcontroller.cpp
     src/preview/previewwindow.cpp
 )
-target_link_libraries(fm-ui PUBLIC fm-core PkgConfig::ICU)
+target_link_libraries(fm-ui PUBLIC fm-core PkgConfig::ICU PRIVATE PkgConfig::LibCurl)
 
 add_executable(cutefish-filemanager
     src/app/application.cpp
