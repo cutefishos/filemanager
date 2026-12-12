@@ -19,6 +19,7 @@ namespace cutefish::ui {
 class CheckBox;
 class ComboBox;
 class Label;
+class TextArea;
 }
 
 namespace fm {
@@ -54,7 +55,7 @@ private:
     std::string m_created;
     std::string m_modified;
     std::string m_accessed;
-    ui::Label* m_sizeLabel = nullptr;
+    ui::TextArea* m_sizeLabel = nullptr;
     // From stat(), for a single item; unset when it could not be read.
     std::optional<mode_t> m_mode;
     bool m_isDir = false;

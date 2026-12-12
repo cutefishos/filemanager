@@ -9,6 +9,7 @@
 #include "base/url.h"
 #include "ui/application.h"
 #include "ui/label.h"
+#include "ui/text_area.h"
 #include "ui/test_input.h"
 #include "ui/window.h"
 
@@ -17,6 +18,7 @@
 #include <algorithm>
 #include <fstream>
 #include <memory>
+#include <vector>
 
 using namespace cutefish;
 
@@ -31,6 +33,14 @@ static ui::Label* findLabel(ui::View* view, const std::string& text)
             return found;
     }
     return nullptr;
+}
+
+static void collectTextAreas(ui::View* view, std::vector<ui::TextArea*>& areas)
+{
+    if (auto* area = dynamic_cast<ui::TextArea*>(view))
+        areas.push_back(area);
+    for (const auto& child : view->children())
+        collectTextAreas(child.get(), areas);
 }
 
 static double rightmostVisibleLeaf(ui::View* view)
@@ -101,4 +111,63 @@ TEST(PropertiesTest, ExpandingPermissionsKeepsRightMargin)
     ASSERT_NE(content, nullptr);
     const double contentRight = rightmostVisibleLeaf(content);
     EXPECT_GE(windowWidth - contentRight, leftMargin - 0.5);
+}
+
+// The file name and every value are read-only text that a drag across selects for copying.
+TEST(PropertiesTest, ValuesAreSelectable)
+{
+    fmtest::TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    const std::string path = directory.filePath("a.txt");
+    {
+        std::ofstream out(path);
+        out << "hi";
+    }
+
+    auto item = std::make_shared<fm::FileItem>();
+    item->url = base::url::fromLocalFile(path);
+    item->name = "a.txt";
+    item->path = path;
+    item->mimeType = "text/plain";
+    item->size = 2;
+    item->modified = 1791360000000;
+
+    fm::PropertiesDialog dialog({item});
+    dialog.show();
+    ui::Window* window = dialog.window();
+    ASSERT_NE(window, nullptr);
+    window->grab();
+
+    std::vector<ui::TextArea*> values;
+    collectTextAreas(window->contentView(), values);
+    ASSERT_GE(values.size(), 3u);
+    EXPECT_EQ(values.front()->text(), "a.txt");
+    // The name is centred on the 48 px icon beside it.
+    const ui::View* name = values.front();
+    const ui::View* iconBox = name->parent()->children().front().get();
+    EXPECT_NEAR(name->mapToWindow({0, name->geometry().height / 2}).y,
+                iconBox->mapToWindow({0, iconBox->geometry().height / 2}).y, 0.5);
+    for (ui::TextArea* value : values) {
+        EXPECT_TRUE(value->isReadOnly());
+        // The file name beside the icon has no label; every other value is a form row.
+        if (value != values.front()) {
+            // The label before it in the form shares its first line.
+            const auto& siblings = value->parent()->children();
+            const auto at = std::find_if(siblings.begin(), siblings.end(),
+                                         [value](const auto& child) { return child.get() == value; });
+            ASSERT_NE(at, siblings.begin());
+            auto* label = dynamic_cast<ui::Label*>((at - 1)->get());
+            ASSERT_NE(label, nullptr);
+            EXPECT_DOUBLE_EQ(label->geometry().y, value->geometry().y) << label->text();
+            if (value->text().find('\n') == std::string::npos && value->geometry().height < label->geometry().height * 1.5)
+                EXPECT_DOUBLE_EQ(label->geometry().height, value->geometry().height) << label->text();
+        }
+        if (value->text().empty())
+            continue;
+        const double middle = value->geometry().height / 2;
+        ui::TestInput::press(*window, value->mapToWindow({0, middle}));
+        ui::TestInput::movePointer(*window, value->mapToWindow({value->geometry().width, middle}));
+        ui::TestInput::release(*window, value->mapToWindow({value->geometry().width, middle}));
+        EXPECT_EQ(value->selectedText(), value->text());
+    }
 }

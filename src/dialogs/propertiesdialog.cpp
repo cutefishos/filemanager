@@ -14,6 +14,7 @@
 #include "ui/icon.h"
 #include "ui/label.h"
 #include "ui/painter.h"
+#include "ui/text_area.h"
 #include "ui/theme.h"
 #include "ui/window_controls.h"
 
@@ -279,9 +280,12 @@ std::unique_ptr<ui::View> PropertiesDialog::createContent()
     iconBox->setLayoutHints({.preferredWidth = labelWidth, .preferredHeight = 48});
     auto* icon = iconBox->addChild<ui::ThemeIcon>(m_iconName, 48);
     icon->setGeometry({std::ceil(labelWidth) - 48, 0, 48, 48});
-    auto* name = header->addChild<ui::Label>(m_fileName);
-    name->setElide(ui::Label::Elide::Middle);
-    name->setLayoutHints({.fillWidth = true});
+    auto* name = header->addChild<ui::TextArea>(m_fileName);
+    name->setReadOnly(true);
+    name->setFrameVisible(false);
+    name->setPadding({0, 0, 0, 0});
+    name->setWrapMode(ui::TextArea::WrapMode::WrapAnywhere);
+    name->setLayoutHints({.fillWidth = true, .verticalAlignment = ui::Alignment::Center});
 
     auto* form = layout->addChild<ui::GridLayout>(2);
     form->setColumnSpacing(kLargeSpacing);
@@ -296,11 +300,13 @@ std::unique_ptr<ui::View> PropertiesDialog::createContent()
         label->setColor(ui::ColorId::DisabledText);
         label->setTextAlignment(ui::Label::TextAlignment::Right);
         label->setLayoutHints({.preferredWidth = labelWidth, .horizontalAlignment = ui::Alignment::End});
-        auto* value = form->addChild<ui::Label>(row.value);
-        if (row.wrap) {
-            value->setWrap(true);
+        auto* value = form->addChild<ui::TextArea>(row.value);
+        value->setReadOnly(true);
+        value->setFrameVisible(false);
+        value->setPadding({0, 0, 0, 0});
+        value->setWrapMode(row.wrap ? ui::TextArea::WrapMode::Wrap : ui::TextArea::WrapMode::NoWrap);
+        if (row.wrap)
             value->setLayoutHints({.fillWidth = true});
-        }
         if (row.size)
             m_sizeLabel = value;
     }
