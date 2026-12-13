@@ -423,6 +423,10 @@ msgstr ""
 msgid "{date} at {time}"
 msgstr ""
 
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr ""
+
 #: src/core/mounts.cpp
 msgid "No session bus"
 msgstr ""

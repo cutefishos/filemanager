@@ -3,6 +3,9 @@
 
 #include "core/drop.h"
 
+#include "core/notifications.h"
+
+#include "base/i18n.h"
 #include "base/mime_database.h"
 #include "base/strings.h"
 #include "base/thread_pool.h"
@@ -132,6 +135,7 @@ std::string download(const std::string& url)
     if (!curl)
         return {};
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    curl_easy_setopt(curl, CURLOPT_USERAGENT, "CutefishFileManager/1.0");
     curl_easy_setopt(curl, CURLOPT_PROTOCOLS_STR, "http,https");
     curl_easy_setopt(curl, CURLOPT_REDIR_PROTOCOLS_STR, "http,https");
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
@@ -150,31 +154,50 @@ std::string download(const std::string& url)
     return bytes;
 }
 
-std::string imageName(const std::string& url, const std::string& bytes)
+std::string urlName(const std::string& url)
+{
+    if (url.starts_with("data:"))
+        return {};
+    const auto path = url.substr(0, url.find_first_of("?#"));
+    const auto slash = path.rfind('/');
+    if (slash <= path.find("://") + 2)
+        return {};
+    return base::url::percentDecoded(path.substr(slash + 1));
+}
+
+std::string offeredName(const std::string& type)
+{
+    const auto start = type.find(";name=");
+    if (start == std::string::npos)
+        return {};
+    const auto value = type.substr(start + 6);
+    if (value.starts_with('"'))
+        return value.substr(1, value.find('"', 1) - 1);
+    return value.substr(0, value.find(';'));
+}
+
+std::string imageName(std::string stem, const std::string& bytes)
 {
     if (bytes.empty() || bytes.size() > kMaxBytes)
         return {};
     const std::string mime = base::mime::typeForData(bytes);
-    std::string stem = "Image";
-    if (!url.empty() && !url.starts_with("data:")) {
-        const auto path = url.substr(0, url.find_first_of("?#"));
-        const auto slash = path.rfind('/');
-        if (slash > path.find("://") + 2) {
-            auto name = base::url::percentDecoded(path.substr(slash + 1));
-            if (const auto dot = name.rfind('.'); dot != std::string::npos)
-                name.resize(dot);
-            if (!name.empty() && name.front() != '.' && name.size() <= 220 && base::strings::isValidUtf8(name)
-                && std::none_of(name.begin(), name.end(), [](unsigned char c) {
-                    return c < 32 || c == 127 || c == '/' || c == '\\';
-                }))
-                stem = name;
-        }
-    }
+    if (const auto dot = stem.rfind('.'); dot != std::string::npos)
+        stem.resize(dot);
+    if (stem.empty() || stem.front() == '.' || stem.size() > 220 || !base::strings::isValidUtf8(stem)
+        || std::any_of(stem.begin(), stem.end(), [](unsigned char c) {
+            return c < 32 || c == 127 || c == '/' || c == '\\';
+        }))
+        stem = "Image";
     for (const auto& format : formats) {
         if (mime == format.mime)
             return stem + format.extension;
     }
     return {};
+}
+
+void saveFailed()
+{
+    notifications::show("cutefish-filemanager", "dialog-error", cutefish::i18n::tr("Could not save the image."), 5000);
 }
 
 struct TemporaryImage
@@ -189,16 +212,15 @@ struct TemporaryImage
     }
 };
 
-void saveImage(std::string folder, std::string url, std::string bytes, Drop::Placement placed)
+void saveImage(std::string folder, std::string name, std::string bytes, Drop::Placement placed,
+               std::string url = {})
 {
     static base::ThreadPool transfers(2);
     auto image = std::make_shared<TemporaryImage>();
-    transfers.run([image, folder, url = std::move(url), bytes = std::move(bytes)]() mutable {
-        image->name = imageName(url, bytes);
-        if (image->name.empty() && webImage(url)) {
+    transfers.run([image, folder, name = std::move(name), url = std::move(url), bytes = std::move(bytes)]() mutable {
+        if (!url.empty())
             bytes = download(url);
-            image->name = imageName(url, bytes);
-        }
+        image->name = imageName(name, bytes);
         if (image->name.empty())
             return false;
 
@@ -217,7 +239,7 @@ void saveImage(std::string folder, std::string url, std::string bytes, Drop::Pla
         return ::close(fd) == 0 && offset == bytes.size();
     }, [image, folder, placed](bool ready) {
         if (!ready)
-            return;
+            return saveFailed();
         // Publish without replacing a file, before the listing can observe the new name.
         const std::filesystem::path path(image->name);
         for (int i = 0; i < 1000; ++i) {
@@ -231,8 +253,9 @@ void saveImage(std::string folder, std::string url, std::string bytes, Drop::Pla
                 return;
             }
             if (errno != EEXIST)
-                return;
+                break;
         }
+        saveFailed();
     }).detach();
 }
 
@@ -240,25 +263,29 @@ void saveImage(std::string folder, std::string url, std::string bytes, Drop::Pla
 
 bool Drop::accepts(const ui::DropOffer& offer)
 {
-    return offer.hasMimeType("text/uri-list") || !imageType(offer).empty();
+    return offer.hasMimeType("text/uri-list") || offer.hasMimeType("text/x-moz-url") || !imageType(offer).empty();
 }
 
 std::shared_ptr<Drop> Drop::read(ui::DropOffer& offer)
 {
     auto drop = std::make_shared<Drop>();
     drop->actions = offer.sourceActions();
-    drop->m_imageType = imageType(offer);
+    drop->m_transferType = imageType(offer);
     const bool list = offer.hasMimeType("text/uri-list");
-    if (!list && !offer.hasMimeType("text/x-moz-url"))
-        return drop;
     if (const auto* source = offer.localSource(); list && source && source->data) {
         drop->urls = base::url::parseUriList(source->data("text/uri-list"));
         return drop;
     }
 
+    // Some sources serve just one transfer per drag. Reserve it for the image at release.
+    if (!list && drop->m_transferType.empty() && offer.hasMimeType("text/x-moz-url"))
+        drop->m_transferType = "text/x-moz-url";
+    if (!drop->m_transferType.empty() || !list)
+        return drop;
+
     drop->m_pending = true;
-    offer.read(list ? "text/uri-list" : "text/x-moz-url", [drop, list](std::string data) {
-        drop->urls = list ? base::url::parseUriList(data) : imageUrl(std::move(data));
+    offer.read("text/uri-list", [drop](std::string data) {
+        drop->urls = base::url::parseUriList(data);
         drop->m_pending = false;
         if (auto ready = std::move(drop->m_ready))
             ready(*drop);
@@ -277,7 +304,7 @@ bool Drop::canSave(const std::string& target) const
 {
     if (!(actions & ui::CopyAction))
         return false;
-    if (!m_pending && m_imageType.empty() && (urls.empty() || !std::all_of(urls.begin(), urls.end(), webImage)))
+    if (!m_pending && m_transferType.empty() && (urls.empty() || !std::all_of(urls.begin(), urls.end(), webImage)))
         return false;
     const auto folder = base::url::toLocalFile(target);
     std::error_code error;
@@ -288,33 +315,36 @@ void Drop::save(ui::DropOffer& offer, const std::string& target, LocalCopy copy,
 {
     const auto folder = base::url::toLocalFile(target);
     if (!folder || !canSave(target))
+        return saveFailed();
+
+    if (!m_transferType.empty()) {
+        offer.read(m_transferType, [folder, placed, type = m_transferType](std::string data) {
+            if (type == "text/x-moz-url") {
+                const auto urls = imageUrl(std::move(data));
+                if (urls.empty())
+                    return saveFailed();
+                saveImage(*folder, urlName(urls.front()), {}, placed, urls.front());
+            } else {
+                saveImage(*folder, offeredName(type), std::move(data), placed);
+            }
+        });
         return;
-    auto receive = [self = shared_from_this(), folder, copy, placed](std::string bytes) {
-        auto save = [folder, copy, placed, bytes = std::move(bytes)](const Drop& drop) mutable {
-            if (drop.local()) {
-                copy(drop.urls);
-                return;
-            }
-            if (!bytes.empty()) {
-                const auto& urls = drop.urls;
-                const std::string url = urls.empty() || !webImage(urls.front()) ? "" : urls.front();
-                saveImage(*folder, url, std::move(bytes), placed);
-                return;
-            }
-            if (!std::all_of(drop.urls.begin(), drop.urls.end(), webImage))
-                return;
-            for (size_t i = 0; i < drop.urls.size(); ++i)
-                saveImage(*folder, drop.urls[i], {}, i == 0 ? placed : Placement());
-        };
-        if (self->m_pending)
-            self->m_ready = std::move(save);
-        else
-            save(*self);
+    }
+
+    auto save = [folder, copy, placed](const Drop& drop) {
+        if (drop.local()) {
+            copy(drop.urls);
+            return;
+        }
+        if (drop.urls.empty() || !std::all_of(drop.urls.begin(), drop.urls.end(), webImage))
+            return saveFailed();
+        for (size_t i = 0; i < drop.urls.size(); ++i)
+            saveImage(*folder, urlName(drop.urls[i]), {}, i == 0 ? placed : Placement(), drop.urls[i]);
     };
-    if (m_imageType.empty())
-        receive({});
+    if (m_pending)
+        m_ready = std::move(save);
     else
-        offer.read(m_imageType, std::move(receive));
+        save(*this);
 }
 
 } // namespace fm

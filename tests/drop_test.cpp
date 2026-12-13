@@ -279,6 +279,7 @@ public:
     void read(const std::string& type, std::function<void(std::string)> done) override
     {
         EXPECT_TRUE(hasMimeType(type));
+        EXPECT_FALSE(deliverUrls || deliverImage);
         if (type == "text/uri-list" || type == "text/x-moz-url")
             deliverUrls = std::move(done);
         else
@@ -337,23 +338,21 @@ TEST(DropTest, DesktopPlacesDelayedImagesAtReleaseAndPreservesExistingFiles)
         std::ifstream input(path);
         EXPECT_EQ(std::string(std::istreambuf_iterator<char>(input), {}), gif);
     }
-    DeferredOffer both({"text/uri-list", "image/gif"});
+    DeferredOffer both({"text/uri-list", "image/gif", "text/x-moz-url"});
     const int cell = view.rows() * 4;
     EXPECT_EQ(ui::TestInput::dragEnter(window, center(cell), &both), ui::CopyAction);
+    EXPECT_FALSE(both.deliverImage || both.deliverUrls);
     EXPECT_EQ(ui::TestInput::drop(window), ui::CopyAction);
     ASSERT_TRUE(both.deliverImage);
-    ASSERT_TRUE(both.deliverUrls);
+    EXPECT_FALSE(both.deliverUrls);
     both.deliverImage(gif);
-    both.deliverUrls("https://example.invalid/My%20image.gif?token=1");
-    const auto named = url(target.filePath("My image.gif"));
+    const auto named = url(target.filePath("Image (3).gif"));
     ASSERT_TRUE(runUntil(loop, [&] { return view.positioner().cellOfUrl(named) == cell; }));
     DeferredOffer web({"text/x-moz-url", "text/html", "text/plain", "text/plain;charset=utf-8",
-                       "application/octet-stream;name=photo.gif"});
+                       "application/octet-stream;name=\"photo.gif\""});
     const int webCell = view.rows() * 5;
     EXPECT_EQ(ui::TestInput::dragEnter(window, center(webCell), &web), ui::CopyAction);
-    ASSERT_TRUE(web.deliverUrls);
-    const std::u16string source = u"https://example.invalid/photo.gif\nImage title";
-    web.deliverUrls(std::string(reinterpret_cast<const char*>(source.data()), source.size() * sizeof(char16_t)));
+    EXPECT_FALSE(web.deliverUrls || web.deliverImage);
     EXPECT_EQ(ui::TestInput::drop(window), ui::CopyAction);
     ASSERT_TRUE(web.deliverImage);
     web.deliverImage(gif);
@@ -402,11 +401,33 @@ TEST(DropTest, DownloadsImageIntoFolderUnderPointer)
     runUntil(loop, [&] { return (client = ::accept(server, nullptr, nullptr)) >= 0; });
     ::close(server);
     ASSERT_GE(client, 0);
-    char request[2048];
-    ASSERT_TRUE(runUntil(loop, [&] { return ::recv(client, request, sizeof(request), MSG_DONTWAIT) > 0; }));
+    std::string request;
+    ASSERT_TRUE(runUntil(loop, [&] {
+        char buffer[2048];
+        const auto count = ::recv(client, buffer, sizeof(buffer), MSG_DONTWAIT);
+        if (count > 0)
+            request.append(buffer, count);
+        return request.find("\r\n\r\n") != std::string::npos;
+    }));
+    EXPECT_NE(request.find("User-Agent: CutefishFileManager/"), std::string::npos);
     const std::string response = "HTTP/1.1 200 OK\r\nContent-Length: " + std::to_string(gif.size()) + "\r\n\r\n" + gif;
     EXPECT_EQ(::send(client, response.data(), response.size(), MSG_NOSIGNAL), ssize_t(response.size()));
     ::close(client);
     ASSERT_TRUE(runUntil(loop, [&] { return exists(folder + "/A photo.gif"); }));
     EXPECT_EQ(std::filesystem::file_size(folder + "/A photo.gif"), gif.size());
+}
+
+TEST(DropTest, UrlOnlyOfferReadsUtf16AtRelease)
+{
+    TemporaryDir target;
+    DeferredOffer offer({"text/x-moz-url"});
+    ASSERT_TRUE(fm::Drop::accepts(offer));
+    auto drop = fm::Drop::read(offer);
+    EXPECT_FALSE(offer.deliverUrls);
+    ASSERT_TRUE(drop->canSave(url(target.path())));
+    drop->save(offer, url(target.path()), {});
+    ASSERT_TRUE(offer.deliverUrls);
+    const std::u16string source = u"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAkQBADs=\nTitle";
+    offer.deliverUrls(std::string(reinterpret_cast<const char*>(source.data()), source.size() * sizeof(char16_t)));
+    ASSERT_TRUE(runUntil(s_app->loop(), [&] { return exists(target.filePath("Image.gif")); }));
 }

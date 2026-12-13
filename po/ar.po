@@ -439,6 +439,10 @@ msgstr "أمس الساعة {time}"
 msgid "{date} at {time}"
 msgstr "{date} في {time}"
 
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr "تعذّر حفظ الصورة."
+
 #: src/core/mounts.cpp
 msgid "No session bus"
 msgstr "لا يوجد ناقل جلسة"

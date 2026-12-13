@@ -418,6 +418,10 @@ msgstr "Kemarin pukul {time}"
 msgid "{date} at {time}"
 msgstr "{date} pukul {time}"
 
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr "Gambar tidak dapat disimpan."
+
 #: src/core/mounts.cpp
 msgid "No session bus"
 msgstr "Tidak ada bus sesi"

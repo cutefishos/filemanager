@@ -423,6 +423,10 @@ msgstr "I går kl. {time}"
 msgid "{date} at {time}"
 msgstr "{date} kl. {time}"
 
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr "Det gick inte att spara bilden."
+
 #: src/core/mounts.cpp
 msgid "No session bus"
 msgstr "Ingen sessionsbuss"

@@ -422,6 +422,10 @@ msgstr "Dün {time}"
 msgid "{date} at {time}"
 msgstr "{date} {time}"
 
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr "Görüntü kaydedilemedi."
+
 #: src/core/mounts.cpp
 msgid "No session bus"
 msgstr "Oturum veri yolu yok"

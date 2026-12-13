@@ -426,6 +426,10 @@ msgstr "Wczoraj o {time}"
 msgid "{date} at {time}"
 msgstr "{date} o {time}"
 
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr "Nie udało się zapisać obrazu."
+
 #: src/core/mounts.cpp
 msgid "No session bus"
 msgstr "Brak magistrali sesji"

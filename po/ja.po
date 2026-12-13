@@ -418,6 +418,10 @@ msgstr "昨日 {time}"
 msgid "{date} at {time}"
 msgstr "{date} {time}"
 
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr "画像を保存できませんでした。"
+
 #: src/core/mounts.cpp
 msgid "No session bus"
 msgstr "セッションバスがありません"

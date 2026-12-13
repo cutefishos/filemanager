@@ -10,7 +10,7 @@
 
 namespace fm {
 
-class Drop : public std::enable_shared_from_this<Drop>
+class Drop
 {
 public:
     using LocalCopy = std::function<void(const std::vector<std::string>& urls)>;
@@ -27,7 +27,7 @@ public:
     uint32_t actions = ui::NoAction;
 
 private:
-    std::string m_imageType;
+    std::string m_transferType;
     bool m_pending = false;
     std::function<void(const Drop&)> m_ready;
 };

@@ -426,6 +426,10 @@ msgstr "Вчера в {time}"
 msgid "{date} at {time}"
 msgstr "{date} в {time}"
 
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr "Не удалось сохранить изображение."
+
 #: src/core/mounts.cpp
 msgid "No session bus"
 msgstr "Нет сеансовой шины"

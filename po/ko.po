@@ -418,6 +418,10 @@ msgstr "어제 {time}"
 msgid "{date} at {time}"
 msgstr "{date} {time}"
 
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr "이미지를 저장할 수 없습니다."
+
 #: src/core/mounts.cpp
 msgid "No session bus"
 msgstr "세션 버스 없음"

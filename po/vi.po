@@ -418,6 +418,10 @@ msgstr "Hôm qua lúc {time}"
 msgid "{date} at {time}"
 msgstr "{date} lúc {time}"
 
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr "Không thể lưu hình ảnh."
+
 #: src/core/mounts.cpp
 msgid "No session bus"
 msgstr "Không có bus phiên"

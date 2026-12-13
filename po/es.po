@@ -422,6 +422,10 @@ msgstr "Ayer a las {time}"
 msgid "{date} at {time}"
 msgstr "{date}, {time}"
 
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr "No se pudo guardar la imagen."
+
 #: src/core/mounts.cpp
 msgid "No session bus"
 msgstr "No hay bus de sesión"

@@ -426,6 +426,10 @@ msgstr "Včera v {time}"
 msgid "{date} at {time}"
 msgstr "{date} v {time}"
 
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr "Obrázek se nepodařilo uložit."
+
 #: src/core/mounts.cpp
 msgid "No session bus"
 msgstr "Chybí sběrnice relace"
