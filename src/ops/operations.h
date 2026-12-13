@@ -165,6 +165,7 @@ public:
 
     // A task to present: one this process submitted, or one whose submitter left.
     base::Signal<OperationTaskPtr> taskAdded;
+    base::Signal<> trashEmptied;
     base::Signal<> historyChanged;
     base::Signal<int> activeTaskCountChanged;
 

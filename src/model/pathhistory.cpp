@@ -15,16 +15,15 @@ void PathHistory::append(const std::string& url)
         m_previous.erase(m_previous.begin());
 }
 
-void PathHistory::replaceCurrent(const std::string& url)
+void PathHistory::recoverFolder(const std::string& parent, const std::string& removed)
 {
-    if (m_previous.empty()) {
-        m_previous.push_back({url});
-        return;
-    }
-
-    m_previous.back().url = url;
-    if (m_previous.size() > 1 && m_previous[m_previous.size() - 2].url == url)
-        m_previous.pop_back();
+    const auto gone = [&removed](const Entry& entry) {
+        return entry.url == removed || entry.url.starts_with(removed + '/');
+    };
+    std::erase_if(m_previous, gone);
+    std::erase_if(m_post, gone);
+    if (last() != parent)
+        m_previous.push_back({parent});
 }
 
 std::string PathHistory::posteriorPath()

@@ -123,6 +123,11 @@ public:
     // History.
     bool canGoBack() const;
     bool canGoForward() const { return m_history.canGoForward(); }
+    void recoverFolder(const std::string& parent, const std::string& removed)
+    {
+        m_history.recoverFolder(resolve(parent), resolve(removed));
+        setUrl(parent);
+    }
     void up();
     void goBack();
     void goForward();

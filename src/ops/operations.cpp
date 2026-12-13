@@ -489,6 +489,8 @@ void OperationsClient::announce(const OperationTaskPtr& task)
         *subscription = task->finished.connect([this, weak, subscription] {
             const OperationTaskPtr finishedTask = weak.lock();
             std::erase(m_active, finishedTask);
+            if (finishedTask->operationName() == "emptyTrash" && !finishedTask->wasCanceled() && !finishedTask->error())
+                trashEmptied.emit();
             activeTaskCountChanged.emit(int(m_active.size()));
             // The subscription goes with the next loop turn, not inside its own call.
             base::EventLoop::current()->post([subscription] { subscription->reset(); });

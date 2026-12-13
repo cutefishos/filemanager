@@ -5,6 +5,7 @@
 #include "views/previewclient.h"
 #include "core/mounts.h"
 #include "core/preferences.h"
+#include "core/standardfolders.h"
 #include "model/foldermodel.h"
 #include "views/gridview.h"
 #include "views/listview.h"
@@ -61,6 +62,7 @@ FolderPage::FolderPage(FolderModelHost* host, const Start& start)
             loadArrangement();
     }));
     m_subscriptions.push_back(model.urlChanged.connect([this, applySort] {
+        watchFolder();
         applySort();
         loadArrangement();
         if (m_view) {
@@ -113,6 +115,18 @@ FolderPage::FolderPage(FolderModelHost* host, const Start& start)
 }
 
 FolderPage::~FolderPage() = default;
+
+void FolderPage::watchFolder()
+{
+    m_folderWatches.clear();
+    // Moving an ancestor to the trash leaves the watched child unchanged.
+    for (std::string path = currentUrl(); path.starts_with('/') && path != "/"; path = parentPath(path)) {
+        m_folderWatches.push_back(base::FileWatch::directory(path, [this](const std::string& name) {
+            if (name.empty())
+                folderRemoved.emit();
+        }));
+    }
+}
 
 void FolderPage::activatePreview()
 {
@@ -343,7 +357,7 @@ void FolderPage::openUrl(const std::string& url)
 
 void FolderPage::focusView()
 {
-    if (m_view && m_view->contentView())
+    if (isVisible() && m_view && m_view->contentView())
         m_view->contentView()->setFocus();
 }
 

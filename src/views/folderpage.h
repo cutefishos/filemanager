@@ -5,6 +5,7 @@
 
 #include "core/common.h"
 
+#include "base/file_watcher.h"
 #include "base/signal.h"
 #include "base/thread_pool.h"
 #include "ui/view.h"
@@ -71,6 +72,7 @@ public:
     std::function<void()> onRequestPathEditor;
     std::function<void(ui::PointF windowPosition)> onContextMenu;
     base::Signal<> currentUrlChanged;
+    base::Signal<> folderRemoved;
     // A disk image's folder as its .DS_Store arranges it, once read; null
     // for any other folder.
     const ArrangedFolder* arrangement() const { return m_arrangement.get(); }
@@ -81,6 +83,7 @@ protected:
     void paint(ui::Painter& painter) override;
 
 private:
+    void watchFolder();
     void createView();
     // The grid for an arranged folder, else the preference's view.
     int wantedViewMethod() const;
@@ -101,6 +104,7 @@ private:
     // The folder whose arrangement was looked for.
     std::string m_arrangementUrl;
     base::Job m_arrangementJob;
+    std::vector<base::FileWatch> m_folderWatches;
     std::vector<base::Subscription> m_subscriptions;
 };
 

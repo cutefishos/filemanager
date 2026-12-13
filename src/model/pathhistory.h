@@ -15,7 +15,7 @@ class PathHistory
 {
 public:
     void append(const std::string& url);
-    void replaceCurrent(const std::string& url);
+    void recoverFolder(const std::string& parent, const std::string& removed);
     std::string last() const { return m_previous.empty() ? std::string() : m_previous.back().url; }
     bool isEmpty() const { return m_previous.empty(); }
     bool canGoBack() const { return m_previous.size() >= 2; }

@@ -13,6 +13,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -106,6 +107,8 @@ private:
         std::vector<base::Subscription> subscriptions;
     };
 
+    void updateMounts();
+    void recoverFolder(FolderPage* page);
     void insertTab(Tab tab, int index);
     void fitToArrangement(FolderPage* page);
     // The window's size for an arranged folder's content.
@@ -140,6 +143,7 @@ private:
     ui::WindowTabBar* m_tabBar = nullptr;
     ui::HeaderButton* m_back = nullptr;
     ui::HeaderButton* m_forward = nullptr;
+    std::set<std::string> m_mounts;
     std::vector<Tab> m_tabs;
     int m_currentTab = 0;
     // A tab pulled out into the window it is carried in, kept until the drag

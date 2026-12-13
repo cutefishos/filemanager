@@ -4,6 +4,9 @@
 #include "views/colors.h"
 #include "views/folderwindow.h"
 #include "core/preferences.h"
+#include "core/standardfolders.h"
+#include "model/places.h"
+#include "ops/operations.h"
 #include "views/folderview.h"
 #include "views/gridview.h"
 #include "dialogs/archivepasswordprompt.h"
@@ -39,6 +42,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <functional>
 #include <set>
 
@@ -633,6 +637,15 @@ FolderWindow::FolderWindow(FileManagerHost* host, const FolderPage::Start& start
     m_subscriptions.push_back(Preferences::instance().changed.connect([this] { updateHeader(); }));
     m_subscriptions.push_back(ui::Application::instance()->languageChanged.connect([this] { retranslate(); }));
 
+    m_subscriptions.push_back(OperationsClient::instance().trashEmptied.connect([this] {
+        for (int i = tabCount() - 1; i >= 0; --i) {
+            if (m_tabs[size_t(i)].page->model().isTrash())
+                closeTab(i);
+        }
+    }));
+    m_subscriptions.push_back(m_sidebar->places().changed.connect([this] { updateMounts(); }));
+    updateMounts();
+
     addShortcuts();
     buildMainMenu();
     openTabSelecting(start);
@@ -729,6 +742,48 @@ void FolderWindow::addShortcuts()
     window.addShortcut(ui::ControlModifier, 'f', [this] { m_pathBar->openSearch(); });
 }
 
+static bool onVolume(const std::string& path, const std::string& root)
+{
+    return path == root || path.starts_with(root + '/');
+}
+
+void FolderWindow::updateMounts()
+{
+    const PlacesModel& places = m_sidebar->places();
+    std::set<std::string> mounts;
+    for (int i = 0; i < places.count(); ++i) {
+        const auto& place = places.at(i);
+        if (place.isDevice() && place.accessible && place.path() != "/")
+            mounts.insert(place.path());
+    }
+
+    for (const std::string& root : m_mounts) {
+        if (mounts.contains(root))
+            continue;
+        for (int i = tabCount() - 1; i >= 0; --i) {
+            if (onVolume(m_tabs[size_t(i)].page->currentUrl(), root))
+                closeTab(i);
+        }
+    }
+    m_mounts = std::move(mounts);
+}
+
+void FolderWindow::recoverFolder(FolderPage* page)
+{
+    std::string path = page->currentUrl();
+    std::string removed;
+    std::error_code error;
+    while (path != "/" && !std::filesystem::is_directory(path, error)) {
+        // The filesystem can disappear before the sidebar reports the unmount.
+        if (m_mounts.contains(path))
+            return;
+        removed = path;
+        path = parentPath(path);
+    }
+    if (!removed.empty())
+        page->model().recoverFolder(path, removed);
+}
+
 void FolderWindow::openTab(const std::string& url)
 {
     openTabSelecting({url, {}, {}, {}});
@@ -743,6 +798,7 @@ void FolderWindow::openTabSelecting(const FolderPage::Start& start, int index)
         raw->model().setOpensFoldersInWindows(true);
 
     Tab tab {raw, {}};
+    tab.subscriptions.push_back(raw->folderRemoved.connect([this, raw] { recoverFolder(raw); }));
     tab.subscriptions.push_back(raw->currentUrlChanged.connect([this, raw] {
         if (currentPage() == raw)
             syncNavigation();

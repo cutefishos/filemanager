@@ -3,7 +3,9 @@
 
 #include "testutil.h"
 
+#include "core/mounts.h"
 #include "model/foldermodel.h"
+#include "ops/operations.h"
 #include "views/folderpage.h"
 #include "views/folderwindow.h"
 #include "views/gridview.h"
@@ -51,7 +53,9 @@ public:
     void confirmDelete(const std::vector<std::string>&, ui::Window*) override {}
     void confirmEmptyTrash(ui::Window*) override {}
     void confirmLaunch(const std::string&, ui::Window*) override {}
-    void windowClosed(fm::FolderWindow*) override {}
+    void windowClosed(fm::FolderWindow*) override { closed = true; }
+
+    bool closed = false;
     void openDiskImageWindow(const std::string& path) override { diskImages.push_back(path); }
 
     std::vector<std::string> folders;
@@ -259,4 +263,87 @@ TEST(DiskImageWindowTest, OpeningAnImageAsksForItsVolumesWindow)
     EXPECT_EQ(mounted, std::vector<std::string> {folder.filePath("Ghostty.dmg")});
     EXPECT_EQ(host.diskImages, std::vector<std::string> {volume.path()});
     EXPECT_TRUE(host.folders.empty());
+}
+
+TEST(FolderLocationTest, EmptyTrashClosesOnlyTrashTabsAndTheLastWindow)
+{
+    TemporaryDir folder;
+    RecordingHost host;
+    fm::FolderPage::Start start;
+    start.url = "trash:/";
+    FolderWindow window(&host, start);
+    window.show();
+    window.openTab(folder.path());
+    auto* kept = window.currentPage();
+    window.openTab("trash:///");
+
+    fm::OperationsClient::instance().trashEmptied.emit();
+    EXPECT_EQ(window.tabCount(), 1);
+    EXPECT_EQ(window.currentPage(), kept);
+    EXPECT_FALSE(host.closed);
+
+    kept->openUrl("trash:/");
+    fm::OperationsClient::instance().trashEmptied.emit();
+    EXPECT_TRUE(runUntil(s_app->loop(), [&] { return host.closed; }));
+}
+
+TEST(FolderLocationTest, DeletedFolderAndTrashedAncestorReturnToNearestParent)
+{
+    TemporaryDir folder;
+    const std::string child = folder.filePath("one/two/three");
+    std::filesystem::create_directories(child);
+    RecordingHost host;
+    fm::FolderPage::Start start;
+    start.url = child;
+    start.back = {base::url::fromLocalFile(folder.path()), base::url::fromLocalFile(folder.filePath("one"))};
+    FolderWindow window(&host, start);
+    window.show();
+    auto* page = window.currentPage();
+    window.openTab(folder.path());
+    ui::View* focus = window.window().focusView();
+    ASSERT_NE(focus, nullptr);
+    std::filesystem::remove(child);
+    ASSERT_TRUE(runUntil(s_app->loop(), [&] { return page->currentUrl() == folder.filePath("one/two"); }));
+
+    EXPECT_EQ(window.window().focusView(), focus);
+    EXPECT_EQ(page->model().tabState().back, start.back);
+    std::filesystem::rename(folder.filePath("one"), folder.filePath("moved"));
+    EXPECT_TRUE(runUntil(s_app->loop(), [&] { return page->currentUrl() == folder.path(); }));
+    EXPECT_FALSE(page->model().canGoBack());
+    EXPECT_EQ(window.window().focusView(), focus);
+    EXPECT_FALSE(host.closed);
+}
+
+TEST(FolderLocationTest, UnmountClosesRootAndDescendantsButKeepsSimilarNames)
+{
+    base::EventLoop& loop = s_app->loop();
+    TemporaryDir folder;
+    const std::string root = folder.filePath("Disk");
+    const std::string other = folder.filePath("Disk Backup");
+    std::filesystem::create_directories(root + "/child");
+    std::filesystem::create_directory(other);
+
+    auto service = Connection::open(Connection::Bus::Session, &loop);
+    ASSERT_TRUE(service && service->requestName("org.cutefish.Mounts1"));
+    std::vector<VariantMap> entries {{{"id", Variant(std::string("file:///disk.dmg"))}, {"path", Variant(root)}}};
+    base::dbus::Object mounts(service.get(), "/org/cutefish/Mounts1", "org.cutefish.Mounts1");
+    mounts.addMethod("Mounts", "", "aa{sv}", [&](MethodCall& call) { call.reply(entries); });
+    mounts.addSignal("MountsChanged", "");
+    ASSERT_TRUE(mounts.publish());
+
+    RecordingHost host;
+    fm::FolderPage::Start start;
+    start.url = root;
+    FolderWindow window(&host, start);
+    window.show();
+    window.openTab(root + "/child");
+    window.openTab(other);
+    mounts.emitSignal("MountsChanged");
+    ASSERT_TRUE(runUntil(loop, [&] { return fm::MountsClient::instance().mountAt(root).path == root; }));
+
+    entries.clear();
+    mounts.emitSignal("MountsChanged");
+    ASSERT_TRUE(runUntil(loop, [&] { return window.tabCount() == 1; }));
+    EXPECT_EQ(window.currentPage()->currentUrl(), other);
+    EXPECT_FALSE(host.closed);
 }
