@@ -417,6 +417,15 @@ msgstr "Tänään {time}"
 msgid "Yesterday at {time}"
 msgstr "Eilen {time}"
 
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{date} at {time}"
+msgstr "{date} klo {time}"
+
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr "Kuvaa ei voitu tallentaa."
+
 #: src/core/mounts.cpp
 msgid "No session bus"
 msgstr "Istuntoväylää ei ole"
