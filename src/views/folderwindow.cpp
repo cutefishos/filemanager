@@ -232,6 +232,10 @@ public:
         // TRANSLATORS: a button that empties the Trash.
         m_empty = addChild<ui::DialogButton>(tr("Empty"));
         m_empty->setName("emptyTrashButton");
+        for (const auto& child : m_empty->children()) {
+            if (auto* label = dynamic_cast<ui::Label*>(child.get()))
+                label->setFontSize(0);
+        }
         m_empty->onClicked = [this] {
             if (m_model)
                 m_model->emptyTrash();
