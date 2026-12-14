@@ -545,13 +545,13 @@ protected:
             bottom -= height + kLargeSpacing;
         }
 
-        const bool fields = m_chooser.saveMode() || !m_chooser.filters().empty() || !m_chooser.choices().empty();
+        const bool fields = m_chooser.saveMode() || m_chooser.showsFilter() || !m_chooser.choices().empty();
         if (fields) {
             // One left edge for the fields of both rows.
             const double labelWidth = std::max(saveAsLabel->sizeHint().width, filterLabel->sizeHint().width);
             std::vector<double> heights;
             const bool save = m_chooser.saveMode();
-            const bool filter = !m_chooser.filters().empty();
+            const bool filter = m_chooser.showsFilter();
             double height = 0;
             auto addRow = [&](double rowHeight) {
                 if (height > 0)
@@ -705,6 +705,7 @@ private:
     void locationChanged()
     {
         list->setCurrentIndex(-1);
+        summary->setText(m_chooser.selectionSummary());
         pathBar->setUrl(m_chooser.folder().url());
         pathBar->closeEditor();
         places->requestLayout();

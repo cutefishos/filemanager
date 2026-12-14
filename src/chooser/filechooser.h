@@ -34,6 +34,8 @@ public:
     std::string acceptLabel() const;
     bool saveMode() const;
     bool directoryMode() const;
+    bool acceptsFolders() const;
+    bool showsFilter() const;
     bool multiple() const;
     // The folder shown, a local path.
     std::string directory() const;

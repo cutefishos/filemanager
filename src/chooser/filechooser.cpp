@@ -146,6 +146,30 @@ bool FileChooser::directoryMode() const
     return m_request["mode"].toString() == "SaveFiles" || (!saveMode() && m_request["directory"].toBool());
 }
 
+bool FileChooser::acceptsFolders() const
+{
+    if (directoryMode())
+        return true;
+    if (saveMode() || filters().empty())
+        return false;
+    for (const auto& rule : filters()[size_t(m_filterIndex)]["rules"].toArray()) {
+        if (rule["type"].toInt() == 1 && rule["value"].toString() == "inode/directory")
+            return true;
+    }
+    return false;
+}
+
+bool FileChooser::showsFilter() const
+{
+    if (filters().size() == 1 && acceptsFolders() && !directoryMode()) {
+        for (const auto& rule : filters().front()["rules"].toArray()) {
+            if (rule["type"].toInt() == 0 && rule["value"].toString() == "*")
+                return false;
+        }
+    }
+    return !filters().empty();
+}
+
 bool FileChooser::multiple() const
 {
     return m_request["mode"].toString() == "OpenFile" && m_request["multiple"].toBool();
@@ -171,7 +195,7 @@ std::string FileChooser::selectionSummary() const
     if (urls.size() == 1)
         return fm::fileName(base::url::toLocalFile(urls.front()).value_or(urls.front()));
     if (urls.empty())
-        return directoryMode() ? directory() : std::string(tr("Select a file"));
+        return acceptsFolders() ? directory() : std::string(tr("Select a file"));
     return trn("{n} item selected", "{n} items selected", urls.size());
 }
 
@@ -208,6 +232,7 @@ void FileChooser::setFilterIndex(int index)
     m_filterIndex = index;
     m_folder->clearSelection();
     applyFilter();
+    selectionChanged.emit();
 }
 
 void FileChooser::setShowHidden(bool show)
@@ -266,9 +291,10 @@ void FileChooser::selectAll()
     if (!multiple())
         return;
     m_folder->clearSelection();
+    const bool folders = acceptsFolders();
     std::vector<int> rows;
     for (int row = 0; row < m_folder->count(); ++row) {
-        if (directoryMode() || !m_folder->item(row)->isDir)
+        if (folders || !m_folder->item(row)->isDir)
             rows.push_back(row);
     }
     m_folder->updateSelection(rows, false, false);
@@ -324,6 +350,7 @@ void FileChooser::accept(bool overwrite)
         paths.push_back(target);
     } else {
         const std::vector<std::string> selected = m_folder->selectedUrls();
+        const bool folders = acceptsFolders();
         for (const std::string& url : selected) {
             const auto local = base::url::toLocalFile(url);
             if (!local) {
@@ -335,7 +362,7 @@ void FileChooser::accept(bool overwrite)
                 return;
             }
             const bool folder = isDirectory(*local);
-            if (folder != directoryMode()) {
+            if (folder ? !folders : directoryMode()) {
                 if (!directoryMode() && selected.size() == 1)
                     navigate(*local);
                 else
@@ -344,7 +371,7 @@ void FileChooser::accept(bool overwrite)
             }
             paths.push_back(cleanPath(*local));
         }
-        if (paths.empty() && directoryMode())
+        if (paths.empty() && folders)
             paths.push_back(directory());
         if (paths.empty()) {
             setError(tr("Select a file to open."));

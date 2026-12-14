@@ -126,6 +126,60 @@ TEST(FileChooserTest, SelectCurrentFolder)
     EXPECT_EQ(results[0]["uris"][0].toString(), base::url::fromLocalFile(directory.path()));
 }
 
+TEST(FileChooserTest, OpenFilesAndFolders)
+{
+    TemporaryDir directory;
+    writeFile(directory.filePath("note.txt"));
+    writeFile(directory.filePath("photo.png"));
+    std::filesystem::create_directory(directory.filePath("Project"));
+    FileChooser chooser(request(R"({"mode":"OpenFile", "multiple":true, "filters":[
+        {"name":"Text","rules":[{"type":0,"value":"*.txt"},{"type":1,"value":"inode/directory"}]},
+        {"name":"Files","rules":[{"type":0,"value":"*"}]}]})", directory.path()));
+    ASSERT_TRUE(runUntil(s_app->loop(), [&] { return listed(chooser, 2); }));
+    EXPECT_EQ(rowFor(chooser, "photo.png"), -1);
+    EXPECT_TRUE(chooser.showsFilter());
+    chooser.setFilterIndex(1);
+    EXPECT_FALSE(chooser.acceptsFolders());
+    chooser.accept();
+    EXPECT_FALSE(chooser.error().empty());
+    chooser.setFilterIndex(0);
+    ASSERT_TRUE(runUntil(s_app->loop(), [&] { return listed(chooser, 2); }));
+    chooser.selectAll();
+    Value result;
+    const auto subscription = chooser.finished.connect([&](const Value& answer) { result = answer; });
+    chooser.accept();
+    EXPECT_EQ(result["uris"].size(), 2u);
+}
+
+TEST(FileChooserTest, OpenSelectedOrCurrentProjectFolder)
+{
+    TemporaryDir directory;
+    const std::string project = directory.filePath("Project");
+    std::filesystem::create_directory(project);
+    writeFile(directory.filePath("note.txt"));
+    for (bool navigate : {false, true}) {
+        FileChooser chooser(request(R"({"mode":"OpenFile", "multiple":true, "filters":[
+            {"name":"All","rules":[{"type":0,"value":"*"},{"type":1,"value":"inode/directory"}]}]})",
+                                    directory.path()));
+        ASSERT_TRUE(runUntil(s_app->loop(), [&] { return listed(chooser, 2); }));
+        EXPECT_FALSE(chooser.showsFilter());
+        const int row = rowFor(chooser, "Project");
+        ASSERT_GE(row, 0);
+        if (navigate) {
+            chooser.activate(row);
+            ASSERT_TRUE(runUntil(s_app->loop(), [&] { return listed(chooser, 0); }));
+            EXPECT_EQ(chooser.selectionSummary(), project);
+        } else {
+            chooser.folder().setSelected(row);
+        }
+        Value result;
+        const auto subscription = chooser.finished.connect([&](const Value& answer) { result = answer; });
+        chooser.accept();
+        ASSERT_EQ(result["uris"].size(), 1u);
+        EXPECT_EQ(result["uris"][0].toString(), base::url::fromLocalFile(project));
+    }
+}
+
 TEST(FileChooserTest, SaveRequiresOverwriteConfirmation)
 {
     TemporaryDir directory;
