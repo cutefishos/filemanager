@@ -1,0 +1,1358 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: cutefish-filemanager\n"
+"Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
+"POT-Creation-Date: 2026-12-12 23:30+0800\n"
+"PO-Revision-Date: 2026-12-12 23:30+0800\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: daemon/archivejob.cpp
+msgid "Unknown ZIP error"
+msgstr "Ismeretlen ZIP-hiba"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected RAR archives are not supported"
+msgstr "A jelszóval védett RAR archívumok nem támogatottak"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected 7z archives are not supported"
+msgstr "A jelszóval védett 7z archívumok nem támogatottak"
+
+#: daemon/archivejob.cpp
+msgid "This kind of ZIP encryption is not supported"
+msgstr "Ez a fajta ZIP-titkosítás nem támogatott"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected archives of this format are not supported"
+msgstr "Az ilyen formátumú, jelszóval védett archívumok nem támogatottak"
+
+#: daemon/archivejob.cpp
+msgid "Unknown archive error"
+msgstr "Ismeretlen archívumhiba"
+
+#: daemon/archivejob.cpp
+msgid "Could not allocate memory for the archive"
+msgstr "Nem sikerült memóriát foglalni az archívumhoz"
+
+#: daemon/archivejob.cpp
+msgid "The first part of this multi-part archive is missing"
+msgstr "A többrészes archívum első része hiányzik"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The source no longer exists: {path}"
+msgstr "A forrás már nem létezik: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not read symbolic link: {path}"
+msgstr "Nem sikerült olvasni a szimbolikus hivatkozást: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The source is not a regular file: {path}"
+msgstr "A forrás nem normál fájl: {path}"
+
+#: daemon/archivejob.cpp
+msgid "No files were selected"
+msgstr "Nem voltak fájlok kijelölve"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The destination folder does not exist: {path}"
+msgstr "A célmappa nem létezik: {path}"
+
+#: daemon/archivejob.cpp
+msgid "Could not allocate memory for symbolic link"
+msgstr "Nem sikerült memóriát foglalni a szimbolikus hivatkozáshoz"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create {path}"
+msgstr "Nem sikerült létrehozni: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create {path}: {error}"
+msgstr "Nem sikerült létrehozni ({path}): {error}"
+
+#: daemon/archivejob.cpp
+msgid "Only one archive can be extracted at a time"
+msgstr "Egyszerre csak egy archívum csomagolható ki"
+
+#: daemon/archivejob.cpp
+msgid "Unrecognized archive format"
+msgstr "Felismerhetetlen archívumformátum"
+
+#: daemon/archivejob.cpp
+msgid "Could not create a temporary extraction folder"
+msgstr "Nem sikerült ideiglenes kicsomagolási mappát létrehozni"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Unsafe path in archive: {path}"
+msgstr "Nem biztonságos útvonal az archívumban: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Hard links in archives are not supported: {path}"
+msgstr "Az archívumokban található kemény hivatkozások nem támogatottak: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Invalid symbolic link path in archive: {path}"
+msgstr "Érvénytelen szimbolikus hivatkozási útvonal az archívumban: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Invalid symbolic link target: {path}"
+msgstr "Érvénytelen szimbolikus hivatkozási cél: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Special files in archives are not supported: {path}"
+msgstr "Az archívumokban található speciális fájlok nem támogatottak: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create the parent folder for {path}"
+msgstr "Nem sikerült létrehozni a szülőmappát ehhez: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not write {path}: {error}"
+msgstr "Nem sikerült írni ({path}): {error}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Symbolic link parent in archive: {path}"
+msgstr "Szimbolikus hivatkozás szülőmappaként az archívumban: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Duplicate path in archive: {path}"
+msgstr "Ismétlődő útvonal az archívumban: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not restore symbolic link: {path}"
+msgstr "Nem sikerült visszaállítani a szimbolikus hivatkozást: {path}"
+
+#: daemon/fileoperationsservice.cpp
+msgid "The task could not be published"
+msgstr "A feladatot nem sikerült közzétenni"
+
+#: mountd/apfs.cpp mountd/hfsplus.cpp
+msgid "The volume in the disk image is damaged."
+msgstr "A lemezképben található kötet sérült."
+
+#: mountd/apfs.cpp mountd/diskimagebackend.cpp
+msgid "The disk image holds no volume that can be opened."
+msgstr "A lemezkép nem tartalmaz megnyitható kötetet."
+
+#: mountd/apfs.cpp mountd/diskimage.cpp
+msgid "Encrypted disk images cannot be opened."
+msgstr "A titkosított lemezképek nem nyithatók meg."
+
+#: mountd/diskimage.cpp
+msgid "The file is not a disk image that can be opened."
+msgstr "A fájl nem egy megnyitható lemezkép."
+
+#: mountd/diskimage.cpp
+msgid "Sparse disk images cannot be opened."
+msgstr "A ritka (sparse) lemezképek nem nyithatók meg."
+
+#: mountd/diskimage.cpp
+msgid "Disk images split into several files cannot be opened."
+msgstr "A több fájlra darabolt lemezképek nem nyithatók meg."
+
+#: mountd/diskimage.cpp
+msgid "The disk image is damaged."
+msgstr "A lemezkép sérült."
+
+#: mountd/diskimage.cpp
+msgid "The disk image uses a compression that cannot be read."
+msgstr "A lemezkép olyan tömörítést használ, amely nem olvasható."
+
+#: mountd/fusemount.cpp
+#, python-brace-format
+msgid "Cannot create {path}"
+msgstr "Nem sikerült létrehozni: {path}"
+
+#: mountd/fusemount.cpp
+msgid "Cannot start the FUSE session"
+msgstr "Nem sikerült elindítani a FUSE munkamenetet"
+
+#: mountd/fusemount.cpp
+#, python-brace-format
+msgid "Cannot mount {path}"
+msgstr "Nem sikerült csatolni: {path}"
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "“{path}” is not an absolute path."
+msgstr "A(z) „{path}” nem abszolút útvonal."
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "“{location}” is not a location that can be connected to."
+msgstr "A(z) „{location}” nem egy csatlakoztatható hely."
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "Already connecting to “{location}”."
+msgstr "Már folyamatban van a csatlakozás ehhez: „{location}”."
+
+#: mountd/mtpbackend.cpp
+msgid "The device could not be opened. Unplug it and connect it again."
+msgstr "Az eszközt nem sikerült megnyitni. Húzza ki, majd csatlakoztassa újra."
+
+#: mountd/mtpbackend.cpp
+msgid "The device's files are not available. Unlock it and allow access to its data on its screen; if that does not help, choose file transfer in its USB settings."
+msgstr "Az eszköz fájljai nem érhetők el. Oldja fel, és a képernyőjén engedélyezze az adatokhoz való hozzáférést; ha ez nem segít, válassza a fájlátvitelt az USB-beállításaiban."
+
+#: mountd/sftpbackend.cpp
+msgid "Cannot start an SSH session"
+msgstr "Nem sikerült SSH-munkamenetet indítani"
+
+#: mountd/smbbackend.cpp
+msgid "The share does not exist."
+msgstr "A megosztás nem létezik."
+
+#: mountd/smbbackend.cpp
+msgid "The server could not be reached."
+msgstr "A kiszolgáló nem érhető el."
+
+#: src/app/dialogs.cpp src/model/foldermodel.cpp
+msgid "Delete"
+msgstr "Törlés"
+
+#: src/app/dialogs.cpp
+msgid "Do you want to delete it permanently?"
+msgstr "Véglegesen törli?"
+
+#: src/app/dialogs.cpp src/model/foldermodel.cpp
+msgid "Empty Trash"
+msgstr "Kuka ürítése"
+
+#: src/app/dialogs.cpp
+msgid "Do you want to permanently delete all files from the Trash?"
+msgstr "Véglegesen törli az összes fájlt a Kukából?"
+
+#: src/app/dialogs.cpp
+msgid "Run Program"
+msgstr "Program futtatása"
+
+#: src/app/dialogs.cpp
+#, python-brace-format
+msgid "“{name}” is a program. Only run it if you trust where it came from."
+msgstr "A(z) „{name}” egy program. Csak akkor futtassa, ha megbízik a forrásában."
+
+#: src/app/dialogs.cpp
+msgid "Run"
+msgstr "Futtatás"
+
+#: src/chooser/chooserwindow.cpp src/model/places.cpp src/views/sidebar.cpp
+msgid "Favorites"
+msgstr "Kedvencek"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Save As:"
+msgstr "Mentés másként:"
+
+#: src/chooser/chooserwindow.cpp
+msgid "File Type:"
+msgstr "Fájltípus:"
+
+#: src/chooser/chooserwindow.cpp src/model/foldermodel.cpp
+msgid "New Folder"
+msgstr "Új mappa"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/archivepassworddialog.cpp
+#: src/dialogs/openwithdialog.cpp src/dialogs/serverdialogs.cpp
+#: src/dialogs/unlockdialog.cpp
+msgid "Cancel"
+msgstr "Mégse"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Replace File?"
+msgstr "Lecseréli a fájlt?"
+
+#: src/chooser/chooserwindow.cpp
+#, python-brace-format
+msgid "“{name}” already exists. Replace it?"
+msgstr "A(z) „{name}” már létezik. Lecseréli?"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/iotaskdialog.cpp
+msgid "Replace"
+msgstr "Csere"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Device unavailable"
+msgstr "Az eszköz nem érhető el"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/iotaskdialog.cpp
+#: src/views/sidebar.cpp
+msgid "Close"
+msgstr "Bezárás"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Folder name"
+msgstr "Mappa neve"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Create"
+msgstr "Létrehozás"
+
+#: src/chooser/filechooser.cpp
+msgid "Save File"
+msgstr "Fájl mentése"
+
+#: src/chooser/filechooser.cpp src/dialogs/openwithdialog.cpp
+#: src/model/foldermodel.cpp
+msgid "Open"
+msgstr "Megnyitás"
+
+#: src/chooser/filechooser.cpp
+msgid "Save"
+msgstr "Mentés"
+
+#: src/chooser/filechooser.cpp
+msgid "Select Folder"
+msgstr "Mappa kiválasztása"
+
+#: src/chooser/filechooser.cpp
+msgid "Select a file"
+msgstr "Válasszon egy fájlt"
+
+#: src/chooser/filechooser.cpp
+#, python-brace-format
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n} elem kijelölve"
+msgstr[1] "{n} elem kijelölve"
+
+#: src/chooser/filechooser.cpp
+msgid "This folder is unavailable or cannot be read."
+msgstr "Ez a mappa nem érhető el, vagy nem olvasható."
+
+#: src/chooser/filechooser.cpp
+msgid "The folder could not be created. Choose another name."
+msgstr "A mappát nem sikerült létrehozni. Válasszon másik nevet."
+
+#: src/chooser/filechooser.cpp
+msgid "Enter a file name without slashes."
+msgstr "Perjelek nélküli fájlnevet adjon meg."
+
+#: src/chooser/filechooser.cpp
+msgid "You do not have permission to save here."
+msgstr "Nincs jogosultsága ide menteni."
+
+#: src/chooser/filechooser.cpp
+msgid "Choose a local file or folder."
+msgstr "Válasszon egy helyi fájlt vagy mappát."
+
+#: src/chooser/filechooser.cpp
+msgid "The selected item is no longer available."
+msgstr "A kijelölt elem már nem érhető el."
+
+#: src/chooser/filechooser.cpp
+msgid "Select folders only."
+msgstr "Csak mappákat válasszon ki."
+
+#: src/chooser/filechooser.cpp
+msgid "Select files only."
+msgstr "Csak fájlokat válasszon ki."
+
+#: src/chooser/filechooser.cpp
+msgid "Select a file to open."
+msgstr "Válasszon egy megnyitandó fájlt."
+
+#: src/chooser/filechooser.cpp
+msgid "A suggested file name is invalid."
+msgstr "A javasolt fájlnév érvénytelen."
+
+#: src/chooser/filechooser.cpp
+msgid "No file names were provided."
+msgstr "Nem lett megadva fájlnév."
+
+#: src/core/dates.cpp
+msgid "Now"
+msgstr "Most"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} perce"
+msgstr[1] "{n} perce"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} órája"
+msgstr[1] "{n} órája"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} napja"
+msgstr[1] "{n} napja"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "Today at {time}"
+msgstr "Ma, {time}"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "Yesterday at {time}"
+msgstr "Tegnap, {time}"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{date} at {time}"
+msgstr "{date}, {time}"
+
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr "Nem sikerült menteni a képet."
+
+#: src/core/mounts.cpp
+msgid "No session bus"
+msgstr "Nincs munkamenetbusz"
+
+#: src/core/standardfolders.cpp src/views/folderwindow.cpp
+msgid "Home"
+msgstr "Saját mappa"
+
+#: src/core/standardfolders.cpp src/desktop/desktopwindow.cpp
+msgid "Desktop"
+msgstr "Asztal"
+
+#: src/core/standardfolders.cpp
+msgid "Documents"
+msgstr "Dokumentumok"
+
+#: src/core/standardfolders.cpp
+msgid "Downloads"
+msgstr "Letöltések"
+
+#: src/core/standardfolders.cpp
+msgid "Music"
+msgstr "Zene"
+
+#: src/core/standardfolders.cpp
+msgid "Pictures"
+msgstr "Képek"
+
+#: src/core/standardfolders.cpp
+msgid "Videos"
+msgstr "Videók"
+
+#: src/core/standardfolders.cpp
+msgid "Templates"
+msgstr "Sablonok"
+
+#: src/core/standardfolders.cpp
+msgid "Public"
+msgstr "Nyilvános"
+
+#: src/core/standardfolders.cpp
+msgid "Applications"
+msgstr "Alkalmazások"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "File"
+msgstr "Fájl"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "New Window"
+msgstr "Új ablak"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "Edit"
+msgstr "Szerkesztés"
+
+#: src/desktop/desktopwindow.cpp src/views/foldermenu.cpp
+#: src/views/folderwindow.cpp
+msgid "Select All"
+msgstr "Összes kijelölése"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "View"
+msgstr "Nézet"
+
+#: src/dialogs/archivepassworddialog.cpp
+#, python-brace-format
+msgid "The password for “{name}” is incorrect. Try again."
+msgstr "A(z) „{name}” jelszava helytelen. Próbálja újra."
+
+#: src/dialogs/archivepassworddialog.cpp
+#, python-brace-format
+msgid "Enter the password to extract “{name}”."
+msgstr "Adja meg a jelszót a(z) „{name}” kicsomagolásához."
+
+#: src/dialogs/archivepassworddialog.cpp src/dialogs/serverdialogs.cpp
+msgid "Password"
+msgstr "Jelszó"
+
+#: src/dialogs/archivepassworddialog.cpp
+msgid "Extract"
+msgstr "Kicsomagolás"
+
+#: src/dialogs/archivepassworddialog.cpp
+msgid "Password Required"
+msgstr "Jelszó szükséges"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Replace Item"
+msgstr "Elem cseréje"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "An older item named “{name}” already exists in this location."
+msgstr "Már létezik egy régebbi, „{name}” nevű elem ezen a helyen."
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "A newer item named “{name}” already exists in this location."
+msgstr "Már létezik egy újabb, „{name}” nevű elem ezen a helyen."
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "An item named “{name}” already exists in this location."
+msgstr "Már létezik egy „{name}” nevű elem ezen a helyen."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the link you’re creating?"
+msgstr "Lecseréli a létrehozni kívánt hivatkozással?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re moving?"
+msgstr "Lecseréli az áthelyezni kívánt újabb elemmel?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re moving?"
+msgstr "Lecseréli az áthelyezni kívánt régebbi elemmel?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re moving?"
+msgstr "Lecseréli az áthelyezni kívánt elemmel?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re restoring?"
+msgstr "Lecseréli a visszaállítani kívánt újabb elemmel?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re restoring?"
+msgstr "Lecseréli a visszaállítani kívánt régebbi elemmel?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re restoring?"
+msgstr "Lecseréli a visszaállítani kívánt elemmel?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re copying?"
+msgstr "Lecseréli a másolni kívánt újabb elemmel?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re copying?"
+msgstr "Lecseréli a másolni kívánt régebbi elemmel?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re copying?"
+msgstr "Lecseréli a másolni kívánt elemmel?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Apply to All"
+msgstr "Alkalmazás az összesre"
+
+#: src/dialogs/iotaskdialog.cpp src/dialogs/progressrow.cpp
+msgid "Stop"
+msgstr "Leállítás"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Skip"
+msgstr "Kihagyás"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Keep Both"
+msgstr "Mindkettő megtartása"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Modifying “{name}” requires an administrator name and password."
+msgstr "A(z) „{name}” módosításához rendszergazdai név és jelszó szükséges."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Authenticate"
+msgstr "Hitelesítés"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Copying “{name}” to “{destination}”"
+msgstr "„{name}” másolása ide: „{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Copying {n} item to “{destination}”"
+msgid_plural "Copying {n} items to “{destination}”"
+msgstr[0] "{n} elem másolása ide: „{destination}”"
+msgstr[1] "{n} elem másolása ide: „{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving “{name}” to “{destination}”"
+msgstr "„{name}” áthelyezése ide: „{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving {n} item to “{destination}”"
+msgid_plural "Moving {n} items to “{destination}”"
+msgstr[0] "{n} elem áthelyezése ide: „{destination}”"
+msgstr[1] "{n} elem áthelyezése ide: „{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving “{name}” to Trash"
+msgstr "„{name}” áthelyezése a Kukába"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving {n} item to Trash"
+msgid_plural "Moving {n} items to Trash"
+msgstr[0] "{n} elem áthelyezése a Kukába"
+msgstr[1] "{n} elem áthelyezése a Kukába"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Restoring “{name}”"
+msgstr "„{name}” visszaállítása"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Restoring {n} item"
+msgid_plural "Restoring {n} items"
+msgstr[0] "{n} elem visszaállítása"
+msgstr[1] "{n} elem visszaállítása"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Deleting “{name}”"
+msgstr "„{name}” törlése"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Deleting {n} item"
+msgid_plural "Deleting {n} items"
+msgstr[0] "{n} elem törlése"
+msgstr[1] "{n} elem törlése"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Emptying Trash"
+msgstr "A Kuka ürítése"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Renaming “{name}” to “{destination}”"
+msgstr "„{name}” átnevezése erre: „{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Creating “{name}”"
+msgstr "„{name}” létrehozása"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Creating links in “{destination}”"
+msgstr "Hivatkozások létrehozása itt: „{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Compressing to “{destination}”"
+msgstr "Tömörítés ide: „{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Extracting to “{destination}”"
+msgstr "Kicsomagolás ide: „{destination}”"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Preparing…"
+msgstr "Előkészítés…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "About a second remaining"
+msgstr "Körülbelül egy másodperc van hátra"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "About {n} second remaining"
+msgid_plural "About {n} seconds remaining"
+msgstr[0] "Körülbelül {n} másodperc van hátra"
+msgstr[1] "Körülbelül {n} másodperc van hátra"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "About a minute remaining"
+msgstr "Körülbelül egy perc van hátra"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "About {n} minute remaining"
+msgid_plural "About {n} minutes remaining"
+msgstr[0] "Körülbelül {n} perc van hátra"
+msgstr[1] "Körülbelül {n} perc van hátra"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Stopping…"
+msgstr "Leállítás…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Waiting for your choice"
+msgstr "Várakozás a választására"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Finishing…"
+msgstr "Befejezés…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Working…"
+msgstr "Folyamatban…"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Working on “{name}”…"
+msgstr "Feldolgozás: „{name}”…"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{processed} of {total}"
+msgstr "{processed} / {total}"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{processed} of {n} item"
+msgid_plural "{processed} of {n} items"
+msgstr[0] "{processed} / {n} elem"
+msgstr[1] "{processed} / {n} elem"
+
+#. TRANSLATORS: progress and the time left, such as "3 of 10 items — About a minute remaining".
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{amount} — {remaining}"
+msgstr "{amount} — {remaining}"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "“{name}” already exists in this location."
+msgstr "A(z) „{name}” már létezik ezen a helyen."
+
+#: src/dialogs/openwithdialog.cpp
+msgid "Open With"
+msgstr "Megnyitás ezzel"
+
+#: src/dialogs/openwithdialog.cpp
+msgid "No applications"
+msgstr "Nincsenek alkalmazások"
+
+#: src/dialogs/openwithdialog.cpp
+msgid "Set as default"
+msgstr "Beállítás alapértelmezettként"
+
+#: src/dialogs/propertiesdialog.cpp src/model/foldermodel.cpp
+msgid "Properties"
+msgstr "Tulajdonságok"
+
+#: src/dialogs/propertiesdialog.cpp
+#, python-brace-format
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} fájl"
+msgstr[1] "{n} fájl"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Type:"
+msgstr "Típus:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Location:"
+msgstr "Hely:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Size:"
+msgstr "Méret:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Calculating…"
+msgstr "Számítás…"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Created:"
+msgstr "Létrehozva:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Modified:"
+msgstr "Módosítva:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Accessed:"
+msgstr "Hozzáférve:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Owner:"
+msgstr "Tulajdonos:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Group:"
+msgstr "Csoport:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Everyone:"
+msgstr "Mindenki:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Permissions"
+msgstr "Jogosultságok"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Read & Write"
+msgstr "Olvasás és írás"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Read Only"
+msgstr "Csak olvasás"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "No Access"
+msgstr "Nincs hozzáférés"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Custom"
+msgstr "Egyéni"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Allow running as a program"
+msgstr "Futtatás programként engedélyezve"
+
+#. TRANSLATORS: example addresses; keep the two addresses as they are.
+#: src/dialogs/serverdialogs.cpp
+msgid "smb://server/share or sftp://user@server"
+msgstr "smb://server/share vagy sftp://user@server"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Recent Servers"
+msgstr "Legutóbbi kiszolgálók"
+
+#: src/dialogs/serverdialogs.cpp src/views/sidebar.cpp
+msgid "Connect"
+msgstr "Csatlakozás"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Connect to Server"
+msgstr "Csatlakozás kiszolgálóhoz"
+
+#: src/dialogs/serverdialogs.cpp
+#, python-brace-format
+msgid "The name or password for “{address}” is incorrect. Try again."
+msgstr "A(z) „{address}” kiszolgálóhoz megadott név vagy jelszó helytelen. Próbálja újra."
+
+#: src/dialogs/serverdialogs.cpp
+#, python-brace-format
+msgid "Enter your name and password for “{address}”."
+msgstr "Adja meg a nevét és a jelszavát ehhez: „{address}”."
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Registered user"
+msgstr "Regisztrált felhasználó"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Guest"
+msgstr "Vendég"
+
+#: src/dialogs/serverdialogs.cpp
+msgctxt "user name"
+msgid "Name"
+msgstr "Név"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Domain (optional)"
+msgstr "Tartomány (nem kötelező)"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Remember this password"
+msgstr "Jelszó megjegyzése"
+
+#: src/dialogs/unlockdialog.cpp
+#, python-brace-format
+msgid "Enter the passphrase to unlock “{name}”."
+msgstr "Adja meg a jelmondatot a(z) „{name}” feloldásához."
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Passphrase"
+msgstr "Jelmondat"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock"
+msgstr "Feloldás"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlocking…"
+msgstr "Feloldás…"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock failed."
+msgstr "A feloldás sikertelen."
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock Volume"
+msgstr "Kötet feloldása"
+
+#: src/model/foldermodel.cpp src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} elem"
+msgstr[1] "{n} elem"
+
+#: src/model/foldermodel.cpp
+msgid "Folder"
+msgstr "Mappa"
+
+#: src/model/foldermodel.cpp
+msgid "Application"
+msgstr "Alkalmazás"
+
+#: src/model/foldermodel.cpp src/model/places.cpp src/views/folderwindow.cpp
+msgid "Trash"
+msgstr "Kuka"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "New Folder"
+msgstr "Új mappa"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "New Text"
+msgstr "Új szöveg"
+
+#: src/model/foldermodel.cpp
+msgid "Only local files can be compressed."
+msgstr "Csak helyi fájlok tömöríthetők."
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "Archive"
+msgstr "Archívum"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "Extracted"
+msgstr "Kicsomagolt"
+
+#: src/model/foldermodel.cpp
+msgid "Compressing canceled."
+msgstr "A tömörítés megszakítva."
+
+#: src/model/foldermodel.cpp
+msgid "Extracting canceled."
+msgstr "A kicsomagolás megszakítva."
+
+#: src/model/foldermodel.cpp
+msgid "Open with"
+msgstr "Megnyitás ezzel"
+
+#: src/model/foldermodel.cpp
+msgid "Show in Enclosing Folder"
+msgstr "Megjelenítés a tartalmazó mappában"
+
+#: src/model/foldermodel.cpp
+msgid "Compress"
+msgstr "Tömörítés"
+
+#: src/model/foldermodel.cpp
+msgid "Cut"
+msgstr "Kivágás"
+
+#: src/model/foldermodel.cpp
+msgid "Copy"
+msgstr "Másolás"
+
+#: src/model/foldermodel.cpp
+msgid "Paste"
+msgstr "Beillesztés"
+
+#: src/model/foldermodel.cpp
+msgid "New Text"
+msgstr "Új szövegfájl"
+
+#: src/model/foldermodel.cpp
+msgid "Move To Trash"
+msgstr "Áthelyezés a Kukába"
+
+#: src/model/foldermodel.cpp
+msgid "Rename"
+msgstr "Átnevezés"
+
+#: src/model/foldermodel.cpp
+msgid "Open in Terminal"
+msgstr "Megnyitás Terminálban"
+
+#: src/model/foldermodel.cpp
+msgid "Set as Wallpaper"
+msgstr "Beállítás háttérképként"
+
+#: src/model/foldermodel.cpp
+msgid "Change background"
+msgstr "Háttér módosítása"
+
+#: src/model/foldermodel.cpp
+msgid "Restore"
+msgstr "Visszaállítás"
+
+#: src/model/foldermodel.cpp
+msgid "Show Hidden Files"
+msgstr "Rejtett fájlok megjelenítése"
+
+#: src/model/foldermodel.cpp src/views/pathbar.cpp src/views/sidebar.cpp
+msgid "Open In New Window"
+msgstr "Megnyitás új ablakban"
+
+#: src/model/foldermodel.cpp src/views/folderwindow.cpp src/views/pathbar.cpp
+#: src/views/sidebar.cpp
+msgid "Open In New Tab"
+msgstr "Megnyitás új lapon"
+
+#: src/model/foldermodel.cpp
+msgid "Undo"
+msgstr "Visszavonás"
+
+#: src/model/foldermodel.cpp
+msgid "Redo"
+msgstr "Újra"
+
+#: src/model/foldermodel.cpp
+#, python-brace-format
+msgid "Compress “{name}”"
+msgstr "„{name}” tömörítése"
+
+#: src/model/foldermodel.cpp
+msgid "Compress Items"
+msgstr "Elemek tömörítése"
+
+#: src/model/foldermodel.cpp
+msgid "Hide Hidden Files"
+msgstr "Rejtett fájlok elrejtése"
+
+#: src/model/pathbarmodel.cpp src/model/places.cpp
+msgid "Computer"
+msgstr "Számítógép"
+
+#: src/model/places.cpp
+msgid "Locations"
+msgstr "Helyek"
+
+#: src/model/places.cpp
+msgid "Internal Drives"
+msgstr "Belső meghajtók"
+
+#: src/model/places.cpp
+msgid "Network"
+msgstr "Hálózat"
+
+#: src/model/places.cpp
+#, python-brace-format
+msgid "“{address}” is not a server address. Enter one such as smb://server/share or sftp://user@server."
+msgstr "A(z) „{address}” nem kiszolgálócím. Adjon meg egy olyan címet, mint például smb://server/share vagy sftp://user@server."
+
+#: src/model/places.cpp
+msgid "It is in use. Close the files open there and try again."
+msgstr "Használatban van. Zárja be az ott megnyitott fájlokat, és próbálja újra."
+
+#: src/ops/operations.cpp
+msgid "The file operations service stopped."
+msgstr "A fájlműveleti szolgáltatás leállt."
+
+#: src/ops/operations.cpp
+msgid "The session bus cannot be reached."
+msgstr "A munkamenetbusz nem érhető el."
+
+#: src/preview/previewcontroller.cpp
+msgid "Preview is unavailable for this location."
+msgstr "Az előnézet nem érhető el ehhez a helyhez."
+
+#: src/preview/previewcontroller.cpp
+msgid "This file is no longer available."
+msgstr "Ez a fájl már nem érhető el."
+
+#. TRANSLATORS: the shown file's place among those previewed, such as "3 of 10".
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{index} of {count}"
+msgstr "{index} / {count}"
+
+#. TRANSLATORS: on a previewed font file. "Install" adds the font to the user's fonts, "Remove" takes
+#. it out of them again, "Installed" says the font came with the system.
+#: src/preview/previewwindow.cpp
+msgid "Install"
+msgstr "Telepítés"
+
+#: src/preview/previewwindow.cpp
+msgid "Remove"
+msgstr "Eltávolítás"
+
+#: src/preview/previewwindow.cpp
+msgid "Installed"
+msgstr "Telepítve"
+
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "Open with {application}"
+msgstr "Megnyitás ezzel: {application}"
+
+#. TRANSLATORS: a folder's size and how many items it holds, such as "4 KB, 3 items".
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{size}, {count}"
+msgstr "{size}, {count}"
+
+#: src/preview/previewwindow.cpp
+msgid "The rest of this file is not shown."
+msgstr "A fájl fennmaradó része nincs megjelenítve."
+
+#: src/preview/previewwindow.cpp
+msgid "This image could not be displayed."
+msgstr "Ezt a képet nem sikerült megjeleníteni."
+
+#: src/preview/previewwindow.cpp
+msgid "Quick Look"
+msgstr "Gyorsnézet"
+
+#: src/views/foldermenu.cpp
+msgid "New Documents"
+msgstr "Új dokumentumok"
+
+#. TRANSLATORS: the last item of the Open with submenu, which lists every application.
+#: src/views/foldermenu.cpp
+msgid "Other"
+msgstr "Egyéb"
+
+#: src/views/folderpage.cpp
+msgid "No Results"
+msgstr "Nincs találat"
+
+#: src/views/folderpage.cpp
+#, python-brace-format
+msgid "Searching “{text}”"
+msgstr "Keresés: „{text}”"
+
+#: src/views/folderwindow.cpp
+msgid "Search:"
+msgstr "Keresés:"
+
+#. TRANSLATORS: the folder a search looks in, in quotation marks.
+#: src/views/folderwindow.cpp
+#, python-brace-format
+msgid "“{name}”"
+msgstr "„{name}”"
+
+#. TRANSLATORS: a button that empties the Trash.
+#: src/views/folderwindow.cpp
+msgid "Empty"
+msgstr "Ürítés"
+
+#: src/views/folderwindow.cpp data/cutefish-filemanager.desktop
+msgid "Files"
+msgstr "Fájlok"
+
+#: src/views/folderwindow.cpp
+msgid "Close Tab"
+msgstr "Lap bezárása"
+
+#: src/views/folderwindow.cpp
+msgid "Browses and organizes your files."
+msgstr "Böngészi és rendszerezi a fájljait."
+
+#: src/views/folderwindow.cpp
+msgid "About Files"
+msgstr "A Fájlok névjegye"
+
+#: src/views/folderwindow.cpp
+msgid "Hide Files"
+msgstr "A Fájlok elrejtése"
+
+#: src/views/folderwindow.cpp
+msgid "New Tab"
+msgstr "Új lap"
+
+#: src/views/folderwindow.cpp
+msgid "Find"
+msgstr "Keresés"
+
+#: src/views/folderwindow.cpp
+msgid "Close Window"
+msgstr "Ablak bezárása"
+
+#: src/views/folderwindow.cpp
+msgid "as Icons"
+msgstr "Ikonokként"
+
+#: src/views/folderwindow.cpp
+msgid "as List"
+msgstr "Listaként"
+
+#: src/views/folderwindow.cpp
+msgid "Sort By"
+msgstr "Rendezés"
+
+#: src/views/folderwindow.cpp
+msgid "Refresh"
+msgstr "Frissítés"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Name"
+msgstr "Név"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Original Location"
+msgstr "Eredeti hely"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Date Deleted"
+msgstr "Törlés dátuma"
+
+#: src/views/folderwindow.cpp
+msgid "Date"
+msgstr "Dátum"
+
+#: src/views/folderwindow.cpp
+msgid "Type"
+msgstr "Típus"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Size"
+msgstr "Méret"
+
+#: src/views/folderwindow.cpp
+msgid "Go"
+msgstr "Ugrás"
+
+#: src/views/folderwindow.cpp
+msgid "Back"
+msgstr "Vissza"
+
+#: src/views/folderwindow.cpp
+msgid "Forward"
+msgstr "Előre"
+
+#: src/views/folderwindow.cpp
+msgid "Enclosing Folder"
+msgstr "Tartalmazó mappa"
+
+#: src/views/folderwindow.cpp
+msgid "Go to Location…"
+msgstr "Ugrás helyre…"
+
+#: src/views/folderwindow.cpp
+msgid "Connect to Server…"
+msgstr "Csatlakozás kiszolgálóhoz…"
+
+#: src/views/folderwindow.cpp
+msgid "Window"
+msgstr "Ablak"
+
+#: src/views/folderwindow.cpp
+msgid "Minimize"
+msgstr "Minimalizálás"
+
+#: src/views/folderwindow.cpp
+msgid "Zoom"
+msgstr "Nagyítás"
+
+#: src/views/folderwindow.cpp
+msgid "Show Previous Tab"
+msgstr "Előző lap megjelenítése"
+
+#: src/views/folderwindow.cpp
+msgid "Show Next Tab"
+msgstr "Következő lap megjelenítése"
+
+#: src/views/listview.cpp
+msgid "Date Modified"
+msgstr "Módosítás dátuma"
+
+#: src/views/listview.cpp
+msgid "Kind"
+msgstr "Fajta"
+
+#: src/views/pathbar.cpp
+msgid "Search or Enter Path"
+msgstr "Keresés vagy útvonal megadása"
+
+#: src/views/previewclient.cpp
+#, python-brace-format
+msgid "Could not open preview: {error}"
+msgstr "Nem sikerült megnyitni az előnézetet: {error}"
+
+#: src/views/renameeditor.cpp
+msgid "Choose a name other than . or .."
+msgstr "Válasszon a . és .. nevektől eltérő nevet."
+
+#: src/views/renameeditor.cpp
+msgid "Names cannot contain / or line breaks."
+msgstr "A nevek nem tartalmazhatnak / jelet vagy sortörést."
+
+#: src/views/sidebar.cpp
+msgid "Remove from Favorites"
+msgstr "Eltávolítás a Kedvencekből"
+
+#: src/views/sidebar.cpp
+msgid "Eject"
+msgstr "Kiadás"
+
+#: src/views/sidebar.cpp
+msgid "Unmount"
+msgstr "Leválasztás"
+
+#: src/views/sidebar.cpp
+msgid "Server Identity Changed"
+msgstr "A kiszolgáló azonossága megváltozott"
+
+#: src/views/sidebar.cpp
+msgid "Unknown Server"
+msgstr "Ismeretlen kiszolgáló"
+
+#: src/views/sidebar.cpp
+#, python-brace-format
+msgid "The identity of “{address}” is not the one it had before. Someone may be impersonating it. Connect only if its administrator changed its key."
+msgstr "A(z) „{address}” kiszolgáló azonossága eltér a korábbitól. Lehet, hogy valaki megszemélyesíti. Csak akkor csatlakozzon, ha a rendszergazda megváltoztatta a kulcsát."
+
+#: src/views/sidebar.cpp
+#, python-brace-format
+msgid "The identity of “{address}” cannot be verified. Check that its key fingerprint is the one you expect before you connect."
+msgstr "A(z) „{address}” kiszolgáló azonossága nem ellenőrizhető. Csatlakozás előtt győződjön meg arról, hogy a kulcs ujjlenyomata megegyezik a várt értékkel."
+
+#: src/views/sidebar.cpp
+msgid "Connect Anyway"
+msgstr "Csatlakozás mindenképp"
+
+#: src/views/sidebar.cpp
+msgid "Device operation failed"
+msgstr "Az eszközművelet sikertelen"
+
+#: data/cutefish-filemanager.desktop
+msgid "File Manager"
+msgstr "Fájlkezelő"
+
+#: data/cutefish-filemanager.desktop
+msgid "Browse and manage your files"
+msgstr "Fájlok böngészése és kezelése"
