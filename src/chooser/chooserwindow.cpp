@@ -26,6 +26,7 @@
 #include "ui/label.h"
 #include "ui/painter.h"
 #include "ui/progress_bar.h"
+#include "ui/scroll_view.h"
 #include "ui/cell_layout.h"
 #include "ui/text_field.h"
 #include "ui/theme.h"
@@ -60,6 +61,19 @@ public:
     }
 
     bool acceptsPointer() const override { return true; }
+    ui::SizeF sizeHint() const override { return {0, heightForWidth(0)}; }
+
+    double heightForWidth(double) const override
+    {
+        double y = kLargeSpacing + 32;
+        for (const Row& row : m_rows) {
+            if (row.section)
+                y += 36;
+            const double height = row.usable ? rowHeight() : 0;
+            y += height + 3;
+        }
+        return y + kLargeSpacing;
+    }
 
     void rebuild()
     {
@@ -325,7 +339,8 @@ public:
         , m_chooser(chooser)
     {
         m_places = std::make_unique<PlacesModel>();
-        places = addChild<ChooserPlaces>(chooser, *m_places);
+        placesScroll = addChild<ui::ScrollView>();
+        places = placesScroll->setContent<ChooserPlaces>(chooser, *m_places);
 
         back = addChild<ui::HeaderButton>(std::string(), 30);
         back->setGlyph("chevron-left", 16);
@@ -420,7 +435,10 @@ public:
             requestLayout();
         }));
         m_subscriptions.push_back(chooser.folder().statusChanged.connect([this] { updateBusy(); }));
-        m_subscriptions.push_back(m_places->changed.connect([this] { places->rebuild(); }));
+        m_subscriptions.push_back(m_places->changed.connect([this] {
+            places->rebuild();
+            placesScroll->requestLayout();
+        }));
         m_subscriptions.push_back(m_places->deviceSetupDone.connect([this](const std::string& path) { m_chooser.navigate(path); }));
         m_subscriptions.push_back(m_places->passphraseRequested.connect([this](std::string udi, std::string name) {
             m_owner->m_unlock = std::make_unique<UnlockVolumeDialog>(this->window(), *m_places, std::move(udi),
@@ -469,6 +487,7 @@ public:
         }
     }
 
+    ui::ScrollView* placesScroll;
     ChooserPlaces* places;
     ui::HeaderButton* back;
     ui::HeaderButton* forward;
@@ -490,7 +509,7 @@ protected:
     {
         const ui::Theme& theme = ui::Theme::current();
         const ui::RectF rect = localRect();
-        places->setGeometry({0, 0, kSideBarWidth, rect.height});
+        placesScroll->setGeometry({0, 0, kSideBarWidth, rect.height});
 
         const double left = kSideBarWidth;
         const double width = rect.width - left;
