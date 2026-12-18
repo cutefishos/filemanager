@@ -25,6 +25,8 @@
 #include "cutefish/files/url.h"
 
 #include <algorithm>
+#include <cctype>
+#include <ctime>
 #include <fcntl.h>
 #include <functional>
 #include <regex>
@@ -475,6 +477,12 @@ void FolderModel::setUrl(const std::string& url)
         return;
     }
 
+    if (!m_filter.isEmpty()) {
+        m_filter = {};
+        applyFilter();
+        filterChanged.emit();
+    }
+
     setStatus(Status::Listing);
     m_pendingSelection.clear();
 
@@ -528,6 +536,154 @@ void FolderModel::setSortDesc(bool descending)
     m_sortDesc = descending;
     rebuildContents();
     sortChanged.emit();
+}
+
+namespace {
+
+std::string toLowerAscii(std::string_view text)
+{
+    std::string out;
+    out.reserve(text.size());
+    for (unsigned char ch : text)
+        out.push_back(char(std::tolower(ch)));
+    return out;
+}
+
+bool isDocumentMime(const std::string& mime)
+{
+    if (mime.starts_with("text/"))
+        return true;
+    return mime == "application/pdf" || mime == "application/rtf" || mime == "application/msword"
+            || mime == "application/vnd.ms-excel" || mime == "application/vnd.ms-powerpoint"
+            || mime == "application/epub+zip"
+            || mime.starts_with("application/vnd.openxmlformats-officedocument.")
+            || mime.starts_with("application/vnd.oasis.opendocument.");
+}
+
+bool isArchiveMime(const std::string& mime)
+{
+    return std::find(kArchiveMimeTypes.begin(), kArchiveMimeTypes.end(), mime) != kArchiveMimeTypes.end();
+}
+
+bool matchesType(const FileItem& item, FolderModel::TypeFilter type)
+{
+    switch (type) {
+    case FolderModel::TypeFilter::All:
+        return true;
+    case FolderModel::TypeFilter::Folders:
+        return item.isDir;
+    case FolderModel::TypeFilter::Documents:
+        return !item.isDir && isDocumentMime(item.mimeType);
+    case FolderModel::TypeFilter::Images:
+        return !item.isDir && item.mimeType.starts_with("image/");
+    case FolderModel::TypeFilter::Audio:
+        return !item.isDir && item.mimeType.starts_with("audio/");
+    case FolderModel::TypeFilter::Video:
+        return !item.isDir && item.mimeType.starts_with("video/");
+    case FolderModel::TypeFilter::Archives:
+        return !item.isDir && isArchiveMime(item.mimeType);
+    }
+    return true;
+}
+
+bool matchesSize(const FileItem& item, FolderModel::SizeFilter size)
+{
+    if (size == FolderModel::SizeFilter::Any)
+        return true;
+    if (item.isDir)
+        return false;
+    static constexpr uint64_t kMiB = 1024ULL * 1024;
+    static constexpr uint64_t kGiB = 1024ULL * kMiB;
+    switch (size) {
+    case FolderModel::SizeFilter::Any:
+        return true;
+    case FolderModel::SizeFilter::Empty:
+        return item.size == 0;
+    case FolderModel::SizeFilter::Small:
+        return item.size < kMiB;
+    case FolderModel::SizeFilter::Medium:
+        return item.size >= kMiB && item.size < 100ULL * kMiB;
+    case FolderModel::SizeFilter::Large:
+        return item.size >= 100ULL * kMiB && item.size < kGiB;
+    case FolderModel::SizeFilter::Huge:
+        return item.size >= kGiB;
+    }
+    return true;
+}
+
+} // namespace
+
+void FolderModel::setFilter(const Filter& filter)
+{
+    if (m_filter == filter)
+        return;
+    m_filter = filter;
+    applyFilter();
+    filterChanged.emit();
+}
+
+void FolderModel::clearFilter()
+{
+    setFilter({});
+}
+
+void FolderModel::applyFilter()
+{
+    if (m_filter.isEmpty()) {
+        m_contents.setFilter({});
+        return;
+    }
+
+    const Filter filter = m_filter;
+    const std::string needle = toLowerAscii(filter.name);
+    const time_t now = std::time(nullptr);
+    std::tm localNow {};
+    localtime_r(&now, &localNow);
+    std::tm todayTm = localNow;
+    todayTm.tm_hour = 0;
+    todayTm.tm_min = 0;
+    todayTm.tm_sec = 0;
+    const int64_t todayStart = int64_t(std::mktime(&todayTm)) * 1000LL;
+    std::tm yearTm = todayTm;
+    yearTm.tm_mon = 0;
+    yearTm.tm_mday = 1;
+    const int64_t yearStart = int64_t(std::mktime(&yearTm)) * 1000LL;
+    const int64_t sevenDaysAgo = (int64_t(now) - 7LL * 86400) * 1000LL;
+    const int64_t thirtyDaysAgo = (int64_t(now) - 30LL * 86400) * 1000LL;
+
+    m_contents.setFilter([filter, needle, todayStart, sevenDaysAgo, thirtyDaysAgo, yearStart](const FileItem& item) {
+        if (!needle.empty()) {
+            const std::string display = toLowerAscii(item.displayName);
+            const std::string name = toLowerAscii(item.name);
+            if (display.find(needle) == std::string::npos && name.find(needle) == std::string::npos)
+                return false;
+        }
+        if (!matchesType(item, filter.type))
+            return false;
+        if (!matchesSize(item, filter.size))
+            return false;
+        switch (filter.date) {
+        case DateFilter::Any:
+            break;
+        case DateFilter::Today:
+            if (item.modified < todayStart)
+                return false;
+            break;
+        case DateFilter::Last7Days:
+            if (item.modified < sevenDaysAgo)
+                return false;
+            break;
+        case DateFilter::Last30Days:
+            if (item.modified < thirtyDaysAgo)
+                return false;
+            break;
+        case DateFilter::ThisYear:
+            if (item.modified < yearStart)
+                return false;
+            break;
+        }
+        return true;
+    });
 }
 
 bool FolderModel::canGoBack() const
@@ -1726,6 +1882,7 @@ void FolderModel::createActions()
         {"openWith", tr("Open with")},
         {"showInFolder", tr("Show in Enclosing Folder")},
         {"compress", tr("Compress")},
+        {"extract", tr("Extract")},
         {"cut", tr("Cut")},
         {"copy", tr("Copy")},
         {"paste", tr("Paste")},
@@ -1796,6 +1953,10 @@ void FolderModel::updateActions()
     set("restore", items.size() >= 1 && trash, true);
     set("openWith", items.size() == 1 && !trash && !hasDir, true);
     set("showInFolder", searching && rows.size() == 1, true);
+
+    const bool canExtract = rows.size() == 1 && !trash && !hasRemoteFiles && !items.empty()
+            && items.front()->isFile && isArchive(*items.front()) && canMoveItems;
+    set("extract", canExtract, canExtract && !m_archive);
 
     const bool canCompress = !rows.empty() && !trash && !hasRemoteFiles && !searching && rootItem().isWritable;
     set("compress", canCompress, canCompress && !m_archive);

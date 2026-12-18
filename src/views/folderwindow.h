@@ -131,6 +131,8 @@ private:
     void showAbout();
     double headerHeight() const;
     void addShortcuts();
+    void toggleFilterBar();
+    void syncViewButtons();
 
     FileManagerHost* m_host;
     const Kind m_kind;
@@ -158,6 +160,8 @@ private:
     // Asked for before the window was first active.
     ui::SizeF m_fittedSize;
     std::unique_ptr<ui::Menu> m_menu;
+    std::unique_ptr<ui::Menu> m_sortMenu;
+    bool m_filterBarOpen = false;
     std::unique_ptr<ui::Toast> m_toast;
     std::unique_ptr<ui::AboutDialog> m_aboutDialog;
     std::unique_ptr<class ArchivePasswordPrompt> m_archivePassword;

@@ -51,6 +51,8 @@ public:
     int trashSortMode() const { return m_trashSortMode; }
     bool trashSortDesc() const { return m_trashSortDesc; }
     void setTrashSort(int mode, bool descending);
+    bool sortDirsFirst() const { return m_sortDirsFirst; }
+    void setSortDirsFirst(bool first);
 
     double listOriginColumnWidth() const { return m_listOriginColumnWidth; }
     double listDateColumnWidth() const { return m_listDateColumnWidth; }
@@ -96,6 +98,7 @@ private:
     bool m_sortDesc = false;
     int m_trashSortMode = DeletionTime;
     bool m_trashSortDesc = true;
+    bool m_sortDirsFirst = true;
     double m_listOriginColumnWidth = 200;
     double m_listDateColumnWidth = 180;
     double m_listSizeColumnWidth = 96;

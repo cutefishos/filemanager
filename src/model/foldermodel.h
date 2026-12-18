@@ -116,9 +116,57 @@ public:
     void setSortDesc(bool descending);
     void setSortDirsFirst(bool first)
     {
+        if (m_sortDirsFirst == first)
+            return;
         m_sortDirsFirst = first;
         rebuildContents();
+        sortChanged.emit();
     }
+    bool sortDirsFirst() const { return m_sortDirsFirst; }
+
+    // Filtering.
+    enum class TypeFilter {
+        All,
+        Folders,
+        Documents,
+        Images,
+        Audio,
+        Video,
+        Archives,
+    };
+    enum class DateFilter {
+        Any,
+        Today,
+        Last7Days,
+        Last30Days,
+        ThisYear,
+    };
+    enum class SizeFilter {
+        Any,
+        Empty,
+        Small,
+        Medium,
+        Large,
+        Huge,
+    };
+    struct Filter
+    {
+        std::string name;
+        TypeFilter type = TypeFilter::All;
+        DateFilter date = DateFilter::Any;
+        SizeFilter size = SizeFilter::Any;
+
+        bool isEmpty() const
+        {
+            return name.empty() && type == TypeFilter::All && date == DateFilter::Any && size == SizeFilter::Any;
+        }
+        bool operator==(const Filter&) const = default;
+    };
+
+    const Filter& filter() const { return m_filter; }
+    void setFilter(const Filter& filter);
+    void clearFilter();
+    bool hasFilter() const { return !m_filter.isEmpty(); }
 
     // History.
     bool canGoBack() const;
@@ -258,6 +306,7 @@ public:
     // A row's data changed (a folder's item count arrived).
     base::Signal<int> rowDataChanged;
     base::Signal<> sortChanged;
+    base::Signal<> filterChanged;
     base::Signal<> searchChanged;
     base::Signal<> showHiddenFilesChanged;
     base::Signal<> archiveChanged;
@@ -278,6 +327,7 @@ private:
     void followShowHiddenFiles();
     void setStatus(Status status);
     void rebuildContents();
+    void applyFilter();
     void updateSearch();
     void setSearchBusy(bool busy);
     void leaveFolder();
@@ -312,6 +362,7 @@ private:
     int m_sortMode = 0;
     bool m_sortDesc = false;
     bool m_sortDirsFirst = true;
+    Filter m_filter;
     bool m_showHiddenFiles = false;
     std::string m_searchText;
     bool m_searchHome = true;

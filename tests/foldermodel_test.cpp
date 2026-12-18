@@ -461,6 +461,7 @@ TEST(FolderModelTest, ContextMenuActionsFollowTheSelection)
     EXPECT_TRUE(folder.action("copy").enabled);
     EXPECT_TRUE(folder.action("rename").visible);
     EXPECT_EQ(folder.action("compress").text, "Compress “notes.txt”");
+    EXPECT_FALSE(folder.action("extract").visible);
     EXPECT_FALSE(folder.action("pasteInto").visible);
 
     folder.clearSelection();
@@ -468,6 +469,7 @@ TEST(FolderModelTest, ContextMenuActionsFollowTheSelection)
     folder.prepareContextMenu();
     EXPECT_FALSE(folder.action("open").visible);
     EXPECT_FALSE(folder.action("openWith").visible);
+    EXPECT_FALSE(folder.action("extract").visible);
     EXPECT_TRUE(folder.action("pasteInto").visible);
 
     folder.setSelected(folder.rowForUrl(url(directory.filePath("notes.txt"))));
@@ -478,6 +480,33 @@ TEST(FolderModelTest, ContextMenuActionsFollowTheSelection)
     folder.prepareContextMenu();
     EXPECT_TRUE(folder.action("newFolder").enabled);
     EXPECT_TRUE(folder.action("newTextFile").visible);
+    EXPECT_FALSE(folder.action("extract").visible);
+}
+
+// The Extract action appears only when a single archive file is selected.
+TEST(FolderModelTest, ExtractActionFollowsArchiveSelection)
+{
+    TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    ASSERT_TRUE(writeFile(directory.filePath("bundle.zip")));
+    ASSERT_TRUE(writeFile(directory.filePath("notes.txt")));
+
+    FolderModel folder;
+    folder.setUrl(directory.path());
+    ASSERT_TRUE(runUntil(loop(), [&] { return ready(folder) && folder.count() == 2; }));
+
+    const int zipRow = folder.rowForUrl(url(directory.filePath("bundle.zip")));
+    const int textRow = folder.rowForUrl(url(directory.filePath("notes.txt")));
+
+    folder.setSelected(zipRow);
+    folder.prepareContextMenu();
+    EXPECT_TRUE(folder.action("extract").visible);
+    EXPECT_TRUE(folder.action("extract").enabled);
+    EXPECT_EQ(folder.action("extract").text, "Extract");
+
+    folder.toggleSelected(textRow);
+    folder.prepareContextMenu();
+    EXPECT_FALSE(folder.action("extract").visible);
 }
 
 
@@ -791,4 +820,66 @@ TEST(FolderSizeCacheTest, RecountKeepsTheKnownCount)
 
     cache.reset();
     EXPECT_EQ(cache.count(dir.path()), -1);
+}
+
+TEST(FolderModelTest, FilterByNameTypeDateAndSize)
+{
+    TemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    std::filesystem::create_directories(dir.filePath("Projects"));
+    writeFile(dir.filePath("readme.txt"), "hello");
+    writeFile(dir.filePath("empty.txt"), "");
+    writeFile(dir.filePath("photo.png"), "pngdata");
+
+    const std::filesystem::file_time_type oldTime = std::filesystem::file_time_type::clock::now()
+            - std::chrono::hours(24 * 60);
+    std::filesystem::last_write_time(dir.filePath("photo.png"), oldTime);
+
+    fm::FolderModel model;
+    model.setUrl(base::url::fromLocalFile(dir.path()));
+    ASSERT_TRUE(runUntil(loop(), [&] { return model.status() == fm::FolderModel::Status::Ready && model.count() == 4; }));
+
+    int updates = 0;
+    const auto sub = model.rowsChanged.connect([&](const fm::ContentsChange&) { ++updates; });
+    const auto applyAndWait = [&](const fm::FolderModel::Filter& filter) {
+        const int before = updates;
+        model.setFilter(filter);
+        return runUntil(loop(), [&] { return updates > before; });
+    };
+
+    fm::FolderModel::Filter f;
+    f.name = "READ";
+    ASSERT_TRUE(applyAndWait(f));
+    ASSERT_EQ(model.count(), 1);
+    EXPECT_EQ(model.displayName(0), "readme.txt");
+
+    f = {};
+    f.type = fm::FolderModel::TypeFilter::Folders;
+    ASSERT_TRUE(applyAndWait(f));
+    ASSERT_EQ(model.count(), 1);
+    EXPECT_EQ(model.displayName(0), "Projects");
+
+    f = {};
+    f.type = fm::FolderModel::TypeFilter::Images;
+    ASSERT_TRUE(applyAndWait(f));
+    ASSERT_EQ(model.count(), 1);
+    EXPECT_EQ(model.displayName(0), "photo.png");
+
+    f = {};
+    f.size = fm::FolderModel::SizeFilter::Empty;
+    ASSERT_TRUE(applyAndWait(f));
+    ASSERT_EQ(model.count(), 1);
+    EXPECT_EQ(model.displayName(0), "empty.txt");
+
+    f = {};
+    f.date = fm::FolderModel::DateFilter::Last30Days;
+    ASSERT_TRUE(applyAndWait(f));
+    ASSERT_EQ(model.count(), 3);
+    EXPECT_EQ(model.rowForUrl(base::url::fromLocalFile(dir.filePath("photo.png"))), -1);
+
+    const int beforeClear = updates;
+    model.clearFilter();
+    ASSERT_TRUE(runUntil(loop(), [&] { return updates > beforeClear; }));
+    EXPECT_EQ(model.count(), 4);
+    EXPECT_FALSE(model.hasFilter());
 }

@@ -3,6 +3,7 @@
 
 #include "views/foldermenu.h"
 #include "core/launcher.h"
+#include "core/preferences.h"
 #include "model/foldermodel.h"
 
 #include "base/i18n.h"
@@ -23,6 +24,7 @@ void triggerAction(FolderModel& model, const std::string& name)
         {"openWith", [](FolderModel& m) { m.showOpenWithDialog(); }},
         {"showInFolder", [](FolderModel& m) { m.showInFolder(); }},
         {"compress", [](FolderModel& m) { m.compressSelected(); }},
+        {"extract", [](FolderModel& m) { m.extractSelectedArchive(); }},
         {"cut", [](FolderModel& m) { m.cut(); }},
         {"copy", [](FolderModel& m) { m.copy(); }},
         {"paste", [](FolderModel& m) { m.paste(); }},
@@ -102,6 +104,22 @@ std::unique_ptr<ui::Menu> createFolderMenu(FolderModel& model)
         }
         FolderModel* target = &model;
         menu->addItem(tr("Select All"), [target] { target->selectAll(); });
+        if (!model.isDesktop()) {
+            menu->addSeparator();
+            ui::Menu* viewMenu = menu->addSubmenu(tr("View"));
+            const size_t icons = viewMenu->addItem(tr("as Icons"), [] {
+                Preferences::instance().setViewMethod(Preferences::Grid);
+            });
+            const size_t list = viewMenu->addItem(tr("as List"), [] {
+                Preferences::instance().setViewMethod(Preferences::List);
+            });
+            const int method = Preferences::instance().viewMethod();
+            viewMenu->setItemChecked(icons, method == Preferences::Grid);
+            viewMenu->setItemChecked(list, method == Preferences::List);
+
+            ui::Menu* sortMenu = menu->addSubmenu(tr("Sort By"));
+            populateSortMenu(sortMenu, model.isTrash());
+        }
         rows = true;
     }
     separator(!selection && (model.action("terminal").visible
@@ -148,6 +166,7 @@ std::unique_ptr<ui::Menu> createFolderMenu(FolderModel& model)
         }
         rows = true;
     }
+    item("extract", selection);
     item("compress", selection);
 
     separator(selection
@@ -165,6 +184,59 @@ std::unique_ptr<ui::Menu> createFolderMenu(FolderModel& model)
     separator(model.action("properties").visible);
     item("properties", true);
     return menu;
+}
+
+void populateSortMenu(ui::Menu* menu, bool trash)
+{
+    menu->clear();
+    Preferences& preferences = Preferences::instance();
+    const int sortMode = trash ? preferences.trashSortMode() : preferences.sortMode();
+    const bool sortDesc = trash ? preferences.trashSortDesc() : preferences.sortDesc();
+    const auto sortItem = [&](const std::string& text, int mode) {
+        const size_t index = menu->addItem(text, [trash, mode] {
+            Preferences& prefs = Preferences::instance();
+            if (trash)
+                prefs.setTrashSort(mode, prefs.trashSortDesc());
+            else
+                prefs.setSort(mode, prefs.sortDesc());
+        });
+        menu->setItemChecked(index, sortMode == mode);
+    };
+    sortItem(tr("Name"), Preferences::Name);
+    if (trash)
+        sortItem(tr("Original Location"), Preferences::OriginalPath);
+    sortItem(trash ? tr("Date Deleted") : tr("Date Modified"),
+             trash ? Preferences::DeletionTime : Preferences::ModifiedTime);
+    if (!trash)
+        sortItem(tr("Kind"), Preferences::Type);
+    sortItem(tr("Size"), Preferences::Size);
+
+    menu->addSeparator();
+    const size_t asc = menu->addItem(tr("Ascending"), [trash] {
+        Preferences& prefs = Preferences::instance();
+        if (trash)
+            prefs.setTrashSort(prefs.trashSortMode(), false);
+        else
+            prefs.setSort(prefs.sortMode(), false);
+    });
+    const size_t desc = menu->addItem(tr("Descending"), [trash] {
+        Preferences& prefs = Preferences::instance();
+        if (trash)
+            prefs.setTrashSort(prefs.trashSortMode(), true);
+        else
+            prefs.setSort(prefs.sortMode(), true);
+    });
+    menu->setItemChecked(asc, !sortDesc);
+    menu->setItemChecked(desc, sortDesc);
+
+    if (!trash) {
+        menu->addSeparator();
+        const size_t dirsFirst = menu->addItem(tr("Keep Folders on Top"), [] {
+            Preferences& prefs = Preferences::instance();
+            prefs.setSortDirsFirst(!prefs.sortDirsFirst());
+        });
+        menu->setItemChecked(dirsFirst, preferences.sortDirsFirst());
+    }
 }
 
 } // namespace fm

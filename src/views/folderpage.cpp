@@ -50,6 +50,7 @@ FolderPage::FolderPage(FolderModelHost* host, const Start& start)
         const bool trash = m_model->isTrash();
         m_model->setSortMode(trash ? preferences.trashSortMode() : preferences.sortMode());
         m_model->setSortDesc(trash ? preferences.trashSortDesc() : preferences.sortDesc());
+        m_model->setSortDirsFirst(preferences.sortDirsFirst());
     };
     m_subscriptions.push_back(Preferences::instance().changed.connect([this, applySort] {
         applySort();
@@ -92,6 +93,7 @@ FolderPage::FolderPage(FolderModelHost* host, const Start& start)
     }));
     // Not a new location: the path editor keeps the keys while the scope changes.
     m_subscriptions.push_back(model.searchChanged.connect([this] { requestLayout(); }));
+    m_subscriptions.push_back(model.filterChanged.connect([this] { requestLayout(); }));
     m_subscriptions.push_back(model.openTabRequested.connect([this](const std::string& url) {
         if (onOpenInNewTab)
             onOpenInNewTab(url);
@@ -337,8 +339,9 @@ void FolderPage::layout()
     }
 
     const FolderModel& model = *m_model;
-    m_noResults->setVisible(!model.searchText().empty() && model.status() == FolderModel::Status::Ready
-                            && model.count() == 0 && !model.searchBusy());
+    m_noResults->setVisible((!model.searchText().empty() || model.hasFilter())
+                            && model.status() == FolderModel::Status::Ready && model.count() == 0
+                            && !model.searchBusy());
     const ui::SizeF size = m_noResults->sizeHint();
     m_noResults->setGeometry({ui::rounding::centeredStart(rect.width, size.width),
                               ui::rounding::centeredStart(rect.height, size.height), size.width, size.height});
