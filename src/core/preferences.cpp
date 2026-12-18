@@ -29,6 +29,7 @@ Preferences::Preferences(const std::string& path)
     m_sortDesc = s.boolValue("sortDesc", m_sortDesc);
     m_trashSortMode = int(s.intValue("trashSortMode", m_trashSortMode));
     m_trashSortDesc = s.boolValue("trashSortDesc", m_trashSortDesc);
+    m_sortDirsFirst = s.boolValue("sortDirsFirst", m_sortDirsFirst);
     m_listOriginColumnWidth = s.doubleValue("listOriginColumnWidth", m_listOriginColumnWidth);
     m_listDateColumnWidth = s.doubleValue("listDateColumnWidth", m_listDateColumnWidth);
     m_listSizeColumnWidth = s.doubleValue("listSizeColumnWidth", m_listSizeColumnWidth);
@@ -57,6 +58,7 @@ void Preferences::save()
     s.setValue("sortDesc", m_sortDesc);
     s.setValue("trashSortMode", m_trashSortMode);
     s.setValue("trashSortDesc", m_trashSortDesc);
+    s.setValue("sortDirsFirst", m_sortDirsFirst);
     s.setValue("listOriginColumnWidth", m_listOriginColumnWidth);
     s.setValue("listDateColumnWidth", m_listDateColumnWidth);
     s.setValue("listSizeColumnWidth", m_listSizeColumnWidth);
@@ -101,6 +103,14 @@ void Preferences::setTrashSort(int mode, bool descending)
         return;
     m_trashSortMode = mode;
     m_trashSortDesc = descending;
+    save();
+}
+
+void Preferences::setSortDirsFirst(bool first)
+{
+    if (m_sortDirsFirst == first)
+        return;
+    m_sortDirsFirst = first;
     save();
 }
 

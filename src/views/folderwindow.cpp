@@ -24,6 +24,7 @@
 #include "ui/dialog_window.h"
 #include "ui/header_button.h"
 #include "ui/header_button_group.h"
+#include "ui/icon.h"
 #include "ui/keys.h"
 #include "ui/label.h"
 #include "ui/menu.h"
@@ -32,6 +33,7 @@
 #include "ui/shortcut_convention.h"
 #include "ui/sidebar_divider.h"
 #include "ui/cell_layout.h"
+#include "ui/text_field.h"
 #include "ui/theme.h"
 #include "ui/toast.h"
 #include "ui/drag.h"
@@ -44,6 +46,7 @@
 #include <cmath>
 #include <filesystem>
 #include <functional>
+#include <mutex>
 #include <set>
 
 namespace fm {
@@ -70,6 +73,19 @@ static constexpr double kNewTabButtonSize = 28;
 static constexpr double kNewTabStartGap = 2;
 static constexpr double kNewTabEndMargin = 10;
 static constexpr const char* kTabMimeType = "application/x-cutefish-filemanager-tab";
+
+static void registerToolbarGlyphs()
+{
+    static std::once_flag once;
+    std::call_once(once, [] {
+        ui::Icon::registerGlyph(
+                "sort",
+                R"(<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13V3M5 3L2.5 5.5M5 3L7.5 5.5"/><path d="M11 3v10M11 13l-2.5-2.5M11 13l2.5-2.5"/></g></svg>)");
+        ui::Icon::registerGlyph(
+                "filter",
+                R"(<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><g stroke="currentColor" stroke-linecap="round"><path d="M2.5 4h11"/><path d="M4.5 8h7"/><path d="M6.5 12h3"/></g></svg>)");
+    });
+}
 
 // Where a search looks, home or the folder it started from.
 class SearchScopeBar : public ui::View
@@ -276,6 +292,367 @@ private:
     ui::DialogButton* m_empty;
 };
 
+// Finder-style live filter strip: name, kind, date modified, and size.
+class FilterBar : public ui::View
+{
+public:
+    FilterBar()
+    {
+        setName("filterBar");
+        m_nameField = addChild<ui::TextField>();
+        m_nameField->setName("filterNameField");
+        m_nameField->setFrameVisible(false);
+        m_nameField->setSelectByMouse(true);
+        m_nameField->setPlaceholder(tr("Filter by name…"));
+        m_nameField->onTextEdited = [this] {
+            if (!m_model || m_syncing)
+                return;
+            FolderModel::Filter f = m_model->filter();
+            f.name = m_nameField->text();
+            m_model->setFilter(f);
+        };
+
+        m_typeLabel = addChild<ui::Label>();
+        m_dateLabel = addChild<ui::Label>();
+        m_sizeLabel = addChild<ui::Label>();
+        m_clearLabel = addChild<ui::Label>(tr("Clear"));
+        updateLabels();
+    }
+
+    void retranslate()
+    {
+        m_nameField->setPlaceholder(tr("Filter by name…"));
+        m_clearLabel->setText(tr("Clear"));
+        updateLabels();
+        requestLayout();
+    }
+
+    void setModel(FolderModel* model)
+    {
+        if (m_model == model) {
+            syncFromModel();
+            return;
+        }
+        m_model = model;
+        syncFromModel();
+    }
+
+    void syncFromModel()
+    {
+        m_syncing = true;
+        const std::string text = m_model ? m_model->filter().name : std::string();
+        if (m_nameField->text() != text)
+            m_nameField->setText(text);
+        m_syncing = false;
+        updateLabels();
+        requestLayout();
+        requestPaint();
+    }
+
+    void focusField()
+    {
+        m_nameField->setFocus();
+        m_nameField->selectAll();
+    }
+
+    std::function<void()> onCloseRequested;
+
+    bool acceptsPointer() const override { return true; }
+
+protected:
+    bool keyPress(const ui::KeyEvent& event) override
+    {
+        if (event.key == ui::key::Escape) {
+            if (m_model && m_model->hasFilter()) {
+                m_model->clearFilter();
+            } else if (onCloseRequested) {
+                onCloseRequested();
+            }
+            return true;
+        }
+        return View::keyPress(event);
+    }
+
+    void layout() override
+    {
+        const ui::Theme& theme = ui::Theme::current();
+        const double height = geometry().height;
+        const double width = geometry().width;
+        const double pillHeight = 24;
+        const double pillY = centeredStart(height, pillHeight);
+        double x = kSmallSpacing * 1.5 + kSmallSpacing;
+
+        const double fieldWidth = std::clamp(width * 0.24, 120.0, 200.0);
+        m_fieldRect = {x, pillY, fieldWidth, pillHeight};
+        m_nameField->setGeometry({x + 8, pillY, std::max(0.0, fieldWidth - 16), pillHeight});
+        x += fieldWidth + kSmallSpacing;
+
+        const FolderModel::Filter f = m_model ? m_model->filter() : FolderModel::Filter {};
+        m_typeRect = placePill(m_typeLabel, x, pillY, pillHeight, f.type != FolderModel::TypeFilter::All);
+        x = m_typeRect.x + m_typeRect.width + kSmallSpacing;
+        m_dateRect = placePill(m_dateLabel, x, pillY, pillHeight, f.date != FolderModel::DateFilter::Any);
+        x = m_dateRect.x + m_dateRect.width + kSmallSpacing;
+        m_sizeRect = placePill(m_sizeLabel, x, pillY, pillHeight, f.size != FolderModel::SizeFilter::Any);
+
+        const bool hasFilter = !f.isEmpty();
+        m_clearLabel->setVisible(hasFilter);
+        if (hasFilter) {
+            const ui::SizeF hint = m_clearLabel->sizeHint();
+            const double clearW = std::ceil(hint.width + kLargeSpacing * 1.5);
+            const double clearX = std::max(m_sizeRect.x + m_sizeRect.width + kSmallSpacing,
+                                           width - kLargeSpacing - clearW);
+            m_clearLabel->setColor(theme.highlight);
+            m_clearRect = {clearX, pillY, clearW, pillHeight};
+            m_clearLabel->setGeometry({clearX + centeredStart(clearW, hint.width),
+                                       pillY + centeredStart(pillHeight, hint.height), hint.width, hint.height});
+        } else {
+            m_clearRect = {};
+        }
+    }
+
+    void paint(ui::Painter& painter) override
+    {
+        painter.drawSmoothRectangle(m_fieldRect, ui::Theme::current().smallRadius, style::textAlpha(0.06));
+        const FolderModel::Filter f = m_model ? m_model->filter() : FolderModel::Filter {};
+        paintPill(painter, m_typeRect, f.type != FolderModel::TypeFilter::All, 0);
+        paintPill(painter, m_dateRect, f.date != FolderModel::DateFilter::Any, 1);
+        paintPill(painter, m_sizeRect, f.size != FolderModel::SizeFilter::Any, 2);
+        if (m_clearLabel->isVisible())
+            paintPill(painter, m_clearRect, false, 3);
+    }
+
+    void hoverMove(const ui::PointerEvent& event) override
+    {
+        const int hovered = pillAt(event.position);
+        if (hovered != m_hovered) {
+            m_hovered = hovered;
+            requestPaint();
+        }
+    }
+    void pointerMove(const ui::PointerEvent& event) override { hoverMove(event); }
+    void pointerLeave() override
+    {
+        m_hovered = -1;
+        requestPaint();
+    }
+    void pointerPress(const ui::PointerEvent& event) override
+    {
+        if (event.button != ui::MouseButton::Left)
+            return;
+        m_pressed = pillAt(event.position);
+        requestPaint();
+    }
+    void pointerRelease(const ui::PointerEvent& event) override
+    {
+        const int pressed = m_pressed;
+        m_pressed = -1;
+        requestPaint();
+        if (pressed < 0 || pressed != pillAt(event.position) || !m_model)
+            return;
+        if (pressed == 0)
+            openTypeMenu();
+        else if (pressed == 1)
+            openDateMenu();
+        else if (pressed == 2)
+            openSizeMenu();
+        else if (pressed == 3)
+            m_model->clearFilter();
+    }
+
+private:
+    static std::string typeText(FolderModel::TypeFilter type)
+    {
+        switch (type) {
+        case FolderModel::TypeFilter::All:
+            return tr("Kind: All");
+        case FolderModel::TypeFilter::Folders:
+            return tr("Kind: Folders");
+        case FolderModel::TypeFilter::Documents:
+            return tr("Kind: Documents");
+        case FolderModel::TypeFilter::Images:
+            return tr("Kind: Images");
+        case FolderModel::TypeFilter::Audio:
+            return tr("Kind: Audio");
+        case FolderModel::TypeFilter::Video:
+            return tr("Kind: Video");
+        case FolderModel::TypeFilter::Archives:
+            return tr("Kind: Archives");
+        }
+        return tr("Kind: All");
+    }
+
+    static std::string dateText(FolderModel::DateFilter date)
+    {
+        switch (date) {
+        case FolderModel::DateFilter::Any:
+            return tr("Modified: Any");
+        case FolderModel::DateFilter::Today:
+            return tr("Modified: Today");
+        case FolderModel::DateFilter::Last7Days:
+            return tr("Modified: 7 Days");
+        case FolderModel::DateFilter::Last30Days:
+            return tr("Modified: 30 Days");
+        case FolderModel::DateFilter::ThisYear:
+            return tr("Modified: This Year");
+        }
+        return tr("Modified: Any");
+    }
+
+    static std::string sizeText(FolderModel::SizeFilter size)
+    {
+        switch (size) {
+        case FolderModel::SizeFilter::Any:
+            return tr("Size: Any");
+        case FolderModel::SizeFilter::Empty:
+            return tr("Size: Empty");
+        case FolderModel::SizeFilter::Small:
+            return tr("Size: < 1 MB");
+        case FolderModel::SizeFilter::Medium:
+            return tr("Size: 1–100 MB");
+        case FolderModel::SizeFilter::Large:
+            return tr("Size: 100 MB–1 GB");
+        case FolderModel::SizeFilter::Huge:
+            return tr("Size: > 1 GB");
+        }
+        return tr("Size: Any");
+    }
+
+    void updateLabels()
+    {
+        const FolderModel::Filter f = m_model ? m_model->filter() : FolderModel::Filter {};
+        m_typeLabel->setText(typeText(f.type));
+        m_dateLabel->setText(dateText(f.date));
+        m_sizeLabel->setText(sizeText(f.size));
+    }
+
+    ui::RectF placePill(ui::Label* label, double x, double y, double height, bool selected)
+    {
+        const ui::Theme& theme = ui::Theme::current();
+        label->setColor(selected ? theme.highlight : theme.text);
+        const ui::SizeF hint = label->sizeHint();
+        const double width = std::ceil(hint.width + kLargeSpacing * 1.5);
+        const ui::RectF rect {x, y, width, height};
+        label->setGeometry({x + centeredStart(width, hint.width), y + centeredStart(height, hint.height),
+                            hint.width, hint.height});
+        return rect;
+    }
+
+    void paintPill(ui::Painter& painter, const ui::RectF& rect, bool selected, int index)
+    {
+        ui::Color fill {0, 0, 0, 0};
+        if (selected)
+            fill = ui::color(FmColor::SearchScopeSelected);
+        else if (m_pressed == index)
+            fill = style::textAlpha(0.1);
+        else if (m_hovered == index)
+            fill = style::textAlpha(0.05);
+        else
+            fill = style::textAlpha(0.04);
+        painter.drawSmoothRectangle(rect, rect.height / 2, fill);
+    }
+
+    int pillAt(ui::PointF point) const
+    {
+        if (m_typeRect.contains(point))
+            return 0;
+        if (m_dateRect.contains(point))
+            return 1;
+        if (m_sizeRect.contains(point))
+            return 2;
+        if (m_clearLabel->isVisible() && m_clearRect.contains(point))
+            return 3;
+        return -1;
+    }
+
+    void openTypeMenu()
+    {
+        m_menu = std::make_unique<ui::Menu>();
+        const FolderModel::TypeFilter current = m_model->filter().type;
+        const auto add = [&](const std::string& label, FolderModel::TypeFilter type) {
+            const size_t idx = m_menu->addItem(label, [this, type] {
+                if (!m_model)
+                    return;
+                FolderModel::Filter f = m_model->filter();
+                f.type = type;
+                m_model->setFilter(f);
+            });
+            m_menu->setItemChecked(idx, current == type);
+        };
+        add(tr("All"), FolderModel::TypeFilter::All);
+        m_menu->addSeparator();
+        add(tr("Folders"), FolderModel::TypeFilter::Folders);
+        add(tr("Documents"), FolderModel::TypeFilter::Documents);
+        add(tr("Images"), FolderModel::TypeFilter::Images);
+        add(tr("Audio"), FolderModel::TypeFilter::Audio);
+        add(tr("Video"), FolderModel::TypeFilter::Video);
+        add(tr("Archives"), FolderModel::TypeFilter::Archives);
+        m_menu->popupFor(this, 6, m_typeRect);
+    }
+
+    void openDateMenu()
+    {
+        m_menu = std::make_unique<ui::Menu>();
+        const FolderModel::DateFilter current = m_model->filter().date;
+        const auto add = [&](const std::string& label, FolderModel::DateFilter date) {
+            const size_t idx = m_menu->addItem(label, [this, date] {
+                if (!m_model)
+                    return;
+                FolderModel::Filter f = m_model->filter();
+                f.date = date;
+                m_model->setFilter(f);
+            });
+            m_menu->setItemChecked(idx, current == date);
+        };
+        add(tr("Any Time"), FolderModel::DateFilter::Any);
+        m_menu->addSeparator();
+        add(tr("Today"), FolderModel::DateFilter::Today);
+        add(tr("Last 7 Days"), FolderModel::DateFilter::Last7Days);
+        add(tr("Last 30 Days"), FolderModel::DateFilter::Last30Days);
+        add(tr("This Year"), FolderModel::DateFilter::ThisYear);
+        m_menu->popupFor(this, 6, m_dateRect);
+    }
+
+    void openSizeMenu()
+    {
+        m_menu = std::make_unique<ui::Menu>();
+        const FolderModel::SizeFilter current = m_model->filter().size;
+        const auto add = [&](const std::string& label, FolderModel::SizeFilter size) {
+            const size_t idx = m_menu->addItem(label, [this, size] {
+                if (!m_model)
+                    return;
+                FolderModel::Filter f = m_model->filter();
+                f.size = size;
+                m_model->setFilter(f);
+            });
+            m_menu->setItemChecked(idx, current == size);
+        };
+        add(tr("Any Size"), FolderModel::SizeFilter::Any);
+        m_menu->addSeparator();
+        add(tr("Empty (0 B)"), FolderModel::SizeFilter::Empty);
+        add(tr("Small (< 1 MB)"), FolderModel::SizeFilter::Small);
+        add(tr("Medium (1–100 MB)"), FolderModel::SizeFilter::Medium);
+        add(tr("Large (100 MB–1 GB)"), FolderModel::SizeFilter::Large);
+        add(tr("Huge (> 1 GB)"), FolderModel::SizeFilter::Huge);
+        m_menu->popupFor(this, 6, m_sizeRect);
+    }
+
+    FolderModel* m_model = nullptr;
+    ui::TextField* m_nameField = nullptr;
+    ui::Label* m_typeLabel = nullptr;
+    ui::Label* m_dateLabel = nullptr;
+    ui::Label* m_sizeLabel = nullptr;
+    ui::Label* m_clearLabel = nullptr;
+    ui::RectF m_fieldRect;
+    ui::RectF m_typeRect;
+    ui::RectF m_dateRect;
+    ui::RectF m_sizeRect;
+    ui::RectF m_clearRect;
+    int m_hovered = -1;
+    int m_pressed = -1;
+    bool m_syncing = false;
+    std::unique_ptr<ui::Menu> m_menu;
+};
+
 // The header's own part: back, forward, the path bar and search, from the
 // sidebar's edge; in a disk image's window, the volume's name alone.
 class HeaderRow : public ui::View
@@ -290,6 +667,16 @@ public:
         forward = navigation->forward();
         forward->setName("forwardButton");
         pathBar = addChild<PathBar>();
+        viewPlate = addChild<ui::HeaderButtonGroup>();
+        viewGrid = viewPlate->addButton("grid");
+        viewGrid->setName("viewGridButton");
+        viewList = viewPlate->addButton("list");
+        viewList->setName("viewListButton");
+        toolsPlate = addChild<ui::HeaderButtonGroup>();
+        sort = toolsPlate->addButton("sort");
+        sort->setName("sortButton");
+        filter = toolsPlate->addButton("filter");
+        filter->setName("filterButton");
         searchPlate = addChild<ui::HeaderButtonGroup>();
         search = searchPlate->addButton("search");
         search->setName("searchButton");
@@ -305,6 +692,8 @@ public:
         m_titleOnly = titleOnly;
         navigation->setVisible(!titleOnly);
         pathBar->setVisible(!titleOnly);
+        viewPlate->setVisible(!titleOnly);
+        toolsPlate->setVisible(!titleOnly);
         searchPlate->setVisible(!titleOnly);
         title->setVisible(titleOnly);
         requestLayout();
@@ -314,6 +703,12 @@ public:
     ui::HeaderButton* back;
     ui::HeaderButton* forward;
     PathBar* pathBar;
+    ui::HeaderButtonGroup* viewPlate;
+    ui::HeaderButton* viewGrid;
+    ui::HeaderButton* viewList;
+    ui::HeaderButtonGroup* toolsPlate;
+    ui::HeaderButton* sort;
+    ui::HeaderButton* filter;
     ui::HeaderButtonGroup* searchPlate;
     ui::HeaderButton* search;
     ui::Label* title;
@@ -339,7 +734,15 @@ protected:
         const double searchX = end - (kButtonSize + searchPlateSize.width) / 2;
         searchPlate->setGeometry({searchX, kButtonsTopMargin + (kButtonSize - searchPlateSize.height) / 2,
                                   searchPlateSize.width, searchPlateSize.height});
-        const double pathEnd = searchX - ui::window_controls::kSpacing;
+        const ui::SizeF toolsSize = toolsPlate->sizeHint();
+        const double toolsX = searchX - ui::window_controls::kSpacing - toolsSize.width;
+        toolsPlate->setGeometry({toolsX, kButtonsTopMargin + (kButtonSize - toolsSize.height) / 2,
+                                 toolsSize.width, toolsSize.height});
+        const ui::SizeF viewSize = viewPlate->sizeHint();
+        const double viewX = toolsX - ui::window_controls::kSpacing - viewSize.width;
+        viewPlate->setGeometry({viewX, kButtonsTopMargin + (kButtonSize - viewSize.height) / 2,
+                                viewSize.width, viewSize.height});
+        const double pathEnd = viewX - ui::window_controls::kSpacing;
         pathBar->setGeometry({x, kButtonsTopMargin, std::max(0.0, pathEnd - x), kButtonSize});
     }
 
@@ -385,6 +788,7 @@ public:
         newTab->setPlateAlphas({0.05, 0.10}, {0.05, 0.10});
         scopeBar = addChild<SearchScopeBar>();
         trashBar = addChild<TrashBar>();
+        filterBar = addChild<FilterBar>();
         header = addChild<ui::WindowHeader>(FolderWindow::kHeaderInset);
         row = header->setContent<HeaderRow>(header);
         header->setContentUnderButtons(true);
@@ -417,16 +821,18 @@ public:
     ui::HeaderButton* newTab;
     SearchScopeBar* scopeBar;
     TrashBar* trashBar;
+    FilterBar* filterBar;
     ui::WindowHeader* header;
     HeaderRow* row;
     bool tabsShown = false;
     bool scopeShown = false;
     bool trashShown = false;
+    bool filterShown = false;
 
     double barsHeight() const
     {
         return FolderWindow::kHeaderInset + (tabsShown ? FolderWindow::kTabBarHeight : 0) + (scopeShown ? kBarHeight : 0)
-                + (trashShown ? kBarHeight : 0);
+                + (trashShown ? kBarHeight : 0) + (filterShown ? kBarHeight : 0);
     }
 
 protected:
@@ -462,6 +868,9 @@ protected:
         y += scopeShown ? kBarHeight : 0;
         trashBar->setVisible(trashShown);
         trashBar->setGeometry({left, y, content.width, trashShown ? kBarHeight : 0});
+        y += trashShown ? kBarHeight : 0;
+        filterBar->setVisible(filterShown);
+        filterBar->setGeometry({left, y, content.width, filterShown ? kBarHeight : 0});
 
         header->setGeometry({0, 0, width, FolderWindow::kHeaderInset});
         m_window->updateBlur();
@@ -536,6 +945,7 @@ FolderWindow::FolderWindow(FileManagerHost* host, const FolderPage::Start& start
     , m_kind(kind)
     , m_window(std::make_unique<ui::Window>())
 {
+    registerToolbarGlyphs();
     m_window->setTitle(tr("Files"));
     if (m_kind == Kind::DiskImage) {
         // At the size the image was made for when it says, never smaller,
@@ -582,6 +992,24 @@ FolderWindow::FolderWindow(FileManagerHost* host, const FolderPage::Start& start
             page->goForward();
     };
     m_root->row->search->onClicked = [this] { m_pathBar->openSearch(); };
+    m_root->row->viewGrid->onClicked = [] { Preferences::instance().setViewMethod(Preferences::Grid); };
+    m_root->row->viewList->onClicked = [] { Preferences::instance().setViewMethod(Preferences::List); };
+    m_root->row->sort->onClicked = [this] {
+        FolderPage* page = currentPage();
+        const bool trash = page && page->model().isTrash();
+        m_sortMenu = std::make_unique<ui::Menu>();
+        populateSortMenu(m_sortMenu.get(), trash);
+        m_sortMenu->popupFor(m_root->row->sort, 6);
+    };
+    m_root->row->filter->onClicked = [this] { toggleFilterBar(); };
+    m_root->filterBar->onCloseRequested = [this] {
+        if (m_filterBarOpen)
+            toggleFilterBar();
+        if (FolderPage* page = currentPage())
+            page->focusView();
+    };
+    syncViewButtons();
+    m_subscriptions.push_back(Preferences::instance().changed.connect([this] { syncViewButtons(); }));
 
     m_pathBar->onItemClicked = [this](const std::string& path) {
         if (FolderPage* page = currentPage())
@@ -677,6 +1105,7 @@ void FolderWindow::retranslate()
     m_pathBar->retranslate();
     m_root->scopeBar->retranslate();
     m_root->trashBar->retranslate();
+    m_root->filterBar->retranslate();
     for (const Tab& tab : m_tabs)
         tab.page->retranslate();
     if (m_detachedTab)
@@ -744,6 +1173,7 @@ void FolderWindow::addShortcuts()
         setCurrentTab((m_currentTab + tabCount() - 1) % std::max(1, tabCount()));
     });
     window.addShortcut(ui::ControlModifier, 'f', [this] { m_pathBar->openSearch(); });
+    window.addShortcut(ui::ControlModifier | ui::ShiftModifier, 'f', [this] { toggleFilterBar(); });
 }
 
 static bool onVolume(const std::string& path, const std::string& root)
@@ -825,6 +1255,10 @@ void FolderWindow::openTabSelecting(const FolderPage::Start& start, int index)
         if (currentPage() == raw)
             updateHeader();
         updateTabBar();
+    }));
+    tab.subscriptions.push_back(raw->model().filterChanged.connect([this, raw] {
+        if (currentPage() == raw)
+            updateHeader();
     }));
     tab.subscriptions.push_back(raw->arrangementChanged.connect([this, raw] { fitToArrangement(raw); }));
     raw->onOpenInNewTab = [this](const std::string& url) {
@@ -1100,12 +1534,39 @@ void FolderWindow::updateHeader()
     m_root->tabsShown = m_tabs.size() > 1 || m_incoming || m_detaching;
     m_root->scopeShown = !model.searchText().empty();
     m_root->trashShown = model.isTrash() && model.searchText().empty();
+    m_root->filterShown = m_kind != Kind::DiskImage && (m_filterBarOpen || model.hasFilter());
     m_root->scopeBar->setModel(&model, page->folderName());
     m_root->trashBar->setModel(&model);
+    m_root->filterBar->setModel(&model);
+    m_root->row->filter->setChecked(m_root->filterShown);
     const double height = headerHeight();
     for (const Tab& tab : m_tabs)
         tab.page->setHeaderHeight(height);
     m_root->requestLayout();
+}
+
+void FolderWindow::toggleFilterBar()
+{
+    if (m_kind == Kind::DiskImage)
+        return;
+    m_filterBarOpen = !m_filterBarOpen;
+    if (!m_filterBarOpen) {
+        if (FolderPage* page = currentPage()) {
+            if (page->model().hasFilter())
+                page->model().clearFilter();
+            page->focusView();
+        }
+    }
+    updateHeader();
+    if (m_filterBarOpen)
+        m_root->filterBar->focusField();
+}
+
+void FolderWindow::syncViewButtons()
+{
+    const int method = Preferences::instance().viewMethod();
+    m_root->row->viewGrid->setChecked(method == Preferences::Grid);
+    m_root->row->viewList->setChecked(method == Preferences::List);
 }
 
 void FolderWindow::updateBackground()
@@ -1204,7 +1665,7 @@ void FolderWindow::buildMainMenu()
         // Without a selection the folder's actions apply to the folder itself;
         // these act on selected items only.
         static const std::set<std::string> onSelection {"open", "openWith", "showInFolder", "rename",
-                                                        "compress", "trash", "restore", "del"};
+                                                        "extract", "compress", "trash", "restore", "del"};
         for (const ActionRow& row : *actionRows) {
             const FolderModel::Action& action = model.action(row.name);
             row.menu->setItemText(row.index, action.text);
@@ -1238,6 +1699,7 @@ void FolderWindow::buildMainMenu()
     const size_t properties = addAction(file, "properties");
     const size_t rename = addAction(file, "rename");
     file->setItemKeyEquivalent(rename, "F2", 0);
+    addAction(file, "extract");
     addAction(file, "compress");
     file->addSeparator();
     const size_t trash = addAction(file, "trash");
@@ -1303,28 +1765,8 @@ void FolderWindow::buildMainMenu()
             view->setItemKeyEquivalent(hidden, "h", ui::ControlModifier);
     };
     sort->onAboutToShow = [this, sort] {
-        sort->clear();
         FolderPage* page = currentPage();
-        const bool trash = page && page->model().isTrash();
-        Preferences& preferences = Preferences::instance();
-        const int sortMode = trash ? preferences.trashSortMode() : preferences.sortMode();
-        const auto sortItem = [&](const std::string& text, int mode) {
-            const size_t index = sort->addItem(text, [trash, mode] {
-                Preferences& preferences = Preferences::instance();
-                if (trash)
-                    preferences.setTrashSort(mode, preferences.trashSortDesc());
-                else
-                    preferences.setSort(mode, preferences.sortDesc());
-            });
-            sort->setItemChecked(index, sortMode == mode);
-        };
-        sortItem(tr("Name"), Preferences::Name);
-        if (trash)
-            sortItem(tr("Original Location"), Preferences::OriginalPath);
-        sortItem(trash ? tr("Date Deleted") : tr("Date"), trash ? Preferences::DeletionTime : Preferences::ModifiedTime);
-        if (!trash)
-            sortItem(tr("Type"), Preferences::Type);
-        sortItem(tr("Size"), Preferences::Size);
+        populateSortMenu(sort, page && page->model().isTrash());
     };
 
     ui::Menu* go = m_mainMenu->addSubmenu(tr("Go"));

@@ -23,4 +23,7 @@ void triggerAction(FolderModel& model, const std::string& name);
 // selection's with one. The model's actions are prepared first.
 std::unique_ptr<ui::Menu> createFolderMenu(FolderModel& model);
 
+// Fills a "Sort By" menu with columns, order, and folders-first toggle.
+void populateSortMenu(ui::Menu* menu, bool trash);
+
 } // namespace fm

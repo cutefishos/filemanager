@@ -218,3 +218,45 @@ TEST(HeaderTest, LanguageChangeKeepsWhereTheUserWas)
     EXPECT_EQ(findView(view, "renameEditor"), editor);
     EXPECT_EQ(field->text(), "draft.txt");
 }
+
+TEST(HeaderTest, ToolbarViewAndFilterBar)
+{
+    base::EventLoop& loop = s_app->loop();
+    fmtest::TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    fmtest::writeFile(directory.filePath("alpha.txt"), "one");
+    fmtest::writeFile(directory.filePath("beta.txt"), "two");
+
+    WindowHost host;
+    fm::FolderPage::Start start;
+    start.url = base::url::fromLocalFile(directory.path());
+    fm::FolderWindow folderWindow(&host, start);
+    ui::Window& window = folderWindow.window();
+    folderWindow.show();
+    fm::FolderModel& model = folderWindow.currentPage()->model();
+    ASSERT_TRUE(runUntil(loop, [&] { return model.status() == fm::FolderModel::Status::Ready && model.count() == 2; }));
+    window.grab();
+
+    ui::View* filterBar = findView(window.contentView(), "filterBar");
+    ui::View* filterButton = findView(window.contentView(), "filterButton");
+    ui::View* filterField = findView(window.contentView(), "filterNameField");
+    ASSERT_NE(filterBar, nullptr);
+    ASSERT_NE(filterButton, nullptr);
+    ASSERT_NE(filterField, nullptr);
+    EXPECT_FALSE(filterBar->isVisible());
+
+    const ui::PointF buttonCenter = filterButton->mapToWindow(
+            {filterButton->geometry().width / 2, filterButton->geometry().height / 2});
+    ui::TestInput::click(window, buttonCenter);
+    window.grab();
+    EXPECT_TRUE(filterBar->isVisible());
+
+    ui::TestInput::typeText(window, "alpha");
+    ASSERT_TRUE(runUntil(loop, [&] { return model.count() == 1; }));
+    EXPECT_EQ(model.displayName(0), "alpha.txt");
+
+    ui::TestInput::click(window, buttonCenter);
+    window.grab();
+    EXPECT_FALSE(filterBar->isVisible());
+    ASSERT_TRUE(runUntil(loop, [&] { return model.count() == 2; }));
+}
