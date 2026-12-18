@@ -3,6 +3,7 @@
 
 #include "testutil.h"
 
+#include "core/preferences.h"
 #include "model/foldermodel.h"
 #include "views/folderpage.h"
 #include "views/folderview.h"
@@ -11,6 +12,7 @@
 
 #include "base/url.h"
 #include "ui/application.h"
+#include "ui/header_button.h"
 #include "ui/menu.h"
 #include "ui/test_input.h"
 #include "ui/text_area.h"
@@ -61,6 +63,63 @@ static void dragBy(ui::Window& window, ui::PointF from, ui::PointF delta)
     ui::TestInput::press(window, from);
     ui::TestInput::movePointer(window, to);
     ui::TestInput::release(window, to);
+}
+
+TEST(HeaderTest, ViewModeButtonsSwitchAndFollowPreferences)
+{
+    fmtest::TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    auto& preferences = fm::Preferences::instance();
+    preferences.setViewMethod(fm::Preferences::Grid);
+
+    WindowHost host;
+    fm::FolderPage::Start start;
+    start.url = base::url::fromLocalFile(directory.path());
+    fm::FolderWindow folderWindow(&host, start, {600, 500});
+    ui::Window& window = folderWindow.window();
+    folderWindow.show();
+    window.grab();
+
+    auto* icons = dynamic_cast<ui::HeaderButton*>(findView(window.contentView(), "iconsButton"));
+    auto* list = dynamic_cast<ui::HeaderButton*>(findView(window.contentView(), "listButton"));
+    auto* search = findView(window.contentView(), "searchButton");
+    auto* back = findView(window.contentView(), "backButton");
+    ASSERT_TRUE(icons && list && search && back);
+    const auto center = [](ui::View* view) {
+        return view->mapToWindow({view->geometry().width / 2, view->geometry().height / 2});
+    };
+    for (double scale : {1.0, 1.75, 2.0}) {
+        window.setScale(scale);
+        window.grab();
+        EXPECT_GT(icons->geometry().width, back->geometry().width);
+        EXPECT_EQ(list->geometry().width, icons->geometry().width);
+        EXPECT_EQ(icons->geometry().height, back->geometry().height);
+        EXPECT_EQ(center(icons).y, center(back).y);
+        EXPECT_EQ(center(list).y, center(search).y);
+        EXPECT_EQ(center(list).x - center(icons).x, icons->geometry().width);
+        auto* group = icons->parent();
+        EXPECT_EQ(center(group).x, (center(icons).x + center(list).x) / 2);
+        const double gap = search->mapToWindow({}).x - group->mapToWindow({group->geometry().width, 0}).x;
+        EXPECT_DOUBLE_EQ(gap, 6);
+    }
+
+    EXPECT_TRUE(icons->isChecked());
+    ui::TestInput::click(window, center(list));
+    EXPECT_EQ(preferences.viewMethod(), fm::Preferences::List);
+    EXPECT_EQ(folderWindow.currentPage()->view()->name(), "FolderListView");
+    EXPECT_TRUE(list->isChecked());
+    EXPECT_FALSE(icons->isChecked());
+
+    ui::TestInput::click(window, center(icons));
+    EXPECT_EQ(preferences.viewMethod(), fm::Preferences::Grid);
+    EXPECT_EQ(folderWindow.currentPage()->view()->name(), "FolderGridView");
+    EXPECT_TRUE(icons->isChecked());
+    EXPECT_FALSE(list->isChecked());
+
+    preferences.setViewMethod(fm::Preferences::List);
+    EXPECT_TRUE(list->isChecked());
+    EXPECT_FALSE(icons->isChecked());
+    preferences.setViewMethod(fm::Preferences::Grid);
 }
 
 // A maximized window still moves from the path bar, as from the rest of the

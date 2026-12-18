@@ -148,6 +148,7 @@ add_library(fm-ui STATIC
     src/views/renameeditor.cpp
     src/views/sidebar.cpp
     src/views/style.cpp
+    src/views/viewmodebuttons.cpp
     src/dialogs/archivepassworddialog.cpp
     src/dialogs/archivepasswordprompt.cpp
     src/dialogs/framelessdialog.cpp

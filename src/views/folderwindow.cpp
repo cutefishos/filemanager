@@ -14,6 +14,7 @@
 #include "views/pathbar.h"
 #include "views/sidebar.h"
 #include "views/style.h"
+#include "views/viewmodebuttons.h"
 
 #include "base/event_loop.h"
 #include "base/i18n.h"
@@ -276,7 +277,7 @@ private:
     ui::DialogButton* m_empty;
 };
 
-// The header's own part: back, forward, the path bar and search, from the
+// The header's own part: back, forward, the path bar, view mode and search, from the
 // sidebar's edge; in a disk image's window, the volume's name alone.
 class HeaderRow : public ui::View
 {
@@ -290,6 +291,7 @@ public:
         forward = navigation->forward();
         forward->setName("forwardButton");
         pathBar = addChild<PathBar>();
+        viewMode = addChild<ViewModeButtons>();
         searchPlate = addChild<ui::HeaderButtonGroup>();
         search = searchPlate->addButton("search");
         search->setName("searchButton");
@@ -305,6 +307,7 @@ public:
         m_titleOnly = titleOnly;
         navigation->setVisible(!titleOnly);
         pathBar->setVisible(!titleOnly);
+        viewMode->setVisible(!titleOnly);
         searchPlate->setVisible(!titleOnly);
         title->setVisible(titleOnly);
         requestLayout();
@@ -314,6 +317,7 @@ public:
     ui::HeaderButton* back;
     ui::HeaderButton* forward;
     PathBar* pathBar;
+    ViewModeButtons* viewMode;
     ui::HeaderButtonGroup* searchPlate;
     ui::HeaderButton* search;
     ui::Label* title;
@@ -339,7 +343,11 @@ protected:
         const double searchX = end - (kButtonSize + searchPlateSize.width) / 2;
         searchPlate->setGeometry({searchX, kButtonsTopMargin + (kButtonSize - searchPlateSize.height) / 2,
                                   searchPlateSize.width, searchPlateSize.height});
-        const double pathEnd = searchX - ui::window_controls::kSpacing;
+        const ui::SizeF viewModeSize = viewMode->sizeHint();
+        const double viewModeX = searchX - ui::window_controls::kSpacing - viewModeSize.width;
+        viewMode->setGeometry({viewModeX, kButtonsTopMargin + (kButtonSize - viewModeSize.height) / 2,
+                               viewModeSize.width, viewModeSize.height});
+        const double pathEnd = viewModeX - ui::window_controls::kSpacing;
         pathBar->setGeometry({x, kButtonsTopMargin, std::max(0.0, pathEnd - x), kButtonSize});
     }
 
@@ -675,6 +683,7 @@ void FolderWindow::retranslate()
     m_sidebar->setTitle(tr("Files"));
     m_sidebar->retranslate();
     m_pathBar->retranslate();
+    m_root->row->viewMode->retranslate();
     m_root->scopeBar->retranslate();
     m_root->trashBar->retranslate();
     for (const Tab& tab : m_tabs)
@@ -826,7 +835,11 @@ void FolderWindow::openTabSelecting(const FolderPage::Start& start, int index)
             updateHeader();
         updateTabBar();
     }));
-    tab.subscriptions.push_back(raw->arrangementChanged.connect([this, raw] { fitToArrangement(raw); }));
+    tab.subscriptions.push_back(raw->arrangementChanged.connect([this, raw] {
+        fitToArrangement(raw);
+        if (currentPage() == raw)
+            updateHeader();
+    }));
     raw->onOpenInNewTab = [this](const std::string& url) {
         if (m_kind == Kind::DiskImage)
             openFolders({url});
@@ -1094,6 +1107,7 @@ void FolderWindow::updateHeader()
     FolderModel& model = page->model();
     m_back->setEnabled(model.canGoBack());
     m_forward->setEnabled(model.canGoForward());
+    m_root->row->viewMode->updateMode(page->arrangement() != nullptr);
 
     // A tab being dragged out or in keeps the bar up even with one tab, so
     // it can be dragged back.
