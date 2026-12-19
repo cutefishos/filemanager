@@ -32,7 +32,8 @@ using cutefish::i18n::tr;
 
 namespace fm {
 
-static constexpr const char* kDisplayService = "org.cutefish.DisplayConfig1";
+static constexpr const char* kDisplayService = "org.cutefish.DisplayConfig";
+static constexpr const char* kDisplayInterface = "org.cutefish.DisplayConfig1";
 static constexpr const char* kDisplayPath = "/org/cutefish/DisplayConfig1";
 
 static std::string desktopPath()
@@ -200,7 +201,7 @@ void DesktopWindow::followPrimaryOutput()
         fallback();
         return;
     }
-    m_display = base::dbus::Proxy(bus, kDisplayService, kDisplayPath, kDisplayService);
+    m_display = base::dbus::Proxy(bus, kDisplayService, kDisplayPath, kDisplayInterface);
     const auto query = [this, fallback] {
         m_displayState = m_display.callAsync("GetState", [this, fallback](const base::dbus::Reply& reply) {
             if (reply.isError() || reply.arguments().size() < 6) {
