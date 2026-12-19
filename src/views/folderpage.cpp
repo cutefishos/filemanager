@@ -479,7 +479,10 @@ bool FolderPage::handleKey(const ui::KeyEvent& event)
     } else if (key == ui::key::BackSpace) {
         model.up();
     } else if (key == ui::key::Delete) {
-        model.keyDeletePress();
+        if (modifiers == ui::ShiftModifier && !model.isTrash() && model.action("trash").enabled)
+            model.openDeleteDialog();
+        else
+            model.keyDeletePress();
     } else if (key == style::key::F5) {
         model.refresh();
     } else if (key == 'h' && control) {

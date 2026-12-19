@@ -1293,7 +1293,15 @@ void FolderModel::moveSelectedToTrash()
 {
     if (m_selection.empty() || !action("trash").enabled)
         return;
-    OperationsClient::instance().trash(selectedUrls());
+    const auto urls = selectedUrls();
+    if (m_host && !urls.empty() && std::all_of(urls.begin(), urls.end(), [](const std::string& url) {
+            const auto path = base::url::toLocalFile(url);
+            return path && MountsClient::instance().mountAt(*path).id.starts_with("mtp://");
+        })) {
+        m_host->confirmDelete(urls);
+        return;
+    }
+    OperationsClient::instance().trash(urls);
 }
 
 void FolderModel::emptyTrash()

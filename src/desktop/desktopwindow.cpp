@@ -411,7 +411,10 @@ bool DesktopWindow::handleKey(const ui::KeyEvent& event)
     } else if (key == 'a' && control) {
         model.selectAll();
     } else if (key == ui::key::Delete) {
-        model.keyDeletePress();
+        if (modifiers == ui::ShiftModifier && !model.isTrash() && model.action("trash").enabled)
+            model.openDeleteDialog();
+        else
+            model.keyDeletePress();
     } else if (key == 'h' && control) {
         model.setShowHiddenFiles(!model.showHiddenFiles());
     } else if (key == 'z' && control) {
