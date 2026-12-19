@@ -34,7 +34,7 @@ public:
     void cancel() { done(); }
 
     std::function<void()> onDone;
-    std::function<void(const std::string& desktopFile)> onChosen;
+    std::function<void(const std::string& desktopFile, const std::string& token)> onChosen;
 
 private:
     std::unique_ptr<ui::View> createContent();
@@ -46,6 +46,7 @@ private:
     std::string m_path;
     std::string m_mimeType;
     bool m_choosing = false;
+    std::shared_ptr<bool> m_pendingChoice;
     std::vector<launcher::Application> m_applications;
     int m_current = 0;
     ui::ListView* m_list = nullptr;

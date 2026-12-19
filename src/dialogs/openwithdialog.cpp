@@ -140,9 +140,10 @@ void OpenWithDialog::select(const std::string& desktopFile)
 
 void OpenWithDialog::done()
 {
+    m_pendingChoice.reset();
     hide();
     if (auto chosen = std::exchange(onChosen, nullptr))
-        chosen({});
+        chosen({}, {});
     if (onDone)
         onDone();
 }
@@ -154,10 +155,18 @@ void OpenWithDialog::openApplication()
     const launcher::Application& application = m_applications[size_t(m_current)];
     if (m_choosing) {
         const std::string chosen = application.desktopFile;
-        auto callback = std::exchange(onChosen, nullptr);
-        done();
-        if (callback)
-            callback(chosen);
+        if (m_pendingChoice || !window())
+            return;
+        m_pendingChoice = std::make_shared<bool>(true);
+        // The chooser owns the input serial only while its window still has focus.
+        window()->requestActivationToken([this, chosen, pending = std::weak_ptr(m_pendingChoice)](const std::string& token) {
+            if (pending.expired())
+                return;
+            auto callback = std::exchange(onChosen, nullptr);
+            done();
+            if (callback)
+                callback(chosen, token);
+        });
         return;
     }
     if (m_default && m_default->isChecked())

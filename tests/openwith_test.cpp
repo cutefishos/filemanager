@@ -51,7 +51,7 @@ TEST(OpenWithChooserTest, OpenAnswersTheCurrentApplication)
 {
     fm::OpenWithDialog dialog(applications(), "org.example.Beta");
     std::vector<std::string> chosen;
-    dialog.onChosen = [&chosen](const std::string& id) { chosen.push_back(id); };
+    dialog.onChosen = [&chosen](const std::string& id, const std::string&) { chosen.push_back(id); };
     dialog.show();
     ASSERT_NE(dialog.window(), nullptr);
     dialog.window()->grab();
@@ -69,7 +69,7 @@ TEST(OpenWithChooserTest, CancelAnswersNothingOnce)
 {
     fm::OpenWithDialog dialog(applications(), {});
     std::vector<std::string> chosen;
-    dialog.onChosen = [&chosen](const std::string& id) { chosen.push_back(id); };
+    dialog.onChosen = [&chosen](const std::string& id, const std::string&) { chosen.push_back(id); };
     dialog.show();
     dialog.window()->grab();
     clickLabel(*dialog.window(), "Cancel");
@@ -82,7 +82,7 @@ TEST(OpenWithChooserTest, UpdatedApplicationsKeepTheCurrentOne)
 {
     fm::OpenWithDialog dialog(applications(), "org.example.Beta");
     std::vector<std::string> chosen;
-    dialog.onChosen = [&chosen](const std::string& id) { chosen.push_back(id); };
+    dialog.onChosen = [&chosen](const std::string& id, const std::string&) { chosen.push_back(id); };
     dialog.show();
     dialog.setApplications({{"org.example.Gamma", "Gamma", "gamma"}, {"org.example.Beta", "Beta", "beta"}});
     dialog.window()->grab();

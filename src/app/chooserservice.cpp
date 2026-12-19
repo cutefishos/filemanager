@@ -109,11 +109,13 @@ void ChooserService::chooseApplication(base::dbus::MethodCall& call)
     raw->call = std::make_unique<base::dbus::MethodCall>(call);
     raw->applications = std::make_unique<OpenWithDialog>(launcher::applicationsById(choiceIds((*request)["choices"])),
                                                          (*request)["last_choice"].toString());
-    raw->applications->onChosen = [this, raw](const std::string& choice) {
+    raw->applications->onChosen = [this, raw](const std::string& choice, const std::string& token) {
         base::json::Value result = base::json::Value::object();
         result.insert("response", choice.empty() ? 1 : 0);
         if (!choice.empty())
             result.insert("choice", choice);
+        if (!choice.empty() && !token.empty())
+            result.insert("activation_token", token);
         finished(raw, result.serialize());
     };
     const std::string parent = (*request)["parent_window"].toString();
