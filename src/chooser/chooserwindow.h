@@ -25,7 +25,7 @@ class FileChooser;
 class UnlockVolumeDialog;
 
 // The places, the path bar, the list, the save
-// and type fields and the buttons, in a fixed window over the application
+// and type fields and the buttons, in a window over the application
 // that asked, without a title bar.
 class ChooserWindow
 {

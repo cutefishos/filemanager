@@ -27,6 +27,7 @@
 #include "ui/painter.h"
 #include "ui/progress_bar.h"
 #include "ui/cell_layout.h"
+#include "ui/scroll_view.h"
 #include "ui/text_field.h"
 #include "ui/theme.h"
 #include "ui/window.h"
@@ -60,6 +61,17 @@ public:
     }
 
     bool acceptsPointer() const override { return true; }
+
+    double heightForWidth(double) const override
+    {
+        double height = 2 * kLargeSpacing + 32;
+        for (const auto& row : m_rows) {
+            if (row.section)
+                height += 36;
+            height += (row.usable ? rowHeight() : 0) + 3;
+        }
+        return height;
+    }
 
     void rebuild()
     {
@@ -325,7 +337,9 @@ public:
         , m_chooser(chooser)
     {
         m_places = std::make_unique<PlacesModel>();
-        places = addChild<ChooserPlaces>(chooser, *m_places);
+        placesScroll = addChild<ui::ScrollView>();
+        placesScroll->setBottomCornerRadius(ui::Theme::current().windowRadius);
+        places = placesScroll->setContent<ChooserPlaces>(chooser, *m_places);
 
         back = addChild<ui::HeaderButton>(std::string(), 30);
         back->setGlyph("chevron-left", 16);
@@ -420,7 +434,10 @@ public:
             requestLayout();
         }));
         m_subscriptions.push_back(chooser.folder().statusChanged.connect([this] { updateBusy(); }));
-        m_subscriptions.push_back(m_places->changed.connect([this] { places->rebuild(); }));
+        m_subscriptions.push_back(m_places->changed.connect([this] {
+            places->rebuild();
+            placesScroll->requestLayout();
+        }));
         m_subscriptions.push_back(m_places->deviceSetupDone.connect([this](const std::string& path) { m_chooser.navigate(path); }));
         m_subscriptions.push_back(m_places->passphraseRequested.connect([this](std::string udi, std::string name) {
             m_owner->m_unlock = std::make_unique<UnlockVolumeDialog>(this->window(), *m_places, std::move(udi),
@@ -469,6 +486,7 @@ public:
         }
     }
 
+    ui::ScrollView* placesScroll;
     ChooserPlaces* places;
     ui::HeaderButton* back;
     ui::HeaderButton* forward;
@@ -490,7 +508,7 @@ protected:
     {
         const ui::Theme& theme = ui::Theme::current();
         const ui::RectF rect = localRect();
-        places->setGeometry({0, 0, kSideBarWidth, rect.height});
+        placesScroll->setGeometry({0, 0, kSideBarWidth, rect.height});
 
         const double left = kSideBarWidth;
         const double width = rect.width - left;
@@ -738,7 +756,6 @@ ChooserWindow::ChooserWindow(FileChooser& chooser)
     // Not a file manager window: the dock does not count it, Quit and Hide leave it alone.
     m_window->setSkipTaskbar(true);
     m_window->setMinimumSize({kWidth, kHeight});
-    m_window->setMaximumSize({kWidth, kHeight});
     m_window->resize({kWidth, kHeight});
     // Opaque on purpose: the chooser does not use the blurred window background.
     m_window->setBackgroundColor(ui::ColorId::Background);
