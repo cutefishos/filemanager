@@ -9,6 +9,7 @@
 #include "base/strings.h"
 
 #include <filesystem>
+#include <string_view>
 
 #include <libmtp.h>
 
@@ -33,6 +34,7 @@ struct MtpBackend::OpenFile
     bool exists = false;
     bool writable = false;
     bool dirty = false;
+    int flushError = 0;
     // A local copy: the file being written, or one read whole from a device that cannot
     // read parts. -1 reads straight from the device.
     int fd = -1;
@@ -510,7 +512,7 @@ int MtpBackend::upload(OpenFile *file)
     metadata->filename = strdup(nameOf(file->path).c_str());
     metadata->filesize = local.st_size;
     metadata->filetype = LIBMTP_FILETYPE_UNKNOWN;
-    metadata->parent_id = parent.id;
+    metadata->parent_id = parent.id == kStorageTop ? 0 : parent.id;
     metadata->storage_id = parent.storage;
 
     const int sent = LIBMTP_Send_File_From_File_Descriptor(m_device, file->fd, metadata, nullptr,
@@ -520,8 +522,13 @@ int MtpBackend::upload(OpenFile *file)
     if (sent != 0)
         return lastError();
 
-    if (file->exists && file->object.id != id && LIBMTP_Delete_Object(m_device, file->object.id) != 0)
-        lastError();
+    if (file->exists && file->object.id != id && LIBMTP_Delete_Object(m_device, file->object.id) != 0) {
+        const int error = lastError();
+        if (LIBMTP_Delete_Object(m_device, id) != 0)
+            lastError();
+        forget(file->path);
+        return error;
+    }
 
     file->exists = true;
     file->object.id = id;
@@ -536,12 +543,12 @@ int MtpBackend::flush(uint64_t handle)
 {
     OpenFile *file = fileFor(handle);
     if (!file->writable || !file->dirty)
-        return 0;
+        return file->flushError;
 
-    const int result = upload(file);
-    if (result == 0)
-        file->dirty = false;
-    return result;
+    // FUSE release must not retry a failed upload after close reported the error.
+    file->flushError = upload(file);
+    file->dirty = false;
+    return file->flushError;
 }
 
 int MtpBackend::release(uint64_t handle)
@@ -618,7 +625,8 @@ int MtpBackend::makeDirectory(const std::string &path, mode_t)
         return -EEXIST;
 
     char *name = strdup(nameOf(path).c_str());
-    const uint32_t id = LIBMTP_Create_Folder(m_device, name, parent.id, parent.storage);
+    const uint32_t parentId = parent.id == kStorageTop ? 0 : parent.id;
+    const uint32_t id = LIBMTP_Create_Folder(m_device, name, parentId, parent.storage);
     free(name);
     // Unlike most libmtp calls, this one fails with 0.
     if (id == 0)
@@ -662,6 +670,19 @@ int MtpBackend::removeDirectory(const std::string &path)
     return 0;
 }
 
+// LocalFileSystem stages copies under .cutefish-copy- followed by a UUID without dashes.
+static bool stagedCopy(const std::string &path)
+{
+    constexpr std::string_view prefix = "/.cutefish-copy-";
+    const size_t start = path.find(prefix);
+    if (start == std::string::npos)
+        return false;
+    const size_t first = start + prefix.size();
+    const size_t end = first + 32;
+    return end <= path.size() && (end == path.size() || path[end] == '/')
+            && path.find_first_not_of("0123456789abcdefABCDEF", first) >= end;
+}
+
 int MtpBackend::rename(const std::string &from, const std::string &to, unsigned flags)
 {
     if (flags & RENAME_EXCHANGE)
@@ -680,19 +701,32 @@ int MtpBackend::rename(const std::string &from, const std::string &to, unsigned 
         return -ENOTDIR;
 
     const bool sameFolder = parentOf(from) == parentOf(to);
-    if (!sameFolder && (!m_move || targetFolder.storage != source.storage))
+    // A move and a rename are separate device operations. Let the caller copy first.
+    if (!sameFolder && (targetFolder.storage != source.storage || nameOf(from) != nameOf(to)))
         return -EXDEV;
 
     Object existing;
-    if (lookup(to, &existing) && existing.id != source.id) {
+    const bool replacing = lookup(to, &existing) && existing.id != source.id;
+    if (replacing) {
         if (flags & RENAME_NOREPLACE)
             return -EEXIST;
-        const int removed = existing.folder ? removeDirectory(to) : remove(to);
-        if (removed < 0)
-            return removed;
+        if (source.folder != existing.folder)
+            return source.folder ? -ENOTDIR : -EISDIR;
+        if (!sameFolder) {
+            if (!source.folder && stagedCopy(from))
+                return replaceFile(from, source, to, existing);
+            return -EXDEV;
+        }
+        if (existing.folder) {
+            const int removed = removeDirectory(to);
+            if (removed < 0)
+                return removed;
+        }
     }
 
     if (!sameFolder) {
+        if (!m_move)
+            return -EXDEV;
         // Move takes 0, not the top-folder id, for a storage's top.
         const uint32_t parent = targetFolder.id == kStorageTop ? 0 : targetFolder.id;
         if (LIBMTP_Move_Object(m_device, source.id, targetFolder.storage, parent) != 0)
@@ -710,19 +744,64 @@ int MtpBackend::rename(const std::string &from, const std::string &to, unsigned 
             folder->name = strdup(nameOf(from).c_str());
             renamed = LIBMTP_Set_Folder_Name(m_device, folder, name.c_str());
             LIBMTP_destroy_folder_t(folder);
-        } else if (LIBMTP_file_t *file = LIBMTP_Get_Filemetadata(m_device, source.id)) {
+        } else {
+            LIBMTP_file_t *file = LIBMTP_Get_Filemetadata(m_device, source.id);
+            if (!file) {
+                // The device may not return metadata immediately after upload.
+                LIBMTP_Clear_Errorstack(m_device);
+                file = LIBMTP_new_file_t();
+                if (!file)
+                    return -ENOMEM;
+                file->item_id = source.id;
+            }
             renamed = LIBMTP_Set_File_Name(m_device, file, name.c_str());
             LIBMTP_destroy_file_t(file);
         }
 
-        if (renamed != 0)
-            return lastError();
+        if (renamed != 0) {
+            const int error = lastError();
+            if (!replacing || source.folder)
+                return error;
+            if (!stagedCopy(from))
+                return -EXDEV;
+            return replaceFile(from, source, to, existing);
+        }
     }
 
     forget(from);
     forget(to);
+    // Keep the old object until the device has accepted the new name.
+    if (replacing && !existing.folder && LIBMTP_Delete_Object(m_device, existing.id) != 0) {
+        const int error = lastError();
+        if (LIBMTP_Set_Object_String(m_device, source.id, LIBMTP_PROPERTY_ObjectFileName,
+                                     nameOf(from).c_str()) != 0)
+            lastError();
+        return error;
+    }
     m_cache[to] = source;
     return 0;
+}
+
+// A device that rejects object renames can still receive a replacement under its final name.
+int MtpBackend::replaceFile(const std::string &from, const Object &source, const std::string &to,
+                            const Object &existing)
+{
+    OpenFile replacement;
+    replacement.path = to;
+    replacement.object = existing;
+    replacement.exists = true;
+    replacement.fd = spoolFile();
+    if (replacement.fd < 0)
+        return -errno;
+
+    int result = download(source, replacement.fd);
+    if (result == 0)
+        result = upload(&replacement);
+    ::close(replacement.fd);
+    if (result < 0)
+        return result;
+
+    return remove(from);
 }
 
 int MtpBackend::statfs(const std::string &path, struct statvfs *st)

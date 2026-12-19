@@ -54,6 +54,8 @@ private:
                    std::vector<DirectoryEntry> *entries);
     void forget(const std::string &path);
     int upload(OpenFile *file);
+    int replaceFile(const std::string &from, const Object &source, const std::string &to,
+                    const Object &existing);
     int download(const Object &object, int fd);
     int lastError(int fallback = EIO);
     void fillStat(const Object &object, struct stat *st) const;
