@@ -158,6 +158,7 @@ FolderModel::FolderModel(FolderModelHost* host, bool desktop)
     , m_isDesktop(desktop)
 {
     m_showHiddenFiles = Preferences::instance().showHiddenFiles();
+    m_searchHome = Preferences::instance().searchHome();
 
     m_needSelectTimer.setSingleShot(true);
     m_needSelectTimer.setInterval(std::chrono::milliseconds(50));
@@ -878,6 +879,7 @@ void FolderModel::setSearchText(const std::string& text)
 
 void FolderModel::setSearchHome(bool home)
 {
+    Preferences::instance().setSearchHome(home);
     if (m_searchHome == home)
         return;
     m_searchHome = home;
