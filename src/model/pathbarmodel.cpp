@@ -29,7 +29,7 @@ std::vector<Crumb> pathCrumbs(const std::string& url, std::string* resolved)
 
     std::vector<Crumb> crumbs;
     if (path.starts_with("trash:/")) {
-        crumbs.push_back({path, path});
+        crumbs.push_back({tr("Trash"), path});
         return crumbs;
     }
 

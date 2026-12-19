@@ -85,6 +85,14 @@ TEST(PlacesModelTest, FavoritesAddMoveRemoveAndPersist)
     checkTrash(empty);
 }
 
+TEST(PlacesModelTest, TrashCrumbKeepsItsLocationBehindTheLabel)
+{
+    const auto crumbs = fm::pathCrumbs("trash:///");
+    ASSERT_EQ(crumbs.size(), 1u);
+    EXPECT_EQ(crumbs.front().name, "Trash");
+    EXPECT_EQ(crumbs.front().path, "trash:///");
+}
+
 TEST(PlacesModelTest, PathCrumbsNameHomeAndStandardFolders)
 {
     const std::string home = fm::homePath();
