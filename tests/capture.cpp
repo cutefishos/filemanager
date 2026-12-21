@@ -71,6 +71,7 @@ static int captureDesktop(ui::Application& app, const std::string& output, doubl
     };
     poll.start(20ms);
     app.run();
+    poll.stop();
     if (lateWorkArea) {
         window.grab();
         raw->setWorkArea({0, 32, width, height - 32});
@@ -137,6 +138,7 @@ int main(int argc, char** argv)
     };
     poll.start(20ms);
     app.run();
+    poll.stop();
 
     if (fm::FolderPage* page = window.currentPage()) {
         for (const std::string& name : select) {

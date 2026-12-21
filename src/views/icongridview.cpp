@@ -60,7 +60,7 @@ void IconGridView::recycleItems(const std::function<bool(int index)>& keep)
 {
     for (auto it = m_items.begin(); it != m_items.end();) {
         if (!keep(it->first)) {
-            it->second->setVisible(false);
+            it->second->recycle();
             m_spare.push_back(it->second);
             it = m_items.erase(it);
         } else {
@@ -167,6 +167,18 @@ void IconItem::addLabelView()
     m_label->setElide(ui::Label::Elide::Right);
 }
 
+void IconItem::recycle()
+{
+    setVisible(false);
+    m_loading.reset();
+    m_index = -1;
+    m_wantsThumbnail = false;
+    if (!m_image.isNull()) {
+        m_image = {};
+        m_thumbnail->setImage({});
+    }
+}
+
 void IconItem::bind(int index, int row)
 {
     FolderModel& model = m_view->model();
@@ -203,6 +215,7 @@ void IconItem::bind(int index, int row)
 
     const bool thumbnail = model.showsThumbnail(row);
     if (fresh || thumbnail != m_wantsThumbnail || item->modified != m_modified || item->path != m_path) {
+        m_loading.reset();
         m_wantsThumbnail = thumbnail;
         m_modified = item->modified;
         m_path = item->path;
@@ -409,6 +422,7 @@ void IconItem::layoutThumbnail()
 // The picture shown stays until the requested size arrives.
 void IconItem::loadThumbnail(double scale)
 {
+    m_loading.reset();
     const int width = int(m_thumbnailRequest.width);
     const int height = int(m_thumbnailRequest.height);
     const ui::Bitmap cached = thumbnails::cached(m_path, m_modified, width, height);
@@ -418,18 +432,13 @@ void IconItem::loadThumbnail(double scale)
         return;
     }
 
-    const std::weak_ptr<bool> alive = m_alive;
-    const std::string path = m_path;
-    const int64_t modified = m_modified;
-    thumbnails::load(path, modified, width, height,
-                     [this, alive, path, modified, width, height, scale](const ui::Bitmap& image) {
-                         if (alive.expired() || image.isNull() || path != m_path || modified != m_modified
-                             || m_thumbnailRequest != ui::SizeF(width, height))
-                             return;
-                         m_image = image;
-                         applyImage(scale);
-                         requestLayout();
-                     });
+    m_loading = thumbnails::load(m_path, m_modified, width, height, [this, scale](const ui::Bitmap& image) {
+        if (image.isNull())
+            return;
+        m_image = image;
+        applyImage(scale);
+        requestLayout();
+    });
 }
 
 void IconItem::applyImage(double scale)

@@ -16,6 +16,7 @@
 #include "base/dbus.h"
 #include "base/process.h"
 #include "base/url.h"
+#include "cutefish/files/thumbnails/thumbnail_cache.h"
 #include "ui/application.h"
 #include "ui/clipboard.h"
 #include "ui/drag.h"
@@ -57,6 +58,60 @@ static bool ready(const FolderModel& folder)
 static std::string url(const std::string& path)
 {
     return base::url::fromLocalFile(path);
+}
+
+class ThumbnailQueueTest : public testing::Test
+{
+protected:
+    void SetUp() override
+    {
+        ASSERT_TRUE(directory.isValid());
+        files::internal::setThumbnailCacheRoot(directory.filePath("cache"));
+        ui::Bitmap image(32, 32, ui::Bitmap::Format::Argb32Premultiplied);
+        image.fill(0xff22aa44);
+        ASSERT_TRUE(image.savePng(directory.filePath("sample.png")));
+    }
+
+    void TearDown() override { files::internal::setThumbnailCacheRoot({}); }
+
+    TemporaryDir directory;
+};
+
+TEST_F(ThumbnailQueueTest, DropsRecycledRowsAndKeepsOtherViewers)
+{
+    const auto path = directory.filePath("sample.png");
+    const auto skipped = directory.filePath("skipped.png");
+    std::filesystem::copy_file(path, skipped);
+
+    auto unexpected = [](const ui::Bitmap&) { ADD_FAILURE() << "Recycled row received a thumbnail"; };
+    auto discarded = fm::thumbnails::load(skipped, 1, 64, 64, unexpected);
+    auto first = fm::thumbnails::load(path, 1, 64, 64, unexpected);
+    bool done = false;
+    auto second = fm::thumbnails::load(path, 1, 64, 64, [&](const ui::Bitmap& image) {
+        EXPECT_EQ(image.pixel(0, 0), 0xff22aa44u);
+        done = true;
+    });
+    discarded.reset();
+    first.reset();
+    ASSERT_TRUE(runUntil(loop(), [&] { return done; }));
+    EXPECT_TRUE(files::ThumbnailCache::self()->hasCachedThumbnail(path, {64, 64}));
+    EXPECT_FALSE(files::ThumbnailCache::self()->hasCachedThumbnail(skipped, {64, 64}));
+}
+
+TEST_F(ThumbnailQueueTest, LargeThumbnailsAreEvictedByBytes)
+{
+    const auto path = directory.filePath("sample.png");
+    for (int i = 0; i < 14; ++i) {
+        bool done = false;
+        auto request = fm::thumbnails::load(path, i, 1024, 1024, [&](const ui::Bitmap& image) {
+            EXPECT_EQ(image.size(), base::Size(1024, 1024));
+            done = true;
+        });
+        ASSERT_TRUE(runUntil(loop(), [&] { return done; }));
+    }
+    std::filesystem::remove(path);
+    EXPECT_TRUE(fm::thumbnails::cached(path, 0, 1024, 1024).isNull());
+    EXPECT_FALSE(fm::thumbnails::cached(path, 13, 1024, 1024).isNull());
 }
 
 TEST(FolderModelTest, NamesSortNumerically)

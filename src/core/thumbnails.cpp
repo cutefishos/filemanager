@@ -9,10 +9,9 @@
 
 #include "cutefish/files/thumbnails/thumbnail_cache.h"
 
-#include <list>
+#include <deque>
 #include <map>
 #include <tuple>
-#include <vector>
 
 namespace fm::thumbnails {
 
@@ -43,14 +42,19 @@ struct Key
 struct Cache
 {
     std::map<Key, ui::Bitmap> images;
-    std::list<Key> order;
-    std::map<Key, std::vector<std::function<void(const ui::Bitmap&)>>> waiting;
+    std::deque<Key> order;
+    size_t bytes = 0;
+    std::map<Key, base::Signal<const ui::Bitmap&>> waiting;
+    std::deque<Key> queued;
+    int active = 0;
+    bool scheduled = false;
 };
 
 } // namespace
 
-// About 50 MB of 256 px thumbnails.
+static constexpr size_t kCacheBytes = 50 * 1024 * 1024;
 static constexpr size_t kCacheSize = 200;
+static constexpr int kWorkers = 2;
 
 static Cache& cache()
 {
@@ -60,17 +64,21 @@ static Cache& cache()
 
 static base::ThreadPool& pool()
 {
-    static base::ThreadPool threads(2);
+    static base::ThreadPool threads(kWorkers);
     return threads;
 }
 
 static void remember(const Key& key, const ui::Bitmap& image)
 {
     Cache& c = cache();
-    if (c.images.emplace(key, image).second)
-        c.order.push_back(key);
-    while (c.order.size() > kCacheSize) {
-        c.images.erase(c.order.front());
+    if (!c.images.emplace(key, image).second)
+        return;
+    c.bytes += image.sizeInBytes();
+    c.order.push_back(key);
+    while (c.bytes > kCacheBytes || c.order.size() > kCacheSize) {
+        const auto oldest = c.images.find(c.order.front());
+        c.bytes -= oldest->second.sizeInBytes();
+        c.images.erase(oldest);
         c.order.pop_front();
     }
 }
@@ -91,33 +99,67 @@ ui::Bitmap cached(const std::string& path, int64_t modified, int width, int heig
     return image;
 }
 
-void load(const std::string& path, int64_t modified, int width, int height,
-          std::function<void(const ui::Bitmap&)> done)
+static void dispatch()
 {
-    const Key key {path, modified, width, height};
-    if (const auto found = cache().images.find(key); found != cache().images.end()) {
-        done(found->second);
-        return;
+    Cache& c = cache();
+    if (c.scheduled) {
+        c.scheduled = false;
+        std::erase_if(c.queued, [&](const Key& key) {
+            const auto request = c.waiting.find(key);
+            if (!request->second.isEmpty())
+                return false;
+            c.waiting.erase(request);
+            return true;
+        });
     }
 
-    auto& waiting = cache().waiting[key];
-    waiting.push_back(std::move(done));
-    if (waiting.size() > 1)
-        return;
-
     const base::LoopHandle loop = base::EventLoop::current()->handle();
-    pool().post([key, loop] {
-        ui::Bitmap image =
-                files::ThumbnailCache::self()->requestThumbnail(key.path, base::Size(key.width, key.height)).image;
-        loop.post([key, image] {
-            if (!image.isNull())
-                remember(key, image);
-            auto callbacks = std::move(cache().waiting[key]);
-            cache().waiting.erase(key);
-            for (auto& callback : callbacks)
-                callback(image);
+    while (c.active < kWorkers && !c.queued.empty()) {
+        const Key key = std::move(c.queued.front());
+        c.queued.pop_front();
+        const auto request = c.waiting.find(key);
+        if (request->second.isEmpty()) {
+            c.waiting.erase(request);
+            continue;
+        }
+
+        ++c.active;
+        pool().post([key, loop] {
+            ui::Bitmap image =
+                    files::ThumbnailCache::self()->requestThumbnail(key.path, base::Size(key.width, key.height)).image;
+            loop.post([key, image] {
+                Cache& c = cache();
+                --c.active;
+                if (!image.isNull())
+                    remember(key, image);
+                auto request = c.waiting.extract(key);
+                request.mapped().emit(image);
+                if (!c.scheduled && !c.queued.empty())
+                    dispatch();
+            });
         });
-    });
+    }
+}
+
+base::Subscription load(const std::string& path, int64_t modified, int width, int height,
+                        std::function<void(const ui::Bitmap&)> done)
+{
+    const Key key {path, modified, width, height};
+    Cache& c = cache();
+    if (const auto found = c.images.find(key); found != c.images.end()) {
+        done(found->second);
+        return {};
+    }
+
+    auto [request, added] = c.waiting.try_emplace(key);
+    if (added) {
+        c.queued.push_back(key);
+        if (!c.scheduled) {
+            c.scheduled = true;
+            base::EventLoop::current()->post(dispatch);
+        }
+    }
+    return request->second.connect(std::move(done));
 }
 
 } // namespace fm::thumbnails

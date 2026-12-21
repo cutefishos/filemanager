@@ -327,6 +327,18 @@ public:
 
     int index() const { return m_index; }
 
+    void recycle()
+    {
+        setVisible(false);
+        m_loading.reset();
+        m_index = -1;
+        m_wantsThumbnail = false;
+        if (!m_image.isNull()) {
+            m_image = {};
+            m_thumbnail->setImage({});
+        }
+    }
+
     void bind(int index)
     {
         FolderModel& model = m_list->model();
@@ -345,7 +357,8 @@ public:
                 || previousSelected != m_previousSelected || nextSelected != m_nextSelected
                 || dropTarget != m_dropTarget || dropAllowed != m_dropAllowed || thumbnail != m_wantsThumbnail
                 || c != m_boundColumns;
-        if (index != m_index) {
+        if (index != m_index || thumbnail != m_wantsThumbnail) {
+            m_loading.reset();
             m_index = index;
             m_imageKey.clear();
             m_image = {};
@@ -530,6 +543,7 @@ private:
     // The picture shown stays until the requested size arrives.
     void loadThumbnail()
     {
+        m_loading.reset();
         const int width = int(m_thumbnailRequest.width);
         const int height = int(m_thumbnailRequest.height);
         const ui::Bitmap cached = thumbnails::cached(m_item->path, m_item->modified, width, height);
@@ -539,17 +553,13 @@ private:
             return;
         }
 
-        const std::weak_ptr<bool> alive = m_alive;
-        const std::string key = m_imageKey;
-        thumbnails::load(m_item->path, m_item->modified, width, height,
-                         [this, alive, key, width, height](const ui::Bitmap& image) {
-                             if (alive.expired() || image.isNull() || key != m_imageKey
-                                 || m_thumbnailRequest != ui::SizeF(width, height))
-                                 return;
-                             m_image = image;
-                             applyImage();
-                             requestLayout();
-                         });
+        m_loading = thumbnails::load(m_item->path, m_item->modified, width, height, [this](const ui::Bitmap& image) {
+            if (image.isNull())
+                return;
+            m_image = image;
+            applyImage();
+            requestLayout();
+        });
     }
 
     void applyImage()
@@ -581,7 +591,7 @@ private:
     ui::Label* m_name;
     // Original location, size, kind, date.
     ui::Label* m_columns[4];
-    std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
+    base::Subscription m_loading;
 };
 
 FolderListView::FolderListView(FolderModel& model)
@@ -793,7 +803,7 @@ void FolderListView::updateItems()
 
     for (auto it = m_rows.begin(); it != m_rows.end();) {
         if (it->first < first || it->first >= last) {
-            it->second->setVisible(false);
+            it->second->recycle();
             m_spare.push_back(it->second);
             it = m_rows.erase(it);
         } else {

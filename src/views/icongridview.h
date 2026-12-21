@@ -6,6 +6,7 @@
 #include "core/fileitem.h"
 #include "views/folderview.h"
 
+#include "base/signal.h"
 #include "ui/bitmap.h"
 #include "ui/view.h"
 
@@ -74,6 +75,7 @@ public:
     IconItem(IconGridView* view, double selectionHPadding, double selectionVPadding);
 
     void bind(int index, int row);
+    void recycle();
 
     // The icon, or the thumbnail as drawn, in item coordinates.
     ui::RectF iconRect() const;
@@ -129,7 +131,7 @@ private:
     ui::SizeF m_thumbnailRequest;
     ui::Bitmap m_image;
     ui::ThemeIcon* m_emblem = nullptr;
-    std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
+    base::Subscription m_loading;
 };
 
 } // namespace fm

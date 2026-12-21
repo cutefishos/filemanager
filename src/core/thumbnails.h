@@ -5,6 +5,7 @@
 
 #include "core/common.h"
 
+#include "base/signal.h"
 #include "ui/bitmap.h"
 
 #include <cstdint>
@@ -24,7 +25,8 @@ bool isOnMount(const std::string& path);
 // on a worker, `done` called here once it is there. A changed modification
 // time makes a new entry.
 ui::Bitmap cached(const std::string& path, int64_t modified, int width, int height);
-void load(const std::string& path, int64_t modified, int width, int height,
-          std::function<void(const ui::Bitmap& image)> done);
+// Disconnecting the last viewer drops a request that has not started.
+base::Subscription load(const std::string& path, int64_t modified, int width, int height,
+                        std::function<void(const ui::Bitmap& image)> done);
 
 } // namespace fm::thumbnails
