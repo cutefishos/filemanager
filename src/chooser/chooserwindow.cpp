@@ -336,6 +336,7 @@ public:
         : m_owner(window)
         , m_chooser(chooser)
     {
+        setTouchBehavior(ui::TouchBehavior::Drag);
         m_places = std::make_unique<PlacesModel>();
         placesScroll = addChild<ui::ScrollView>();
         placesScroll->setBottomCornerRadius(ui::Theme::current().windowRadius);

@@ -40,6 +40,7 @@ public:
     explicit Content(FolderView* view)
         : m_view(view)
     {
+        setTouchBehavior(ui::TouchBehavior::HoldToDrag);
     }
 
     bool acceptsPointer() const override { return true; }

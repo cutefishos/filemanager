@@ -17,6 +17,7 @@
 #include "ui/drag.h"
 #include "ui/keys.h"
 #include "ui/shortcut_convention.h"
+#include "ui/test_input.h"
 #include "ui/text_area.h"
 #include "ui/window.h"
 
@@ -162,6 +163,40 @@ TEST(ShortcutTest, CommandKeysWorkOnlyUnderTheCommandConvention)
     runUntil(loop, [] { return !ui::commandKeys(); });
 }
 
+
+TEST(FolderTouchTest, SwipingTheFolderPreservesItsSelection)
+{
+    base::EventLoop& loop = s_app->loop();
+    fmtest::TemporaryDir directory;
+    for (int i = 0; i < 100; ++i)
+        fmtest::writeFile(directory.filePath("file" + std::to_string(i) + ".txt"));
+    Host host;
+    fm::FolderPage::Start start;
+    start.url = base::url::fromLocalFile(directory.path());
+    ui::Window window;
+    window.resize({600, 360});
+    auto owned = std::make_unique<fm::FolderPage>(&host, start);
+    fm::FolderPage& page = *owned;
+    window.setContentView(std::move(owned));
+    window.show();
+    fm::FolderModel& model = page.model();
+    ASSERT_TRUE(runUntil(loop, [&] {
+        return model.status() == fm::FolderModel::Status::Ready && model.count() == 100;
+    }));
+    window.grab();
+    model.setSelected(0);
+    const ui::PointF startPoint = page.view()->mapToWindow({140, 240});
+    ui::TestInput::touchDown(window, 1, startPoint, 1000);
+    for (int i = 1; i <= 6; ++i)
+        ui::TestInput::touchMotion(window, 1, startPoint - ui::PointF{0, 20.0 * i}, 1000 + i * 16);
+    ui::TestInput::touchUp(window, 1, 1100);
+    ASSERT_TRUE(runUntil(loop, [&] {
+        window.grab();
+        return page.view()->scrollPosition().y > 60;
+    }));
+    EXPECT_EQ(model.selectedRows(), std::vector<int>{0});
+    EXPECT_FALSE(model.dragging());
+}
 
 TEST(ShortcutTest, F2RenamesTheCurrentItem)
 {

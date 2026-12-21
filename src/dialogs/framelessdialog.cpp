@@ -23,6 +23,7 @@ class FramelessDialog::Root : public ui::View
 public:
     explicit Root(bool closeButton)
     {
+        setTouchBehavior(ui::TouchBehavior::Drag);
         if (closeButton) {
             m_controls = addChild<ui::WindowHeader>();
             m_controls->setCloseOnly(true);

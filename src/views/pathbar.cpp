@@ -44,6 +44,7 @@ struct Breadcrumbs::CrumbView
 Breadcrumbs::Breadcrumbs(bool openActions)
     : m_openActions(openActions)
 {
+    setTouchBehavior(ui::TouchBehavior::HoldToDrag);
     setName("breadcrumbs");
     setClipsChildren(true);
     setTracksHover(true);

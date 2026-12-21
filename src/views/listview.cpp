@@ -87,6 +87,7 @@ public:
     explicit ListHeader(FolderListView* list)
         : m_list(list)
     {
+        setTouchBehavior(ui::TouchBehavior::HorizontalDrag);
         setName("listHeader");
         for (int i = 0; i < 5; ++i) {
             m_titles[i] = addChild<ui::Label>();

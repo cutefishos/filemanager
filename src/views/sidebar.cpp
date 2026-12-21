@@ -61,6 +61,7 @@ public:
     explicit SidebarList(SideBar* sidebar)
         : m_sidebar(sidebar)
     {
+        setTouchBehavior(ui::TouchBehavior::HoldToDrag);
         setName("places");
         m_favorites = addChild<ui::Label>(tr("Favorites"));
     }
