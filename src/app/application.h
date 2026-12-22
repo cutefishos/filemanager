@@ -79,6 +79,7 @@ private:
     void quitIfIdle();
     void scheduleHeapTrim();
     void takeNamesWhenFree();
+    void openBundles();
 
     ui::Application& m_app;
     base::dbus::Connection* m_bus;
@@ -88,6 +89,8 @@ private:
     std::vector<std::unique_ptr<FolderWindow>> m_windows;
     // Disk images' arrangements being read for their windows, by URL.
     std::map<std::string, base::Job> m_diskImageReads;
+    // Application bundles waiting for the installed applications to be read.
+    std::vector<std::string> m_bundlesToOpen;
     std::unique_ptr<base::dbus::Object> m_fileManager;
     std::unique_ptr<base::dbus::Object> m_freedesktop;
     std::unique_ptr<PreviewService> m_preview;

@@ -30,6 +30,7 @@
 #include <map>
 #include <optional>
 #include <thread>
+#include <utility>
 
 #ifdef __GLIBC__
 #include <malloc.h>
@@ -61,6 +62,7 @@ Application::Application(ui::Application& app, bool daemon, bool dbusActivated)
     });
     m_subscriptions.push_back(
             OperationsClient::instance().activeTaskCountChanged.connect([this](int) { scheduleIdleCheck(); }));
+    m_subscriptions.push_back(base::ApplicationRegistry::instance().changed.connect([this] { openBundles(); }));
 
     m_heapTrim.setSingleShot(true);
     // Past the deferred deletes of the windows that just went.
@@ -101,7 +103,7 @@ void Application::exportObjects()
         std::vector<std::string> folders;
         for (const std::string& url : toUrls(uris))
             folders.push_back(base::url::toLocalFile(url).value_or(url));
-        openFiles(folders);
+        openFolders(folders);
     });
     m_freedesktop->addMethod("ShowItems", [this](const std::vector<std::string>& uris, const std::string&) {
         showItems(toUrls(uris));
@@ -220,15 +222,30 @@ void Application::openFiles(const std::vector<std::string>& paths)
             });
             continue;
         }
-        if (local && isCutefishSystem() && !base::bundle::bundlePath(*local).empty()
-            && !base::ApplicationRegistry::instance().runsBundles() && launcher::canGetBundleRunner()) {
-            launcher::launchFile(*local);
+        if (local && isCutefishSystem() && !base::bundle::bundlePath(*local).empty()) {
+            m_bundlesToOpen.push_back(*local);
             continue;
         }
         openWindow(path);
     }
     if (!fonts.empty())
         m_preview->show(fonts);
+    openBundles();
+}
+
+void Application::openBundles()
+{
+    // Until the applications are read, whether one runs bundles is not known.
+    const auto& registry = base::ApplicationRegistry::instance();
+    if (m_bundlesToOpen.empty() || (registry.isLoading() && !registry.runsBundles()))
+        return;
+    for (const std::string& path : std::exchange(m_bundlesToOpen, {})) {
+        if (base::bundle::read(path, {}) && (registry.runsBundles() || launcher::canGetBundleRunner()))
+            launcher::launchFile(path);
+        else
+            openWindow(path);
+    }
+    scheduleIdleCheck();
 }
 
 void Application::moveToTrash(const std::vector<std::string>& paths)
@@ -387,8 +404,8 @@ std::vector<std::string> Application::toUrls(const std::vector<std::string>& inp
 
 bool Application::isIdle() const
 {
-    return m_windows.empty() && m_diskImageReads.empty() && m_dialogs->isEmpty() && (!m_preview || !m_preview->isVisible())
-            && OperationsClient::instance().activeTaskCount() == 0;
+    return m_windows.empty() && m_diskImageReads.empty() && m_bundlesToOpen.empty() && m_dialogs->isEmpty()
+            && (!m_preview || !m_preview->isVisible()) && OperationsClient::instance().activeTaskCount() == 0;
 }
 
 void Application::scheduleIdleCheck()
