@@ -219,17 +219,17 @@ std::vector<dbus::VariantMap> MountService::mounts() const
     return result;
 }
 
-std::string MountService::mountPointFor(const std::string &name) const
+std::string MountService::mountPointFor(const std::string &root, const std::string &name) const
 {
     std::string base = strings::replaceAll(name, "/", "_");
     if (base.empty() || base.starts_with('.'))
         base.insert(base.begin(), '_');
 
     std::string candidate = base;
-    for (int suffix = 2; exists(m_root + '/' + candidate); ++suffix)
+    for (int suffix = 2; exists(root + '/' + candidate); ++suffix)
         candidate = base + " (" + std::to_string(suffix) + ')';
 
-    return m_root + '/' + candidate;
+    return root + '/' + candidate;
 }
 
 void MountService::mount(dbus::MethodCall &call)
@@ -262,10 +262,13 @@ void MountService::mount(dbus::MethodCall &call)
     credentials.acceptedHostKey = optionString(options, "hostKey");
     const bool remember = optionBool(options, "remember");
     const std::string requestedMountPoint = imagePath.empty() ? std::string() : optionString(options, "mountPoint");
+    const std::string requestedMountRoot = imagePath.empty() ? std::string() : optionString(options, "mountRoot");
     const bool hidden = !imagePath.empty() && optionBool(options, "hidden");
-    if (!requestedMountPoint.empty() && requestedMountPoint.front() != '/') {
-        fail(format(tr("“{path}” is not an absolute path."), {{"path", requestedMountPoint}}));
-        return;
+    for (const std::string &path : {requestedMountPoint, requestedMountRoot}) {
+        if (!path.empty() && path.front() != '/') {
+            fail(format(tr("“{path}” is not an absolute path."), {{"path", path}}));
+            return;
+        }
     }
 
     // A server already mounted for this account opens at once.
@@ -319,8 +322,8 @@ void MountService::mount(dbus::MethodCall &call)
     const int callId = m_nextCall++;
     m_calls.emplace(callId, call);
 
-    std::thread([this, alive = m_alive, loop, callId, url, deviceId, imageId, imagePath, requestedMountPoint, hidden,
-                 pendingKey, credentials, remember, shared]() mutable {
+    std::thread([this, alive = m_alive, loop, callId, url, deviceId, imageId, imagePath, requestedMountPoint,
+                 requestedMountRoot, hidden, pendingKey, credentials, remember, shared]() mutable {
         Credentials attempt = credentials;
         bool fromKeyring = false;
         if (attempt.password.empty() && !attempt.anonymous && deviceId.empty() && imageId.empty())
@@ -335,8 +338,8 @@ void MountService::mount(dbus::MethodCall &call)
         if (result.status == ConnectResult::Connected && remember && !attempt.anonymous)
             Keyring::store(url, attempt);
 
-        loop.post([this, alive, callId, url, deviceId, imageId, imagePath, requestedMountPoint, hidden, pendingKey,
-                   result, attempt, credentials, fromKeyring, shared]() mutable {
+        loop.post([this, alive, callId, url, deviceId, imageId, imagePath, requestedMountPoint, requestedMountRoot,
+                   hidden, pendingKey, result, attempt, credentials, fromKeyring, shared]() mutable {
             if (!*alive)
                 return;
             m_pending.erase(pendingKey);
@@ -403,9 +406,11 @@ void MountService::mount(dbus::MethodCall &call)
 
                 const std::string initial = url.path.empty() || url.path == "/" ? backend->initialPath() : url.path;
                 const LoopHandle loop = EventLoop::current()->handle();
+                std::string mountPoint = requestedMountPoint;
+                if (mountPoint.empty())
+                    mountPoint = mountPointFor(requestedMountRoot.empty() ? m_root : requestedMountRoot, entry->name);
                 auto mount = std::make_unique<FuseMount>(
-                        std::move(backend),
-                        requestedMountPoint.empty() ? mountPointFor(entry->name) : requestedMountPoint, entry->id,
+                        std::move(backend), mountPoint, entry->id,
                         [this, alive, loop](FuseMount *mount) {
                             loop.post([this, alive, mount] {
                                 if (*alive)

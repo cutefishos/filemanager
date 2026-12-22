@@ -55,7 +55,8 @@ private:
     // domain, needsDomain, anonymousAllowed and retry; "hostkey" with fingerprint and
     // changed; "failed" with message. options carry the answers: user, domain, password,
     // anonymous, remember, hostKey; for a disk image also mountPoint (an absolute path to
-    // mount at) and hidden.
+    // mount at), mountRoot (an absolute path to a folder to mount in, under the volume's
+    // name) and hidden.
     void mount(cutefish::base::dbus::MethodCall &call);
     // id is an entry's id or its mount point.
     void unmount(cutefish::base::dbus::MethodCall &call);
@@ -63,7 +64,7 @@ private:
 
     Entry *find(const std::string &id);
     cutefish::base::dbus::VariantMap describe(const Entry &entry) const;
-    std::string mountPointFor(const std::string &name) const;
+    std::string mountPointFor(const std::string &root, const std::string &name) const;
     void finished(FuseMount *mount);
     void addDevice(const std::string &id);
     void removeDevice(const std::string &id);
