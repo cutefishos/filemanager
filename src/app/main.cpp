@@ -3,18 +3,19 @@
 
 #include "app/application.h"
 #include "core/launcher.h"
+#include "model/foldermodel.h"
 
 #include "base/command_line.h"
 #include "base/dbus.h"
 #include "base/event_loop.h"
 #include "base/i18n.h"
 #include "base/timer.h"
+#include "base/url.h"
 #include "ui/application.h"
 
 #include <climits>
 #include <cstdio>
 #include <cstdlib>
-#include <unistd.h>
 
 using namespace cutefish;
 
@@ -24,15 +25,23 @@ enum class Request {
     MoveToTrash,
 };
 
+// Relative paths are resolved here: the instance that serves the request has
+// another working directory.
 static std::vector<std::string> formatUriList(const std::vector<std::string>& list)
 {
-    std::vector<std::string> paths;
-    char current[4096];
-    const std::string directory = ::getcwd(current, sizeof(current)) ? current : std::string();
+    std::vector<std::string> urls;
     for (const std::string& path : list)
-        paths.push_back(path == "." ? directory : path);
-    if (paths.empty())
-        paths.push_back(directory);
+        urls.push_back(fm::FolderModel::resolve(path));
+    if (urls.empty())
+        urls.push_back(fm::FolderModel::resolve("."));
+    return urls;
+}
+
+static std::vector<std::string> localPaths(const std::vector<std::string>& list)
+{
+    std::vector<std::string> paths;
+    for (const std::string& path : list)
+        paths.push_back(base::url::toLocalFile(fm::FolderModel::resolve(path)).value_or(path));
     return paths;
 }
 
@@ -53,7 +62,7 @@ static bool forward(base::dbus::Connection& bus, Request request, const std::vec
                               : request == Request::MoveToTrash ? "moveToTrash"
                                                                 : "openFiles");
     if (request == Request::MoveToTrash)
-        call.append(arguments);
+        call.append(localPaths(arguments));
     else if (request == Request::Open)
         call.append(formatUriList(arguments));
     return !bus.call(call).isError();
@@ -140,7 +149,7 @@ int main(int argc, char** argv)
         if (request == Request::EmptyTrash)
             application.emptyTrash();
         else if (request == Request::MoveToTrash)
-            application.moveToTrash(arguments);
+            application.moveToTrash(localPaths(arguments));
         else
             application.openFiles(formatUriList(arguments));
         application.scheduleIdleCheck();
