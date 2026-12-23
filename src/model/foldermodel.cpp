@@ -498,11 +498,11 @@ void FolderModel::setUrl(const std::string& url)
     selectionChanged.emit();
 }
 
-std::string FolderModel::folderName() const
+std::string FolderModel::folderName(const std::string& url)
 {
-    if (m_url.starts_with("trash:/"))
+    if (url.starts_with("trash:/"))
         return tr("Trash");
-    std::string path = m_url;
+    std::string path = url;
     while (path.size() > 1 && path.back() == '/')
         path.pop_back();
     const std::string standard = standardFolderName(path);

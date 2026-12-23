@@ -144,6 +144,11 @@ std::string FolderPage::currentUrl() const
     return m_model->url();
 }
 
+std::string FolderPage::shownUrl() const
+{
+    return m_columns ? m_columns->shownPath() : currentUrl();
+}
+
 std::string FolderPage::folderName() const
 {
     return m_model->folderName();
@@ -153,7 +158,7 @@ std::string FolderPage::tabTitle() const
 {
     if (!m_model->searchText().empty())
         return format(tr("Searching “{text}”"), {{"text", m_model->searchText()}});
-    return folderName();
+    return FolderModel::folderName(shownUrl());
 }
 
 // Under search results, where the selected result is.
@@ -340,6 +345,7 @@ void FolderPage::createView(bool focus)
     requestLayout();
     if (focus)
         focusView();
+    shownUrlChanged.emit();
 }
 
 FolderView* FolderPage::createColumns()
@@ -354,6 +360,7 @@ FolderView* FolderPage::createColumns()
             m_model->selectUrlsWhenListed(selection);
         focusView();
     };
+    m_shownChanged = m_columns->shownPathChanged.connect([this] { shownUrlChanged.emit(); });
     m_columns->onContextMenu = [this](ui::PointF position) {
         if (onContextMenu)
             onContextMenu(position);
@@ -407,6 +414,9 @@ void FolderPage::paint(ui::Painter& painter)
 
 void FolderPage::openUrl(const std::string& url)
 {
+    // The current folder asked for while a folder in it shows: back to it alone.
+    if (m_columns && FolderModel::resolve(url) == m_model->resolvedUrl())
+        m_model->clearSelection();
     m_model->setUrl(url);
     focusView();
 }

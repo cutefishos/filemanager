@@ -52,6 +52,9 @@ public:
     FolderModel& model() const { return *m_model; }
     FolderView* view() const { return m_view; }
     std::string currentUrl() const;
+    // The folder the title and the path are for: in the columns mode the
+    // selected folder, whose contents show, else the current one.
+    std::string shownUrl() const;
     std::string folderName() const;
     // "Searching “…”" while searching, else the folder's name.
     std::string tabTitle() const;
@@ -73,6 +76,7 @@ public:
     std::function<void()> onRequestPathEditor;
     std::function<void(ui::PointF windowPosition)> onContextMenu;
     base::Signal<> currentUrlChanged;
+    base::Signal<> shownUrlChanged;
     base::Signal<> folderRemoved;
     // A disk image's folder as its .DS_Store arranges it, once read; null
     // for any other folder.
@@ -100,6 +104,7 @@ private:
     FolderView* m_view = nullptr;
     // Holds the view in the columns mode, null in the others.
     ColumnBrowser* m_columns = nullptr;
+    base::Subscription m_shownChanged;
     // Null in the columns mode, whose columns have their own.
     ui::HeaderBackdrop* m_backdrop = nullptr;
     ui::Label* m_noResults;

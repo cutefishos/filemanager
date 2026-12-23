@@ -608,3 +608,39 @@ TEST_F(ColumnBrowserTest, WheelScrollsOneColumn)
     }
     EXPECT_GT(column(m_top)->contentY(), 0);
 }
+
+TEST_F(ColumnBrowserTest, ShownFolderFollowsTheSelection)
+{
+    EXPECT_EQ(m_page->shownUrl(), m_top + "/alpha");
+    std::vector<std::string> shown;
+    const auto subscription = m_page->shownUrlChanged.connect([&] { shown.push_back(m_page->shownUrl()); });
+    ui::TestInput::click(m_window, rowPoint(m_top + "/alpha/inner"));
+    ASSERT_TRUE(until([this] { return m_page->shownUrl() == m_top + "/alpha/inner"; }));
+    EXPECT_EQ(m_page->tabTitle(), "inner");
+    EXPECT_EQ(m_page->currentUrl(), m_top + "/alpha");
+
+    // Into the folder and out again: it is the one shown all along.
+    m_page->view()->sendKey(ui::KeyEvent {.key = ui::key::Right});
+    ASSERT_TRUE(settle(m_top + "/alpha/inner"));
+    m_page->view()->sendKey(ui::KeyEvent {.key = ui::key::Left});
+    ASSERT_TRUE(settle(m_top + "/alpha"));
+    EXPECT_TRUE(until([this] { return column(m_top + "/alpha/inner") != nullptr; }));
+    EXPECT_EQ(shown, std::vector<std::string> {m_top + "/alpha/inner"});
+
+    // The current folder, from the path or the sidebar, shows alone again.
+    m_page->openUrl(m_top + "/alpha");
+    EXPECT_TRUE(until([this] { return m_page->shownUrl() == m_top + "/alpha"; }));
+    EXPECT_EQ(column(m_top + "/alpha/inner"), nullptr);
+
+    // A file has no folder of its own to show.
+    m_page->openUrl(m_top);
+    ASSERT_TRUE(settle(m_top));
+    m_page->model().selectUrlsWhenListed({m_top + "/file.txt"});
+    fmtest::runFor(s_app->loop(), 200);
+    EXPECT_EQ(m_page->shownUrl(), m_top);
+    // Nor do the other views.
+    m_page->model().selectUrlsWhenListed({m_top + "/alpha"});
+    ASSERT_TRUE(until([this] { return m_page->shownUrl() == m_top + "/alpha"; }));
+    fm::Preferences::instance().setViewMethod(fm::Preferences::List);
+    EXPECT_EQ(m_page->shownUrl(), m_top);
+}

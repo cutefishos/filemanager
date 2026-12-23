@@ -24,6 +24,11 @@ namespace fm {
 
 static constexpr double kDivider = 1;
 
+static bool isInside(const std::string& path, const std::string& folder)
+{
+    return path != folder && path.starts_with(folder.ends_with('/') ? folder : folder + '/');
+}
+
 // One folder's column: its view, the blur under the window's bars and the
 // divider at its right.
 class ColumnBrowser::Column : public ui::View
@@ -217,7 +222,7 @@ ColumnBrowser::ColumnBrowser(FolderModelHost* host, FolderModel& model)
     m_subscriptions.push_back(model.listingCompleted.connect([this] { listed(); }));
     m_subscriptions.push_back(model.statusChanged.connect([this] {
         if (m_model.status() == FolderModel::Status::Canceled)
-            discard(std::exchange(m_cover, nullptr));
+            listed();
     }));
     // A volume listed after its folder was opened is where the columns start.
     m_subscriptions.push_back(MountsClient::instance().mountsChanged.connect([this] {
@@ -365,6 +370,18 @@ void ColumnBrowser::rebuild()
         discard(column);
     m_left = {};
     updateSlots();
+    // On the way out of a folder it stays the one shown, as it will be the
+    // one selected; that is known once the listing is there.
+    if (m_alone || m_model.status() != FolderModel::Status::Listing || !isInside(m_shown, url))
+        setShown(url);
+}
+
+void ColumnBrowser::setShown(const std::string& path)
+{
+    if (m_shown == path)
+        return;
+    m_shown = path;
+    shownPathChanged.emit();
 }
 
 void ColumnBrowser::updateSlots()
@@ -404,12 +421,13 @@ void ColumnBrowser::updateChild()
     if (m_model.status() == FolderModel::Status::Listing)
         return;
     const std::string path = m_alone ? std::string() : selectedFolder();
-    if (path == (m_child ? m_child->path() : std::string()))
-        return;
-    discard(std::exchange(m_child, nullptr));
-    if (!path.empty())
-        m_child = makeColumn(path);
-    updateSlots();
+    if (path != (m_child ? m_child->path() : std::string())) {
+        discard(std::exchange(m_child, nullptr));
+        if (!path.empty())
+            m_child = makeColumn(path);
+        updateSlots();
+    }
+    setShown(path.empty() ? m_model.url() : path);
 }
 
 void ColumnBrowser::listed()
@@ -424,7 +442,8 @@ void ColumnBrowser::listed()
         m_model.setSelected(0);
         m_active->view()->setCurrentIndex(0);
     }
-    m_childTimer.start();
+    m_childTimer.stop();
+    updateChild();
     if (const auto menu = std::exchange(m_pendingMenu, std::nullopt); menu && onContextMenu) {
         m_model.prepareContextMenu();
         onContextMenu(*menu);

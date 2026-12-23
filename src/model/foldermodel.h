@@ -107,7 +107,8 @@ public:
     static std::string resolve(const std::string& url);
     Status status() const { return m_status; }
     // The folder's name for its tab: a standard folder's shown name, Trash, or the last segment.
-    std::string folderName() const;
+    std::string folderName() const { return folderName(m_url); }
+    static std::string folderName(const std::string& url);
 
     // Sorting.
     int sortMode() const { return m_sortMode; }

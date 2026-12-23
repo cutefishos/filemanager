@@ -621,7 +621,7 @@ FolderWindow::FolderWindow(FileManagerHost* host, const FolderPage::Start& start
 
     m_root->newTab->onClicked = [this] {
         if (FolderPage* page = currentPage())
-            openTab(page->currentUrl());
+            openTab(page->shownUrl());
     };
     m_tabBar->onCurrentChanged = [this](int index) { setCurrentTab(index); };
     m_tabBar->onCloseRequested = [this](int index) { closeTab(index); };
@@ -691,7 +691,7 @@ void FolderWindow::retranslate()
     if (m_detachedTab)
         m_detachedTab->page->retranslate();
     if (FolderPage* page = currentPage())
-        m_pathBar->updateUrl(page->currentUrl());
+        m_pathBar->updateUrl(page->shownUrl());
     if (m_archivePassword)
         m_archivePassword->retranslate();
     if (m_aboutDialog) {
@@ -744,7 +744,7 @@ void FolderWindow::addShortcuts()
         return;
     window.addShortcut(ui::ControlModifier, 't', [this] {
         if (FolderPage* page = currentPage())
-            openTab(page->currentUrl());
+            openTab(page->shownUrl());
     });
     window.addShortcut(ui::ControlModifier, ui::key::Tab, [this] {
         setCurrentTab((m_currentTab + 1) % std::max(1, tabCount()));
@@ -818,6 +818,14 @@ void FolderWindow::openTabSelecting(const FolderPage::Start& start, int index)
         updateTabBar();
         if (m_kind == Kind::DiskImage)
             updateTitle();
+    }));
+    // The path follows the selection; an open path editor and the focus stay.
+    tab.subscriptions.push_back(raw->shownUrlChanged.connect([this, raw] {
+        if (currentPage() == raw) {
+            m_sidebar->updateSelection(raw->shownUrl());
+            m_pathBar->updateUrl(raw->shownUrl());
+        }
+        updateTabBar();
     }));
     tab.subscriptions.push_back(raw->model().historyChanged.connect([this, raw] {
         if (currentPage() == raw)
@@ -1014,7 +1022,7 @@ void FolderWindow::showTabMenu(int index, ui::PointF position)
     m_menu = std::make_unique<ui::Menu>();
     m_menu->addItem(tr("Open In New Tab"), [this, index] {
         if (index < tabCount())
-            openTab(m_tabs[size_t(index)].page->currentUrl());
+            openTab(m_tabs[size_t(index)].page->shownUrl());
     });
     m_menu->addItem(tr("Close Tab"), [this, index] { closeTab(index); });
     m_menu->popup(m_window.get(), position);
@@ -1076,8 +1084,8 @@ void FolderWindow::syncNavigation()
         m_archivePassword = std::make_unique<ArchivePasswordPrompt>();
     m_archivePassword->setModel(&page->model(), m_window.get());
     m_pathBar->closeEditor();
-    m_sidebar->updateSelection(page->currentUrl());
-    m_pathBar->updateUrl(page->currentUrl());
+    m_sidebar->updateSelection(page->shownUrl());
+    m_pathBar->updateUrl(page->shownUrl());
     updateTabBar();
     updateHeader();
     page->focusView();
@@ -1236,9 +1244,9 @@ void FolderWindow::buildMainMenu()
     // A disk image's window has no tabs, path bar or search field.
     const bool browser = m_kind == Kind::Browser;
     ui::Menu* file = m_mainMenu->addSubmenu(tr("File"));
-    file->addItem(tr("New Window"), onPage([](FolderPage& page) { page.model().openInNewWindow(page.currentUrl()); }));
+    file->addItem(tr("New Window"), onPage([](FolderPage& page) { page.model().openInNewWindow(page.shownUrl()); }));
     if (browser) {
-        const size_t newTabRow = file->addItem(tr("New Tab"), onPage([this](FolderPage& page) { openTab(page.currentUrl()); }));
+        const size_t newTabRow = file->addItem(tr("New Tab"), onPage([this](FolderPage& page) { openTab(page.shownUrl()); }));
         file->setItemKeyEquivalent(newTabRow, "t", control);
     }
     addAction(file, "newFolder");

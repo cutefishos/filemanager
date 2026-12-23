@@ -39,6 +39,11 @@ public:
     FolderListView* activeView() const;
     void setInsets(double top, double bottom);
 
+    // The innermost folder on show: the selected one whose contents the last
+    // column has, else the page's own.
+    const std::string& shownPath() const { return m_shown; }
+    base::Signal<> shownPathChanged;
+
     // The folders shown for a path, outermost first and the path's own last:
     // from the home folder, the volume or the root, whichever is nearest.
     static std::vector<std::string> columnPaths(const std::string& path);
@@ -67,6 +72,7 @@ private:
     void updateChild();
     void listed();
     void updateSlots();
+    void setShown(const std::string& path);
     Column* makeColumn(const std::string& path);
     void discard(Column* column);
     void activate(const std::string& path, const std::vector<std::string>& selection,
@@ -84,6 +90,7 @@ private:
     // Trash, search results and folders that open in windows have no columns
     // around them.
     bool m_alone = false;
+    std::string m_shown;
     bool m_reveal = false;
     double m_shownWidth = 0;
     double m_topInset = 0;
