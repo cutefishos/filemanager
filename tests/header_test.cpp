@@ -117,6 +117,7 @@ TEST(HeaderTest, ViewModeButtonsSwitchAndFollowPreferences)
 
     ui::TestInput::click(window, center(columns));
     EXPECT_EQ(preferences.viewMethod(), fm::Preferences::Columns);
+    EXPECT_EQ(folderWindow.currentPage()->view()->name(), "FolderColumnView");
     EXPECT_TRUE(columns->isChecked());
     EXPECT_FALSE(list->isChecked());
     EXPECT_FALSE(icons->isChecked());

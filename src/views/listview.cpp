@@ -47,12 +47,12 @@ static double originRequired(const ListColumns& columns)
 
 bool ListColumns::showOrigin() const
 {
-    return trash && availableWidth >= originRequired(*this);
+    return !nameOnly && trash && availableWidth >= originRequired(*this);
 }
 
 bool ListColumns::showDate() const
 {
-    return (!trash || showOrigin()) && availableWidth >= originRequired(*this) + dateWidth;
+    return !nameOnly && (!trash || showOrigin()) && availableWidth >= originRequired(*this) + dateWidth;
 }
 
 bool ListColumns::showSize() const
@@ -303,6 +303,8 @@ static constexpr double kThumbnailMinimumShare = 1.0 / 3;
 // The largest thumbnail the cache keeps.
 static constexpr double kThumbnailMaximumRequest = 1024;
 
+static constexpr double kChevronSize = 12;
+
 // One item's row in the list.
 class ListRow : public ui::View
 {
@@ -324,6 +326,9 @@ public:
         }
         m_columns[1]->setTextAlignment(ui::Label::TextAlignment::Right);
         m_columns[0]->setElide(ui::Label::Elide::Middle);
+        m_chevron = addChild<ui::Icon>("chevron-right", kChevronSize);
+        m_chevron->setName("folderChevron");
+        m_chevron->setVisible(false);
     }
 
     int index() const { return m_index; }
@@ -389,17 +394,13 @@ public:
         m_name->setOpacity(textOpacity);
         m_name->setVisible(m_list->renamingIndex() != index);
 
-        const std::string texts[] = {
-            c.showOrigin() ? model.originalPathText(index) : std::string(),
-            model.fileSizeText(index),
-            model.fileTypeText(index),
-            c.trash ? model.deletedDateText(index) : model.modifiedDateText(index),
-        };
-        for (int i = 0; i < 4; ++i) {
-            m_columns[i]->setText(texts[i]);
-            m_columns[i]->setColor(secondary);
-            m_columns[i]->setOpacity(textOpacity);
-        }
+        m_chevron->setVisible(showsChevron());
+        m_chevron->setColor(secondary);
+        m_chevron->setOpacity(textOpacity);
+
+        // A column does not ask for folder sizes it has no place for.
+        if (!c.nameOnly)
+            bindDetails(index, secondary, textOpacity);
         if (!changed)
             return;
         requestLayout();
@@ -427,7 +428,12 @@ protected:
         m_emblem->setGeometry({icon.x + icon.width - 12 + 2, icon.y + icon.height - 12 + 2, 12, 12});
 
         const double nameX = icon.x + size + kSmallSpacing + 2;
-        const double nameRight = c.nameWidth() - c.cellPadding;
+        double nameRight = c.nameWidth() - c.cellPadding;
+        if (showsChevron()) {
+            nameRight -= kChevronSize;
+            m_chevron->setGeometry({nameRight, centeredStart(height, kChevronSize), kChevronSize, kChevronSize});
+            nameRight -= kSmallSpacing;
+        }
         const ui::SizeF nameHint = m_name->sizeHint();
         m_name->setGeometry({nameX, centeredStart(height, nameHint.height), std::max(0.0, nameRight - nameX),
                              nameHint.height});
@@ -493,6 +499,26 @@ protected:
     }
 
 private:
+    // An application bundle opens as one item, not as a folder.
+    bool showsChevron() const { return m_boundColumns.nameOnly && m_item && m_item->isDir && !m_item->isBundle; }
+
+    void bindDetails(int index, ui::Color color, double opacity)
+    {
+        FolderModel& model = m_list->model();
+        const ListColumns& c = m_list->columns();
+        const std::string texts[] = {
+            c.showOrigin() ? model.originalPathText(index) : std::string(),
+            model.fileSizeText(index),
+            model.fileTypeText(index),
+            c.trash ? model.deletedDateText(index) : model.modifiedDateText(index),
+        };
+        for (int i = 0; i < 4; ++i) {
+            m_columns[i]->setText(texts[i]);
+            m_columns[i]->setColor(color);
+            m_columns[i]->setOpacity(opacity);
+        }
+    }
+
     void layoutThumbnail(const ui::RectF& box, double scale)
     {
         if (!m_wantsThumbnail || !m_item) {
@@ -592,15 +618,19 @@ private:
     ui::Label* m_name;
     // Original location, size, kind, date.
     ui::Label* m_columns[4];
+    // Marks a folder in a column.
+    ui::Icon* m_chevron;
     base::Subscription m_loading;
 };
 
-FolderListView::FolderListView(FolderModel& model)
+FolderListView::FolderListView(FolderModel& model, Style style)
     : FolderView(model)
 {
-    setName("FolderListView");
+    m_columns.nameOnly = style == Style::Column;
+    setName(m_columns.nameOnly ? "FolderColumnView" : "FolderListView");
     loadColumns();
-    m_header = addChild<ListHeader>(this);
+    if (!m_columns.nameOnly)
+        m_header = addChild<ListHeader>(this);
     m_preferences = Preferences::instance().changed.connect([this] {
         loadColumns();
         requestLayout();
@@ -620,7 +650,7 @@ void FolderListView::loadColumns()
 
 double FolderListView::headerHeight() const
 {
-    return topInset() + ListColumns::headerHeight();
+    return topInset() + (m_header ? ListColumns::headerHeight() : 0);
 }
 
 void FolderListView::sortBy(int mode)
@@ -657,8 +687,10 @@ void FolderListView::setColumnWidth(int column, double width, bool save)
         Preferences::instance().setListColumnWidths(m_columns.originWidth, m_columns.dateWidth, m_columns.sizeWidth,
                                                     m_columns.typeWidth);
     requestLayout();
-    m_header->requestLayout();
-    m_header->requestPaint();
+    if (m_header) {
+        m_header->requestLayout();
+        m_header->requestPaint();
+    }
     updateItems();
 }
 
@@ -667,6 +699,8 @@ void FolderListView::layout()
     m_columns.availableWidth = std::max(0.0, geometry().width - leftMargin() - rightMargin());
     m_columns.trash = model().isTrash();
     FolderView::layout();
+    if (!m_header)
+        return;
     m_header->setBackground(topInset() > 0 ? std::nullopt : std::optional(ui::Theme::current().secondBackground));
     m_header->setGeometry({0, topInset(), geometry().width, ListColumns::headerHeight()});
     raiseChild(m_header);
@@ -736,7 +770,8 @@ std::optional<ui::RectF> FolderListView::labelRect(int index) const
 void FolderListView::retranslate()
 {
     FolderView::retranslate();
-    m_header->requestLayout();
+    if (m_header)
+        m_header->requestLayout();
 }
 
 void FolderListView::revealIndex(int index)

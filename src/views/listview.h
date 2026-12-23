@@ -19,6 +19,8 @@ struct ListColumns
 {
     double availableWidth = 0;
     bool trash = false;
+    // The name alone, without the other columns at any width.
+    bool nameOnly = false;
     double originWidth = 200;
     double dateWidth = 180;
     double sizeWidth = 96;
@@ -48,11 +50,18 @@ struct ListColumns
 };
 
 // Rows of name, dates, size and kind under a column
-// header that sorts and resizes; rows scroll beneath the header.
+// header that sorts and resizes; rows scroll beneath the header. As one
+// column of the columns view it shows the names alone, without the header,
+// and marks the folders with a chevron.
 class FolderListView : public FolderView
 {
 public:
-    explicit FolderListView(FolderModel& model);
+    enum class Style {
+        Details,
+        Column,
+    };
+
+    explicit FolderListView(FolderModel& model, Style style = Style::Details);
     ~FolderListView() override;
 
     double headerHeight() const override;
@@ -93,7 +102,8 @@ private:
     void loadColumns();
 
     ListColumns m_columns;
-    ListHeader* m_header;
+    // Null in a column.
+    ListHeader* m_header = nullptr;
     std::map<int, ListRow*> m_rows;
     std::vector<ListRow*> m_spare;
     base::Subscription m_preferences;
