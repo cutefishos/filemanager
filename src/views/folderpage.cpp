@@ -490,6 +490,13 @@ bool FolderPage::handleKey(const ui::KeyEvent& event)
         }
     }
 
+    if (m_columns && modifiers == ui::NoModifier) {
+        if (key == ui::key::Left && m_columns->moveOut())
+            return true;
+        if (key == ui::key::Right && m_columns->moveIn())
+            return true;
+    }
+
     if (key == ui::key::Return || key == ui::key::KeypadEnter) {
         model.openSelected();
     } else if (key == 'c' && control) {

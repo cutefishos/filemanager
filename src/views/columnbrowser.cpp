@@ -201,6 +201,7 @@ ColumnBrowser::ColumnBrowser(FolderModelHost* host, FolderModel& model)
     }));
     m_subscriptions.push_back(model.urlChanged.connect([this] {
         m_pendingMenu.reset();
+        m_selectFirst = false;
         rebuild();
     }));
     m_subscriptions.push_back(model.searchChanged.connect([this] { rebuild(); }));
@@ -375,18 +376,22 @@ void ColumnBrowser::updateSlots()
     requestLayout();
 }
 
+// The path of the one selected item when it is a folder, else empty.
+std::string ColumnBrowser::selectedFolder() const
+{
+    if (m_model.selectionCount() != 1)
+        return {};
+    const auto rows = m_model.selectedRows();
+    const FileItemPtr item = rows.empty() ? nullptr : m_model.item(rows.front());
+    return item && item->isDir && item->isLocalFile() ? item->path : std::string();
+}
+
 void ColumnBrowser::updateChild()
 {
     // Until the folder is listed, what it will have selected is not known.
     if (m_model.status() == FolderModel::Status::Listing)
         return;
-    std::string path;
-    if (!m_alone && m_model.selectionCount() == 1) {
-        const auto rows = m_model.selectedRows();
-        const FileItemPtr item = rows.empty() ? nullptr : m_model.item(rows.front());
-        if (item && item->isDir && item->isLocalFile())
-            path = item->path;
-    }
+    const std::string path = m_alone ? std::string() : selectedFolder();
     if (path == (m_child ? m_child->path() : std::string()))
         return;
     discard(std::exchange(m_child, nullptr));
@@ -403,6 +408,10 @@ void ColumnBrowser::listed()
         view->setContentY(m_cover->view()->contentY());
         discard(std::exchange(m_cover, nullptr));
     }
+    if (std::exchange(m_selectFirst, false) && !m_model.hasSelection() && m_model.count() > 0) {
+        m_model.setSelected(0);
+        m_active->view()->setCurrentIndex(0);
+    }
     m_childTimer.start();
     if (const auto menu = std::exchange(m_pendingMenu, std::nullopt); menu && onContextMenu) {
         m_model.prepareContextMenu();
@@ -410,14 +419,43 @@ void ColumnBrowser::listed()
     }
 }
 
+bool ColumnBrowser::moveOut()
+{
+    if (m_alone)
+        return false;
+    if (!m_ancestors.empty())
+        m_model.up();
+    return true;
+}
+
+bool ColumnBrowser::moveIn()
+{
+    if (m_alone)
+        return false;
+    const std::string path = selectedFolder();
+    // Nothing to go to in a folder known to be empty.
+    const bool empty = m_child && m_child->path() == path && m_child->model().count() == 0
+            && m_child->model().status() == FolderModel::Status::Ready;
+    if (path.empty() || empty)
+        return true;
+    m_model.setUrl(path);
+    m_selectFirst = true;
+    return true;
+}
+
 void ColumnBrowser::layout()
 {
+    const double active = double(m_ancestors.size()) * columnWidth;
+    const double shown = scrollPosition().x;
+    // A narrower window does not lose an active column that was in view.
+    if (geometry().width != m_shownWidth && active < shown + m_shownWidth && active + columnWidth > shown)
+        m_reveal = true;
+    m_shownWidth = geometry().width;
     ScrollView::layout();
     if (!m_reveal || geometry().width <= 0)
         return;
     m_reveal = false;
     // The last column comes into view, as far as the active one stays in it.
-    const double active = double(m_ancestors.size()) * columnWidth;
     const double end = m_strip->count * columnWidth - geometry().width;
     const double x = std::min(std::max(scrollPosition().x, end), active);
     if (x != scrollPosition().x)

@@ -43,6 +43,12 @@ public:
     // from the home folder, the volume or the root, whichever is nearest.
     static std::vector<std::string> columnPaths(const std::string& path);
 
+    // The Left and Right keys. Right goes into the selected folder, to its first
+    // item; Left back to the folder around, no further than the first column.
+    // False where there are no columns to move between.
+    bool moveOut();
+    bool moveIn();
+
     // Another column was pressed: its folder and what is selected in it.
     std::function<void(const std::string& path, const std::vector<std::string>& selection)> onActivated;
     // The context menu asked for in another column, once its folder is the page's.
@@ -57,6 +63,7 @@ private:
     class Strip;
 
     void rebuild();
+    std::string selectedFolder() const;
     void updateChild();
     void listed();
     void updateSlots();
@@ -78,6 +85,7 @@ private:
     // around them.
     bool m_alone = false;
     bool m_reveal = false;
+    double m_shownWidth = 0;
     double m_topInset = 0;
     double m_bottomInset = 0;
 
@@ -91,6 +99,8 @@ private:
     };
     Left m_left;
     std::optional<ui::PointF> m_pendingMenu;
+    // The folder being listed was gone into with the keys.
+    bool m_selectFirst = false;
     // Selecting along a column does not list every folder passed.
     base::Timer m_childTimer;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);

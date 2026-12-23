@@ -10,14 +10,19 @@
 #include "views/folderpage.h"
 #include "views/listview.h"
 
+#include "base/dbus.h"
+#include "base/process.h"
 #include "base/url.h"
 #include "ui/application.h"
+#include "ui/drag.h"
+#include "ui/keys.h"
 #include "ui/test_input.h"
 #include "ui/window.h"
 
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <chrono>
 #include <filesystem>
 #include <functional>
 #include <memory>
@@ -375,4 +380,142 @@ TEST_F(ColumnBrowserTest, NoColumnGoesBlankAsTheActiveOneChanges)
     ui::TestInput::click(m_window, rowPoint(m_top + "/alpha/inner"));
     EXPECT_TRUE(watch(m_top + "/alpha"));
     EXPECT_EQ(blank, 0);
+}
+
+TEST_F(ColumnBrowserTest, ArrowKeysMoveBetweenColumns)
+{
+    const auto key = [this](uint32_t key) { return m_page->view()->sendKey(ui::KeyEvent {.key = key}); };
+    // Down selects the first item, the folder inner.
+    EXPECT_TRUE(key(ui::key::Down));
+    EXPECT_EQ(m_page->model().selectedPath(), m_top + "/alpha/inner");
+    EXPECT_TRUE(key(ui::key::Right));
+    ASSERT_TRUE(settle(m_top + "/alpha/inner"));
+    EXPECT_TRUE(until([this] { return m_page->model().selectedPath() == m_top + "/alpha/inner/deep.txt"; }));
+    // A file leads nowhere.
+    EXPECT_TRUE(key(ui::key::Right));
+    EXPECT_EQ(m_page->currentUrl(), m_top + "/alpha/inner");
+
+    EXPECT_TRUE(key(ui::key::Left));
+    ASSERT_TRUE(settle(m_top + "/alpha"));
+    EXPECT_TRUE(until([this] { return m_page->model().selectedPath() == m_top + "/alpha/inner"; }));
+    EXPECT_TRUE(key(ui::key::Left));
+    ASSERT_TRUE(settle(m_top));
+    EXPECT_TRUE(until([this] { return m_page->model().selectedPath() == m_top + "/alpha"; }));
+    // Up and Down go on from the folder come out of.
+    const int row = m_page->model().selectedRows().front();
+    EXPECT_TRUE(key(row == 0 ? ui::key::Down : ui::key::Up));
+    EXPECT_EQ(m_page->model().selectedPath(), m_top + "/beta");
+}
+
+TEST_F(ColumnBrowserTest, RightStaysOutOfAnEmptyFolder)
+{
+    m_page->openUrl(m_top);
+    ASSERT_TRUE(settle(m_top));
+    m_page->model().selectUrlsWhenListed({m_top + "/beta"});
+    ASSERT_TRUE(until([this] {
+        fm::FolderListView* beta = column(m_top + "/beta");
+        return beta && beta->model().status() == fm::FolderModel::Status::Ready;
+    }));
+    EXPECT_TRUE(m_page->view()->sendKey(ui::KeyEvent {.key = ui::key::Right}));
+    EXPECT_EQ(m_page->currentUrl(), m_top);
+    EXPECT_EQ(m_page->model().selectedPath(), m_top + "/beta");
+}
+
+TEST_F(ColumnBrowserTest, LeftStopsAtTheFirstColumn)
+{
+    m_page->openUrl("/");
+    ASSERT_TRUE(settle("/"));
+    EXPECT_TRUE(m_page->view()->sendKey(ui::KeyEvent {.key = ui::key::Left}));
+    EXPECT_EQ(m_page->currentUrl(), "/");
+}
+
+// A drag out of another column does not make it the active one, and its
+// column marks the folder of the path again.
+TEST_F(ColumnBrowserTest, ColumnRecoversAfterADrag)
+{
+    fm::FolderModel& top = column(m_top)->model();
+    top.clearSelection();
+    top.setSelected(top.rowForUrl(base::url::fromLocalFile(m_top + "/file.txt")));
+    top.setDragging(true);
+    top.setDragging(false);
+    EXPECT_EQ(top.selectedPath(), m_top + "/alpha");
+    EXPECT_EQ(m_page->currentUrl(), m_top + "/alpha");
+    EXPECT_TRUE(m_page->view()->contentView()->hasFocus());
+}
+
+namespace {
+
+class FilesOffer final : public ui::DropOffer
+{
+public:
+    explicit FilesOffer(const std::string& path)
+        : m_url(base::url::fromLocalFile(path))
+    {
+    }
+
+    const std::vector<std::string>& mimeTypes() const override { return m_types; }
+    uint32_t sourceActions() const override { return ui::CopyAction | ui::MoveAction; }
+    uint32_t action() const override { return ui::MoveAction; }
+    void read(const std::string&, std::function<void(std::string)> done) override { done(m_url + "\r\n"); }
+
+private:
+    std::string m_url;
+    std::vector<std::string> m_types {"text/uri-list"};
+};
+
+} // namespace
+
+TEST_F(ColumnBrowserTest, DropGoesIntoTheFolderUnderThePointer)
+{
+    base::EventLoop& loop = s_app->loop();
+    fm::OperationsClient::instance();
+    base::Process daemon;
+    ASSERT_TRUE(daemon.start(FILEMANAGER_DAEMON));
+    auto bus = base::dbus::Connection::open(base::dbus::Connection::Bus::Session, &loop);
+    ASSERT_TRUE(bus);
+    const base::dbus::Proxy manager(bus.get(), "org.cutefish.FileOperations", "/org/cutefish/FileOperations",
+                                    "org.cutefish.FileOperations.Manager1");
+    ASSERT_TRUE(runUntil(loop, [&] { return manager.call("CanUndo").value<bool>().has_value(); }));
+
+    ASSERT_TRUE(fmtest::writeFile(m_top + "/alpha/moved.txt"));
+    // On a folder's row in another column, then on the active column's empty space.
+    FilesOffer onRow(m_top + "/alpha/moved.txt");
+    const ui::PointF beta = rowPoint(m_top + "/beta");
+    ui::TestInput::dragEnter(m_window, beta, &onRow);
+    ui::TestInput::dragMove(m_window, beta);
+    ui::TestInput::drop(m_window);
+    EXPECT_TRUE(until([this] { return std::filesystem::exists(m_top + "/beta/moved.txt"); }));
+    EXPECT_FALSE(std::filesystem::exists(m_top + "/alpha/moved.txt"));
+
+    FilesOffer onSpace(m_top + "/beta/moved.txt");
+    fm::FolderListView* active = column(m_top + "/alpha");
+    const ui::PointF space = active->mapToWindow({100, 350});
+    ui::TestInput::dragEnter(m_window, space, &onSpace);
+    ui::TestInput::dragMove(m_window, space);
+    ui::TestInput::drop(m_window);
+    EXPECT_TRUE(until([this] { return std::filesystem::exists(m_top + "/alpha/moved.txt"); }));
+    EXPECT_EQ(m_page->currentUrl(), m_top + "/alpha");
+
+    daemon.terminate();
+    EXPECT_TRUE(daemon.waitForFinished(std::chrono::seconds(3)));
+}
+
+// The wheel scrolls the column under the pointer and leaves the others be.
+TEST_F(ColumnBrowserTest, WheelScrollsOneColumn)
+{
+    m_window.resize({460, 400});
+    ASSERT_TRUE(until([this] { return column(m_top)->maximumContentY() > 500; }));
+    // The narrower window kept the active column in view.
+    const double left = m_page->view()->mapToWindow({}).x;
+    ASSERT_EQ(left + fm::ColumnBrowser::columnWidth, 460);
+    ui::ScrollEvent event;
+    event.value120Y = 120;
+    event.deltaY = 15;
+    for (double x : {left - 100, left + 100}) {
+        ui::TestInput::scroll(m_window, {x, 200}, event);
+        fmtest::runFor(s_app->loop(), 200);
+        m_window.grab();
+        EXPECT_EQ(m_page->view()->mapToWindow({}).x, left);
+    }
+    EXPECT_GT(column(m_top)->contentY(), 0);
 }
