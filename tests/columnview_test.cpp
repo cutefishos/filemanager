@@ -677,9 +677,9 @@ TEST_F(ColumnBrowserTest, ShownFolderFollowsTheSelection)
     fmtest::runFor(s_app->loop(), 200);
     EXPECT_EQ(m_page->shownUrl(), m_top);
     // Nor do the other views.
-    m_page->model().selectUrlsWhenListed({m_top + "/alpha"});
-    ASSERT_TRUE(until([this] { return m_page->shownUrl() == m_top + "/alpha"; }));
     fm::Preferences::instance().setViewMethod(fm::Preferences::List);
+    m_page->model().selectUrlsWhenListed({m_top + "/alpha"});
+    fmtest::runFor(s_app->loop(), 200);
     EXPECT_EQ(m_page->shownUrl(), m_top);
 }
 
@@ -817,4 +817,38 @@ TEST_F(ColumnBrowserTest, NewFolderIsNotTheRemovedOneRenamed)
     EXPECT_TRUE(until([this] { return m_page->shownUrl() == m_top + "/alpha"; }));
     fmtest::runFor(s_app->loop(), 200);
     EXPECT_EQ(m_page->model().selectionCount(), 0);
+}
+
+TEST_F(ColumnBrowserTest, OtherViewsOpenTheShownFolder)
+{
+    auto& preferences = fm::Preferences::instance();
+    for (const auto method : {fm::Preferences::List, fm::Preferences::Grid}) {
+        preferences.setViewMethod(fm::Preferences::Columns);
+        selectInTop("alpha");
+        ASSERT_TRUE(until([this] { return m_page->shownUrl() == m_top + "/alpha"; }));
+        preferences.setViewMethod(method);
+        EXPECT_EQ(m_page->view()->name(), method == fm::Preferences::List ? "FolderListView" : "FolderGridView");
+        EXPECT_TRUE(settle(m_top + "/alpha"));
+        EXPECT_EQ(m_page->model().count(), 1);
+        EXPECT_TRUE(m_page->view()->contentView()->hasFocus());
+        // Back to where it was selected.
+        m_page->goBack();
+        EXPECT_TRUE(settle(m_top));
+        EXPECT_EQ(m_page->model().selectedPath(), m_top + "/alpha");
+    }
+
+    // A selected file stays selected in its folder.
+    preferences.setViewMethod(fm::Preferences::Columns);
+    selectInTop("file.txt");
+    fmtest::runFor(s_app->loop(), 200);
+    preferences.setViewMethod(fm::Preferences::List);
+    EXPECT_EQ(m_page->currentUrl(), m_top);
+    EXPECT_EQ(m_page->model().selectedPath(), m_top + "/file.txt");
+
+    // And there again: the folder is the one the columns are at.
+    m_page->openUrl(m_top + "/alpha");
+    ASSERT_TRUE(settle(m_top + "/alpha"));
+    preferences.setViewMethod(fm::Preferences::Columns);
+    EXPECT_EQ(m_page->currentUrl(), m_top + "/alpha");
+    EXPECT_EQ(m_page->shownUrl(), m_top + "/alpha");
 }

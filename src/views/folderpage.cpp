@@ -55,6 +55,9 @@ FolderPage::FolderPage(FolderModelHost* host, const Start& start)
     };
     m_subscriptions.push_back(Preferences::instance().changed.connect([this, applySort] {
         applySort();
+        // Out of the columns mode, into the folder it shows, as the path says.
+        if (m_columns && wantedViewMethod() != m_viewMethod && shownUrl() != currentUrl())
+            m_model->setUrl(shownUrl());
         if (wantedViewMethod() != m_viewMethod)
             createView();
     }));
