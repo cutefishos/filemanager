@@ -33,6 +33,13 @@ namespace fm {
 static constexpr double kSmallSpacing = 6;
 static constexpr double kLargeSpacing = 12;
 
+// Whether the method shows rows under a column header. The columns do so
+// until they have a view of their own.
+static bool showsList(int method)
+{
+    return method == Preferences::List || method == Preferences::Columns;
+}
+
 FolderPage::FolderPage(FolderModelHost* host, const Start& start)
     : m_model(std::make_unique<FolderModel>(host))
     , m_preview(std::make_unique<PreviewClient>())
@@ -280,7 +287,7 @@ void FolderPage::createView()
     }
 
     FolderView* view;
-    if (m_viewMethod == Preferences::List)
+    if (showsList(m_viewMethod))
         view = addChild<FolderListView>(*m_model);
     else
         view = addChild<FolderGridView>(*m_model);
@@ -298,7 +305,7 @@ void FolderPage::createView()
     // Inside the view, so the list's column header stays above the blur.
     m_backdrop = view->addChild<ui::HeaderBackdrop>(view);
     m_backdrop->setBaseColor(ui::Theme::current().secondBackground);
-    m_backdrop->setSeparatorVisible(m_viewMethod != Preferences::List);
+    m_backdrop->setSeparatorVisible(!showsList(m_viewMethod));
     if (!m_pathStrip) {
         m_pathStrip = addChild<SearchPathStrip>(this);
         m_subscriptions.push_back(m_model->selectionChanged.connect([this] { m_pathStrip->update(); }));
@@ -323,7 +330,7 @@ void FolderPage::layout()
     const ui::RectF rect = localRect();
     if (m_view) {
         m_view->setGeometry(rect);
-        if (m_viewMethod == Preferences::List)
+        if (showsList(m_viewMethod))
             m_view->setTopInset(m_headerHeight + kSmallSpacing);
         else
             m_view->setTopInset(m_headerHeight);

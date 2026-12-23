@@ -57,6 +57,8 @@ protected:
         painter.multiplyOpacity(isEnabled() ? 0.76 : 0.27);
         if (m_mode == Preferences::Grid) {
             paintGrid(painter, bounds, ink);
+        } else if (m_mode == Preferences::Columns) {
+            paintColumns(painter, bounds, ink);
         } else {
             painter.translate({(bounds.x + bounds.width / 2.0) / painter.scale() - painter.offset().x,
                                (bounds.y + bounds.height / 2.0) / painter.scale() - painter.offset().y});
@@ -86,6 +88,25 @@ private:
         }
     }
 
+    // A frame split into three columns, all as wide on the device's pixels.
+    static void paintColumns(ui::Painter& painter, ui::Rect bounds, ui::Color ink)
+    {
+        const double scale = painter.scale();
+        const int stroke = painter.borderWidth(0.9);
+        const int column = int(std::round(3 * scale));
+        const int width = 3 * column + 4 * stroke;
+        const int height = int(std::round(11 * scale));
+        const int left = bounds.x + (bounds.width - width) / 2;
+        const int top = bounds.y + (bounds.height - height) / 2;
+        const auto box = [&](int x, int y, int w, int h) {
+            return ui::RectF {x / scale - painter.offset().x, y / scale - painter.offset().y, w / scale, h / scale};
+        };
+        painter.multiplyOpacity(std::min(1.0, 0.9 * scale / stroke));
+        painter.strokeRoundedRect(box(left, top, width, height), 1.5, ink, stroke, ui::Corners::Circular);
+        for (int i = 1; i < 3; ++i)
+            painter.fillRect(box(left + i * (column + stroke), top + stroke, stroke, height - 2 * stroke), ink);
+    }
+
     Preferences::ViewMethod m_mode;
     ui::Path m_outline;
     ui::Path m_dots;
@@ -98,11 +119,14 @@ ViewModeButtons::ViewModeButtons()
     m_icons->setName("iconsButton");
     m_list = addChild<ViewModeButton>(Preferences::List);
     m_list->setName("listButton");
+    m_columns = addChild<ViewModeButton>(Preferences::Columns);
+    m_columns->setName("columnsButton");
     m_icons->onClicked = [this] {
         if (!m_icons->isChecked())
             Preferences::instance().setViewMethod(Preferences::Grid);
     };
     m_list->onClicked = [] { Preferences::instance().setViewMethod(Preferences::List); };
+    m_columns->onClicked = [] { Preferences::instance().setViewMethod(Preferences::Columns); };
     retranslate();
 }
 
@@ -110,19 +134,23 @@ void ViewModeButtons::retranslate()
 {
     m_icons->setToolTip(tr("as Icons"));
     m_list->setToolTip(tr("as List"));
+    m_columns->setToolTip(tr("as Columns"));
 }
 
 void ViewModeButtons::updateMode(bool arranged)
 {
-    const bool listMode = !arranged && Preferences::instance().viewMethod() == Preferences::List;
-    m_icons->setChecked(!listMode);
-    m_list->setChecked(listMode);
+    const int method = arranged ? int(Preferences::Grid) : Preferences::instance().viewMethod();
+    m_list->setChecked(method == Preferences::List);
+    m_columns->setChecked(method == Preferences::Columns);
+    // The grid also stands in for a method this version does not know.
+    m_icons->setChecked(!m_list->isChecked() && !m_columns->isChecked());
     m_list->setEnabled(!arranged);
+    m_columns->setEnabled(!arranged);
 }
 
 ui::SizeF ViewModeButtons::sizeHint() const
 {
-    return {2 * kItemWidth + 2 * kEndPadding, kHeight};
+    return {3 * kItemWidth + 2 * kEndPadding, kHeight};
 }
 
 ui::RectF ViewModeButtons::visualRect() const
@@ -134,6 +162,7 @@ void ViewModeButtons::layout()
 {
     m_icons->setGeometry({kEndPadding, 0, kItemWidth, kHeight});
     m_list->setGeometry({kEndPadding + kItemWidth, 0, kItemWidth, kHeight});
+    m_columns->setGeometry({kEndPadding + 2 * kItemWidth, 0, kItemWidth, kHeight});
 }
 
 void ViewModeButtons::paint(ui::Painter& painter)

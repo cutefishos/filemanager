@@ -82,9 +82,10 @@ TEST(HeaderTest, ViewModeButtonsSwitchAndFollowPreferences)
 
     auto* icons = dynamic_cast<ui::HeaderButton*>(findView(window.contentView(), "iconsButton"));
     auto* list = dynamic_cast<ui::HeaderButton*>(findView(window.contentView(), "listButton"));
+    auto* columns = dynamic_cast<ui::HeaderButton*>(findView(window.contentView(), "columnsButton"));
     auto* search = findView(window.contentView(), "searchButton");
     auto* back = findView(window.contentView(), "backButton");
-    ASSERT_TRUE(icons && list && search && back);
+    ASSERT_TRUE(icons && list && columns && search && back);
     const auto center = [](ui::View* view) {
         return view->mapToWindow({view->geometry().width / 2, view->geometry().height / 2});
     };
@@ -93,12 +94,15 @@ TEST(HeaderTest, ViewModeButtonsSwitchAndFollowPreferences)
         window.grab();
         EXPECT_GT(icons->geometry().width, back->geometry().width);
         EXPECT_EQ(list->geometry().width, icons->geometry().width);
+        EXPECT_EQ(columns->geometry().width, icons->geometry().width);
         EXPECT_EQ(icons->geometry().height, back->geometry().height);
         EXPECT_EQ(center(icons).y, center(back).y);
         EXPECT_EQ(center(list).y, center(search).y);
+        EXPECT_EQ(center(columns).y, center(search).y);
         EXPECT_EQ(center(list).x - center(icons).x, icons->geometry().width);
+        EXPECT_EQ(center(columns).x - center(list).x, list->geometry().width);
         auto* group = icons->parent();
-        EXPECT_EQ(center(group).x, (center(icons).x + center(list).x) / 2);
+        EXPECT_EQ(center(group).x, (center(icons).x + center(columns).x) / 2);
         const double gap = search->mapToWindow({}).x - group->mapToWindow({group->geometry().width, 0}).x;
         EXPECT_DOUBLE_EQ(gap, 6);
     }
@@ -109,16 +113,27 @@ TEST(HeaderTest, ViewModeButtonsSwitchAndFollowPreferences)
     EXPECT_EQ(folderWindow.currentPage()->view()->name(), "FolderListView");
     EXPECT_TRUE(list->isChecked());
     EXPECT_FALSE(icons->isChecked());
+    EXPECT_FALSE(columns->isChecked());
+
+    ui::TestInput::click(window, center(columns));
+    EXPECT_EQ(preferences.viewMethod(), fm::Preferences::Columns);
+    EXPECT_TRUE(columns->isChecked());
+    EXPECT_FALSE(list->isChecked());
+    EXPECT_FALSE(icons->isChecked());
 
     ui::TestInput::click(window, center(icons));
     EXPECT_EQ(preferences.viewMethod(), fm::Preferences::Grid);
     EXPECT_EQ(folderWindow.currentPage()->view()->name(), "FolderGridView");
     EXPECT_TRUE(icons->isChecked());
     EXPECT_FALSE(list->isChecked());
+    EXPECT_FALSE(columns->isChecked());
 
     preferences.setViewMethod(fm::Preferences::List);
     EXPECT_TRUE(list->isChecked());
     EXPECT_FALSE(icons->isChecked());
+    preferences.setViewMethod(fm::Preferences::Columns);
+    EXPECT_TRUE(columns->isChecked());
+    EXPECT_FALSE(list->isChecked());
     preferences.setViewMethod(fm::Preferences::Grid);
 }
 

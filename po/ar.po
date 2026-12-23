@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: filemanager\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-12 23:30+0800\n"
+"POT-Creation-Date: 2026-12-23 08:03+0100\n"
 "PO-Revision-Date: 2026-12-06 17:58+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -988,7 +988,8 @@ msgstr "مجلد"
 msgid "Application"
 msgstr "تطبيق"
 
-#: src/model/foldermodel.cpp src/model/places.cpp src/views/folderwindow.cpp
+#: src/model/foldermodel.cpp src/model/pathbarmodel.cpp src/model/places.cpp
+#: src/views/folderwindow.cpp
 msgid "Trash"
 msgstr "سلة المهملات"
 
@@ -1259,13 +1260,17 @@ msgstr "بحث"
 msgid "Close Window"
 msgstr "إغلاق النافذة"
 
-#: src/views/folderwindow.cpp
+#: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Icons"
 msgstr "كأيقونات"
 
-#: src/views/folderwindow.cpp
+#: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as List"
 msgstr "كقائمة"
+
+#: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
+msgid "as Columns"
+msgstr ""
 
 #: src/views/folderwindow.cpp
 msgid "Sort By"

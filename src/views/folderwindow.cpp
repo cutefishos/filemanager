@@ -1299,6 +1299,7 @@ void FolderWindow::buildMainMenu()
     ui::Menu* view = m_mainMenu->addSubmenu(tr("View"));
     const size_t icons = view->addItem(tr("as Icons"), [] { Preferences::instance().setViewMethod(Preferences::Grid); });
     const size_t list = view->addItem(tr("as List"), [] { Preferences::instance().setViewMethod(Preferences::List); });
+    const size_t columns = view->addItem(tr("as Columns"), [] { Preferences::instance().setViewMethod(Preferences::Columns); });
     view->addSeparator();
     ui::Menu* sort = view->addSubmenu(tr("Sort By"));
     view->addSeparator();
@@ -1306,11 +1307,12 @@ void FolderWindow::buildMainMenu()
     view->addSeparator();
     const size_t refresh = view->addItem(tr("Refresh"), onPage([](FolderPage& page) { page.model().refresh(); }));
     view->setItemKeyEquivalent(refresh, "F5", 0);
-    view->onAboutToShow = [prepare, view, icons, list, hidden] {
+    view->onAboutToShow = [prepare, view, icons, list, columns, hidden] {
         prepare();
         const Preferences& preferences = Preferences::instance();
         view->setItemChecked(icons, preferences.viewMethod() == Preferences::Grid);
         view->setItemChecked(list, preferences.viewMethod() == Preferences::List);
+        view->setItemChecked(columns, preferences.viewMethod() == Preferences::Columns);
         if (ui::commandKeys())
             view->setItemKeyEquivalent(hidden, ".", ui::ControlModifier | ui::ShiftModifier);
         else

@@ -30,6 +30,7 @@ protected:
 private:
     ui::HeaderButton* m_icons;
     ui::HeaderButton* m_list;
+    ui::HeaderButton* m_columns;
 };
 
 } // namespace fm
