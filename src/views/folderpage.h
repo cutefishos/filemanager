@@ -85,7 +85,8 @@ protected:
 
 private:
     void watchFolder();
-    void createView();
+    void createView(bool focus = true);
+    void updateViewMethod();
     FolderView* createColumns();
     // The grid for an arranged folder, else the preference's view.
     int wantedViewMethod() const;

@@ -27,6 +27,8 @@
 #include <functional>
 #include <memory>
 
+#include <unistd.h>
+
 using namespace cutefish;
 using fmtest::runUntil;
 
@@ -332,12 +334,99 @@ TEST_F(ColumnBrowserTest, ContextMenuWaitsForItsFolder)
     EXPECT_EQ(menus, 1);
 }
 
-TEST_F(ColumnBrowserTest, SearchResultsStandAlone)
+TEST_F(ColumnBrowserTest, SearchResultsAndTrashShowTheList)
 {
+    m_page->model().setSearchHome(false);
+    m_page->focusView();
     m_page->model().setSearchText("deep");
-    EXPECT_TRUE(until([this] { return views().size() == 1; }));
+    EXPECT_EQ(m_page->view()->name(), "FolderListView");
+    EXPECT_TRUE(views().empty());
+    EXPECT_TRUE(m_page->view()->contentView()->hasFocus());
+    EXPECT_TRUE(until([this] { return m_page->model().count() == 1; }));
     m_page->model().setSearchText({});
+    EXPECT_EQ(m_page->view()->name(), "FolderColumnView");
     EXPECT_TRUE(until([this] { return paths() == fm::ColumnBrowser::columnPaths(m_top + "/alpha"); }));
+
+    m_page->openUrl("trash:/");
+    EXPECT_EQ(m_page->view()->name(), "FolderListView");
+    m_page->goBack();
+    EXPECT_EQ(m_page->view()->name(), "FolderColumnView");
+    EXPECT_TRUE(settle(m_top + "/alpha"));
+    // The choice itself stands.
+    EXPECT_EQ(fm::Preferences::instance().viewMethod(), fm::Preferences::Columns);
+}
+
+// The search field keeps the keys as the view changes under it.
+TEST_F(ColumnBrowserTest, SearchLeavesTheFocusElsewhere)
+{
+    class Field : public ui::View
+    {
+    public:
+        bool acceptsFocus() const override { return true; }
+    };
+    auto* field = m_page->addChild<Field>();
+    field->setFocus();
+    ASSERT_TRUE(field->hasFocus());
+    m_page->model().setSearchText("deep");
+    EXPECT_TRUE(field->hasFocus());
+    EXPECT_FALSE(m_page->view()->contentView()->hasFocus());
+}
+
+TEST_F(ColumnBrowserTest, HiddenFolderLeavesItsColumnUnmarkedUntilShown)
+{
+    std::filesystem::create_directories(m_top + "/.hidden");
+    m_page->openUrl(m_top + "/.hidden");
+    ASSERT_TRUE(settle(m_top + "/.hidden"));
+    ASSERT_TRUE(column(m_top));
+    EXPECT_TRUE(until([this] { return !column(m_top)->model().hasSelection(); }));
+    m_page->model().setShowHiddenFiles(true);
+    EXPECT_TRUE(until([this] { return column(m_top)->model().selectedPath() == m_top + "/.hidden"; }));
+    m_page->model().setShowHiddenFiles(false);
+}
+
+TEST_F(ColumnBrowserTest, ContentsFollowARenameAndARemoval)
+{
+    ui::TestInput::click(m_window, rowPoint(m_top + "/alpha/inner"));
+    ASSERT_TRUE(until([this] { return column(m_top + "/alpha/inner") != nullptr; }));
+    std::filesystem::rename(m_top + "/alpha/inner", m_top + "/alpha/other");
+    EXPECT_TRUE(until([this] { return column(m_top + "/alpha/inner") == nullptr; }));
+    m_page->model().selectUrlsWhenListed({m_top + "/alpha/other"});
+    EXPECT_TRUE(until([this] { return column(m_top + "/alpha/other") != nullptr; }));
+    std::filesystem::remove_all(m_top + "/alpha/other");
+    EXPECT_TRUE(until([this] { return paths() == fm::ColumnBrowser::columnPaths(m_top + "/alpha"); }));
+}
+
+TEST_F(ColumnBrowserTest, UnreadableFolderDoesNotHoldTheColumns)
+{
+    if (::geteuid() == 0)
+        GTEST_SKIP() << "root reads every folder";
+    int messages = 0;
+    const auto notified = m_page->model().notification.connect([&](const std::string&) { ++messages; });
+    std::filesystem::permissions(m_top + "/alpha/inner", std::filesystem::perms::none);
+    ui::TestInput::click(m_window, rowPoint(m_top + "/alpha/inner"));
+    ASSERT_TRUE(until([this] { return column(m_top + "/alpha/inner") != nullptr; }));
+    fmtest::runFor(s_app->loop(), 200);
+    // Only going there says it cannot be read.
+    EXPECT_EQ(messages, 0);
+    m_page->openUrl(m_top + "/alpha/inner");
+    EXPECT_TRUE(until([&] { return messages == 1; }));
+    // The active column shows, not the one that stood in for it.
+    EXPECT_TRUE(until([this] { return paths() == fm::ColumnBrowser::columnPaths(m_top + "/alpha/inner"); }));
+    m_page->goBack();
+    EXPECT_TRUE(settle(m_top + "/alpha"));
+    std::filesystem::permissions(m_top + "/alpha/inner", std::filesystem::perms::owner_all);
+}
+
+TEST_F(ColumnBrowserTest, RemovedFolderIsReported)
+{
+    int removed = 0;
+    const auto subscription = m_page->folderRemoved.connect([&] { ++removed; });
+    std::filesystem::remove_all(m_top + "/alpha");
+    EXPECT_TRUE(until([&] { return removed > 0; }));
+    // As the window does.
+    m_page->model().recoverFolder(m_top, m_top + "/alpha");
+    ASSERT_TRUE(settle(m_top));
+    EXPECT_TRUE(until([this] { return paths() == fm::ColumnBrowser::columnPaths(m_top); }));
 }
 
 TEST_F(ColumnBrowserTest, NarrowPageShowsTheLastColumns)

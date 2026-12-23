@@ -53,7 +53,11 @@ public:
         };
         applySort();
         subscriptions.push_back(Preferences::instance().changed.connect(applySort));
-        subscriptions.push_back(m_model->listingCompleted.connect([this] { removePicture(); }));
+        subscriptions.push_back(m_model->listingCompleted.connect([this] {
+            removePicture();
+            if (!m_next.empty() && !m_model->hasSelection())
+                m_model->selectUrlsWhenListed({m_next});
+        }));
         m_model->setUrl(base::url::fromLocalFile(path));
     }
 
@@ -75,12 +79,15 @@ public:
         requestPaint();
     }
 
-    // Selects one entry, by its path.
+    // Selects the folder the next column shows, by its path. One that is not
+    // listed, such as a hidden one, leaves nothing selected until it is.
     void select(const std::string& path)
     {
-        const std::string url = base::url::fromLocalFile(path);
-        if (m_model->selectedUrls() != std::vector<std::string> {url})
-            m_model->selectUrlsWhenListed({url});
+        m_next = base::url::fromLocalFile(path);
+        if (m_model->selectedUrls() == std::vector<std::string> {m_next})
+            return;
+        m_model->clearSelection();
+        m_model->selectUrlsWhenListed({m_next});
     }
 
     // Shows the picture until the folder is listed, then the rows at the offset.
@@ -138,6 +145,7 @@ private:
     }
 
     std::string m_path;
+    std::string m_next;
     std::unique_ptr<FolderModel> m_ownModel;
     FolderModel* m_model;
     FolderListView* m_view = nullptr;
@@ -211,6 +219,13 @@ ColumnBrowser::ColumnBrowser(FolderModelHost* host, FolderModel& model)
         if (m_model.status() == FolderModel::Status::Canceled)
             discard(std::exchange(m_cover, nullptr));
     }));
+    // A volume listed after its folder was opened is where the columns start.
+    m_subscriptions.push_back(MountsClient::instance().mountsChanged.connect([this] {
+        if (m_alone || columnPaths(m_model.url()).size() == m_ancestors.size() + 1)
+            return;
+        rebuild();
+        m_childTimer.start();
+    }));
     rebuild();
     m_childTimer.start();
 }
@@ -274,9 +289,6 @@ ColumnBrowser::Column* ColumnBrowser::makeColumn(const std::string& path)
     view->onContextMenu = [this, column](ui::PointF position) {
         activate(column->path(), column->model().selectedUrls(), position);
     };
-    column->subscriptions.push_back(column->model().notification.connect([this](const std::string& message) {
-        m_model.notification.emit(message);
-    }));
     // A drag leaves the column inactive: what it selected to drag goes.
     column->subscriptions.push_back(column->model().draggingChanged.connect([this, column] {
         if (column->model().dragging())

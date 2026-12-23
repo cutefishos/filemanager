@@ -67,6 +67,7 @@ FolderPage::FolderPage(FolderModelHost* host, const Start& start)
         watchFolder();
         applySort();
         loadArrangement();
+        updateViewMethod();
         if (m_view) {
             m_view->reset();
             m_pendingViewPosition = m_model->viewPosition();
@@ -93,7 +94,10 @@ FolderPage::FolderPage(FolderModelHost* host, const Start& start)
         m_pendingViewPosition = NAN;
     }));
     // Not a new location: the path editor keeps the keys while the scope changes.
-    m_subscriptions.push_back(model.searchChanged.connect([this] { requestLayout(); }));
+    m_subscriptions.push_back(model.searchChanged.connect([this] {
+        updateViewMethod();
+        requestLayout();
+    }));
     m_subscriptions.push_back(model.openTabRequested.connect([this](const std::string& url) {
         if (onOpenInNewTab)
             onOpenInNewTab(url);
@@ -223,7 +227,26 @@ void FolderPage::retranslate()
 
 int FolderPage::wantedViewMethod() const
 {
-    return m_arrangement ? int(Preferences::Grid) : Preferences::instance().viewMethod();
+    if (m_arrangement)
+        return Preferences::Grid;
+    const int method = Preferences::instance().viewMethod();
+    // The trash, servers' folders and search results are in no folder the
+    // columns could show, and are told apart by more than their names.
+    const std::string url = m_model->url();
+    if (method == Preferences::Columns
+        && ((!url.empty() && !url.starts_with('/')) || !m_model->searchText().empty()))
+        return Preferences::List;
+    return method;
+}
+
+// Another folder or a search may ask for another view. The keys stay where
+// they are, such as in the search field.
+void FolderPage::updateViewMethod()
+{
+    if (!m_view || wantedViewMethod() == m_viewMethod)
+        return;
+    const bool focused = m_view->contentView()->hasFocus();
+    createView(focused);
 }
 
 void FolderPage::loadArrangement()
@@ -273,7 +296,7 @@ void FolderPage::loadArrangement()
             });
 }
 
-void FolderPage::createView()
+void FolderPage::createView(bool focus)
 {
     m_viewMethod = wantedViewMethod();
     if (m_view) {
@@ -315,7 +338,8 @@ void FolderPage::createView()
     raiseChild(m_pathStrip);
     raiseChild(m_noResults);
     requestLayout();
-    focusView();
+    if (focus)
+        focusView();
 }
 
 FolderView* FolderPage::createColumns()
