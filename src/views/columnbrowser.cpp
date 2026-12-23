@@ -75,6 +75,7 @@ public:
         m_view->setTopInset(top);
         m_view->setBottomInset(bottom);
         requestLayout();
+        requestPaint();
     }
 
     void setDivided(bool divided)
@@ -117,7 +118,7 @@ protected:
         m_view->setGeometry({0, 0, width, geometry().height});
         m_backdrop->setBaseColor(ui::Theme::current().secondBackground);
         m_backdrop->setVisible(m_view->topInset() > 0);
-        m_backdrop->setGeometry({0, 0, width, m_view->headerHeight()});
+        m_backdrop->setGeometry({0, 0, geometry().width, m_view->headerHeight()});
         if (m_picture)
             m_picture->setGeometry(localRect());
     }
@@ -125,8 +126,10 @@ protected:
     void paint(ui::Painter& painter) override
     {
         painter.fillRect(localRect(), ui::Theme::current().secondBackground);
+        // Below the window's bars, which are clear over an unscrolled column.
+        const double top = m_view->headerHeight();
         if (m_divided)
-            painter.drawRoundedRect({geometry().width - kDivider, 0, kDivider, geometry().height}, {},
+            painter.drawRoundedRect({geometry().width - kDivider, top, kDivider, geometry().height - top}, {},
                                     ui::color(ui::ColorId::HeaderSeparator));
     }
 
@@ -136,7 +139,8 @@ private:
         setClipsChildren(true);
         m_view = addChild<FolderListView>(*m_model, FolderListView::Style::Column);
         m_view->setBottomCornerRadius(ui::Theme::current().windowRadius);
-        m_backdrop = m_view->addChild<ui::HeaderBackdrop>(m_view);
+        // Over the divider's strip too, so the bars look the same all along.
+        m_backdrop = addChild<ui::HeaderBackdrop>(m_view);
     }
 
     void removePicture()

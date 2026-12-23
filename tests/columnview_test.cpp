@@ -734,3 +734,21 @@ TEST_F(ColumnBrowserTest, ReadOnlyFolderTakesNoNewDocuments)
     EXPECT_EQ(m_page->currentUrl(), m_top);
     std::filesystem::permissions(m_top + "/beta", std::filesystem::perms::owner_all);
 }
+
+TEST_F(ColumnBrowserTest, DividersStopBelowTheBars)
+{
+    m_page->setHeaderHeight(40);
+    m_window.grab();
+    const ui::Image frame = m_window.grab();
+    const double scale = double(frame.width()) / 2000;
+    const double edge = column(m_top)->mapToWindow({}).x + fm::ColumnBrowser::columnWidth;
+    const auto divided = [&](double y) {
+        const int row = int(y * scale);
+        return !(frame.pixel(int((edge - 0.5) * scale), row) == frame.pixel(int((edge - 3) * scale), row));
+    };
+    EXPECT_FALSE(divided(1));
+    EXPECT_FALSE(divided(20));
+    EXPECT_FALSE(divided(38));
+    EXPECT_TRUE(divided(42));
+    EXPECT_TRUE(divided(395));
+}
