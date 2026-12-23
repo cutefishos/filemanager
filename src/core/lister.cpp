@@ -97,6 +97,7 @@ DirectoryLister::DirectoryLister()
         started.emit();
     }));
     m_subscriptions.push_back(m_lister.completed.connect([this] {
+        m_reported.clear();
         m_rootItem = snapshot(m_lister.rootItem());
         completed.emit();
     }));
@@ -104,7 +105,10 @@ DirectoryLister::DirectoryLister()
         canceled.emit();
     }));
     m_subscriptions.push_back(m_lister.error.connect([this](const std::string& message) {
-        error.emit(message);
+        // An unreadable folder is polled, and says every time that it can be
+        // neither watched nor listed.
+        if (m_reported.insert(message).second)
+            error.emit(message);
     }));
     m_subscriptions.push_back(m_lister.itemsChanged.connect([this] {
         m_rootItem = snapshot(m_lister.rootItem());
@@ -120,16 +124,19 @@ DirectoryLister::~DirectoryLister() = default;
 void DirectoryLister::openUrl(const std::string& url)
 {
     m_rootItem = {};
+    m_reported.clear();
     m_lister.openUrl(files::Url(url));
 }
 
 void DirectoryLister::search(const std::string& rootUrl, const std::string& text)
 {
+    m_reported.clear();
     m_lister.search(files::Url(rootUrl), text);
 }
 
 void DirectoryLister::refresh()
 {
+    m_reported.clear();
     m_lister.updateDirectory(m_lister.url());
 }
 
