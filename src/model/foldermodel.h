@@ -130,8 +130,12 @@ public:
     void recoverFolder(const std::string& parent, const std::string& removed)
     {
         m_history.recoverFolder(resolve(parent), resolve(removed));
+        m_recovering = true;
         setUrl(parent);
+        m_recovering = false;
     }
+    // While urlChanged is for a folder that was removed.
+    bool isRecovering() const { return m_recovering; }
     void up();
     void goBack();
     void goForward();
@@ -316,6 +320,7 @@ private:
     FolderModelHost* m_host;
     const bool m_isDesktop;
     bool m_foldersInWindows = false;
+    bool m_recovering = false;
     bool m_actsInSelectedFolder = false;
     DirectoryLister m_lister;
     FolderContents m_contents;

@@ -377,8 +377,8 @@ void ColumnBrowser::rebuild()
     m_left = {};
     updateSlots();
     // On the way out of a folder it stays the one shown, as it will be the
-    // one selected; that is known once the listing is there.
-    if (m_alone || m_model.status() != FolderModel::Status::Listing || !isInside(m_shown, url))
+    // one selected; that is known once the listing is there. Not a removed one.
+    if (m_alone || m_model.isRecovering() || m_model.status() != FolderModel::Status::Listing || !isInside(m_shown, url))
         setShown(url);
 }
 

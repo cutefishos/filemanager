@@ -467,6 +467,8 @@ TEST_F(ColumnBrowserTest, RemovedFolderIsReported)
     EXPECT_TRUE(until([&] { return removed > 0; }));
     // As the window does.
     m_page->model().recoverFolder(m_top, m_top + "/alpha");
+    // The path does not wait for the listing to leave it.
+    EXPECT_EQ(m_page->shownUrl(), m_top);
     ASSERT_TRUE(settle(m_top));
     EXPECT_TRUE(until([this] { return paths() == fm::ColumnBrowser::columnPaths(m_top); }));
 }
@@ -508,6 +510,11 @@ TEST_F(ColumnBrowserTest, NoColumnGoesBlankAsTheActiveOneChanges)
     m_page->model().openSelected();
     EXPECT_TRUE(watch(m_top + "/alpha/inner"));
     EXPECT_EQ(blank, 0);
+    // The click needs the row, which the column's own listing brings.
+    ASSERT_TRUE(until([this] {
+        const fm::FolderListView* alpha = column(m_top + "/alpha");
+        return alpha && alpha->model().status() == fm::FolderModel::Status::Ready;
+    }));
     ui::TestInput::click(m_window, rowPoint(m_top + "/alpha/inner"));
     EXPECT_TRUE(watch(m_top + "/alpha"));
     EXPECT_EQ(blank, 0);

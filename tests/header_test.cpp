@@ -211,6 +211,42 @@ TEST(HeaderTest, SearchScopeNamesTheShownFolder)
     preferences.setViewMethod(fm::Preferences::Grid);
 }
 
+TEST(HeaderTest, ColumnsRecoverFromARemovedAncestor)
+{
+    fmtest::TemporaryDir directory;
+    fmtest::TemporaryDir elsewhere;
+    ASSERT_TRUE(directory.isValid() && elsewhere.isValid());
+    std::filesystem::create_directories(directory.filePath("one/two/three"));
+    auto& preferences = fm::Preferences::instance();
+    preferences.setViewMethod(fm::Preferences::Columns);
+    WindowHost host;
+    for (const bool trashed : {false, true}) {
+        std::filesystem::create_directories(directory.filePath("one/two/three"));
+        fm::FolderPage::Start start;
+        start.url = base::url::fromLocalFile(directory.path());
+        fm::FolderWindow folderWindow(&host, start, {900, 500});
+        folderWindow.show();
+        fm::FolderPage* page = folderWindow.currentPage();
+        const auto ready = [&] { return page->model().status() == fm::FolderModel::Status::Ready; };
+        for (const char* folder : {"one", "one/two", "one/two/three"}) {
+            ASSERT_TRUE(runUntil(s_app->loop(), ready));
+            page->openUrl(directory.filePath(folder));
+        }
+        ASSERT_TRUE(runUntil(s_app->loop(), ready));
+        if (trashed)
+            std::filesystem::rename(directory.filePath("one"), elsewhere.filePath("one"));
+        else
+            std::filesystem::remove_all(directory.filePath("one"));
+        EXPECT_TRUE(runUntil(s_app->loop(), [&] { return page->currentUrl() == directory.path(); }));
+        fmtest::runFor(s_app->loop(), 500);
+        EXPECT_EQ(page->currentUrl(), directory.path()) << trashed;
+        EXPECT_EQ(page->shownUrl(), directory.path()) << trashed;
+        EXPECT_EQ(page->model().selectionCount(), 0) << trashed;
+        EXPECT_EQ(page->model().count(), 0) << trashed;
+    }
+    preferences.setViewMethod(fm::Preferences::Grid);
+}
+
 // A maximized window still moves from the path bar, as from the rest of the
 // header; a click there still opens the editor.
 TEST(HeaderTest, PathBarDragsMoveTheWindow)
