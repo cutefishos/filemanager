@@ -1115,7 +1115,7 @@ void FolderWindow::updateHeader()
     FolderModel& model = page->model();
     m_back->setEnabled(model.canGoBack());
     m_forward->setEnabled(model.canGoForward());
-    m_root->row->viewMode->updateMode(page->arrangement() != nullptr);
+    m_root->row->viewMode->updateMode(page->arrangement() != nullptr, model.isTrash());
 
     // A tab being dragged out or in keeps the bar up even with one tab, so
     // it can be dragged back.
@@ -1306,7 +1306,13 @@ void FolderWindow::buildMainMenu()
 
     ui::Menu* view = m_mainMenu->addSubmenu(tr("View"));
     const size_t icons = view->addItem(tr("as Icons"), [] { Preferences::instance().setViewMethod(Preferences::Grid); });
-    const size_t list = view->addItem(tr("as List"), [] { Preferences::instance().setViewMethod(Preferences::List); });
+    const size_t list = view->addItem(tr("as List"), [this] {
+        Preferences& preferences = Preferences::instance();
+        // In the trash the list already stands in for the columns.
+        const FolderPage* page = currentPage();
+        if (!page || !page->model().isTrash() || preferences.viewMethod() != Preferences::Columns)
+            preferences.setViewMethod(Preferences::List);
+    });
     const size_t columns = view->addItem(tr("as Columns"), [] { Preferences::instance().setViewMethod(Preferences::Columns); });
     view->addSeparator();
     ui::Menu* sort = view->addSubmenu(tr("Sort By"));
@@ -1315,12 +1321,16 @@ void FolderWindow::buildMainMenu()
     view->addSeparator();
     const size_t refresh = view->addItem(tr("Refresh"), onPage([](FolderPage& page) { page.model().refresh(); }));
     view->setItemKeyEquivalent(refresh, "F5", 0);
-    view->onAboutToShow = [prepare, view, icons, list, columns, hidden] {
+    view->onAboutToShow = [this, prepare, view, icons, list, columns, hidden] {
         prepare();
         const Preferences& preferences = Preferences::instance();
         view->setItemChecked(icons, preferences.viewMethod() == Preferences::Grid);
-        view->setItemChecked(list, preferences.viewMethod() == Preferences::List);
-        view->setItemChecked(columns, preferences.viewMethod() == Preferences::Columns);
+        const FolderPage* page = currentPage();
+        const bool trash = page && page->model().isTrash();
+        const bool inColumns = preferences.viewMethod() == Preferences::Columns;
+        view->setItemChecked(list, preferences.viewMethod() == Preferences::List || (trash && inColumns));
+        view->setItemChecked(columns, inColumns);
+        view->setItemVisible(columns, !trash);
         if (ui::commandKeys())
             view->setItemKeyEquivalent(hidden, ".", ui::ControlModifier | ui::ShiftModifier);
         else

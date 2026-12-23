@@ -125,7 +125,11 @@ ViewModeButtons::ViewModeButtons()
         if (!m_icons->isChecked())
             Preferences::instance().setViewMethod(Preferences::Grid);
     };
-    m_list->onClicked = [] { Preferences::instance().setViewMethod(Preferences::List); };
+    // Standing in for the columns, the list is no new choice.
+    m_list->onClicked = [this] {
+        if (!m_list->isChecked())
+            Preferences::instance().setViewMethod(Preferences::List);
+    };
     m_columns->onClicked = [] { Preferences::instance().setViewMethod(Preferences::Columns); };
     retranslate();
 }
@@ -137,9 +141,17 @@ void ViewModeButtons::retranslate()
     m_columns->setToolTip(tr("as Columns"));
 }
 
-void ViewModeButtons::updateMode(bool arranged)
+void ViewModeButtons::updateMode(bool arranged, bool trash)
 {
-    const int method = arranged ? int(Preferences::Grid) : Preferences::instance().viewMethod();
+    int method = arranged ? int(Preferences::Grid) : Preferences::instance().viewMethod();
+    if (trash && method == Preferences::Columns)
+        method = Preferences::List;
+    if (m_columns->isVisible() == trash) {
+        m_columns->setVisible(!trash);
+        requestLayout();
+        if (parent())
+            parent()->requestLayout();
+    }
     m_list->setChecked(method == Preferences::List);
     m_columns->setChecked(method == Preferences::Columns);
     // The grid also stands in for a method this version does not know.
@@ -150,7 +162,7 @@ void ViewModeButtons::updateMode(bool arranged)
 
 ui::SizeF ViewModeButtons::sizeHint() const
 {
-    return {3 * kItemWidth + 2 * kEndPadding, kHeight};
+    return {(m_columns->isVisible() ? 3 : 2) * kItemWidth + 2 * kEndPadding, kHeight};
 }
 
 ui::RectF ViewModeButtons::visualRect() const

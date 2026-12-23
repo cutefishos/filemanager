@@ -138,6 +138,49 @@ TEST(HeaderTest, ViewModeButtonsSwitchAndFollowPreferences)
     preferences.setViewMethod(fm::Preferences::Grid);
 }
 
+TEST(HeaderTest, TrashOffersNoColumns)
+{
+    fmtest::TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    auto& preferences = fm::Preferences::instance();
+    preferences.setViewMethod(fm::Preferences::Columns);
+    WindowHost host;
+    fm::FolderPage::Start start;
+    start.url = base::url::fromLocalFile(directory.path());
+    fm::FolderWindow folderWindow(&host, start, {600, 500});
+    ui::Window& window = folderWindow.window();
+    folderWindow.show();
+    window.grab();
+    auto* icons = dynamic_cast<ui::HeaderButton*>(findView(window.contentView(), "iconsButton"));
+    auto* list = dynamic_cast<ui::HeaderButton*>(findView(window.contentView(), "listButton"));
+    auto* columns = dynamic_cast<ui::HeaderButton*>(findView(window.contentView(), "columnsButton"));
+    auto* search = findView(window.contentView(), "searchButton");
+    ASSERT_TRUE(icons && list && columns && search);
+    ui::View* group = icons->parent();
+    const double width = group->geometry().width;
+    const auto gap = [&] { return search->mapToWindow({}).x - group->mapToWindow({group->geometry().width, 0}).x; };
+
+    folderWindow.currentPage()->openUrl("trash:/");
+    window.grab();
+    EXPECT_FALSE(columns->isVisible());
+    EXPECT_TRUE(list->isChecked());
+    EXPECT_FALSE(icons->isChecked());
+    EXPECT_EQ(group->geometry().width, width - icons->geometry().width);
+    EXPECT_DOUBLE_EQ(gap(), 6);
+    // The list shown already: the columns stay chosen for the folders.
+    ui::TestInput::click(window, list->mapToWindow({list->geometry().width / 2, list->geometry().height / 2}));
+    EXPECT_EQ(preferences.viewMethod(), fm::Preferences::Columns);
+
+    folderWindow.currentPage()->goBack();
+    window.grab();
+    EXPECT_TRUE(columns->isVisible());
+    EXPECT_TRUE(columns->isChecked());
+    EXPECT_FALSE(list->isChecked());
+    EXPECT_EQ(group->geometry().width, width);
+    EXPECT_DOUBLE_EQ(gap(), 6);
+    preferences.setViewMethod(fm::Preferences::Grid);
+}
+
 // A maximized window still moves from the path bar, as from the rest of the
 // header; a click there still opens the editor.
 TEST(HeaderTest, PathBarDragsMoveTheWindow)
