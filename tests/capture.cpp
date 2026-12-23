@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 // Renders a browser window headless with its layout:
-//   filemanager-capture OUT.png FOLDER [WIDTH HEIGHT SCALE [dark] [list] [select=NAME...]]
+//   filemanager-capture OUT.png FOLDER [WIDTH HEIGHT SCALE [dark] [list] [details] [select=NAME...]]
 #include "model/foldermodel.h"
 #include "desktop/desktopview.h"
 #include "views/folderwindow.h"
@@ -92,7 +92,7 @@ static int captureDesktop(ui::Application& app, const std::string& output, doubl
 int main(int argc, char** argv)
 {
     if (argc < 3) {
-        std::fprintf(stderr, "usage: %s OUT.png FOLDER [WIDTH HEIGHT SCALE [dark] [list] [late-work-area] [select=NAME]]\n", argv[0]);
+        std::fprintf(stderr, "usage: %s OUT.png FOLDER [WIDTH HEIGHT SCALE [dark] [list] [details] [late-work-area] [select=NAME]]\n", argv[0]);
         return 1;
     }
     const std::string output = argv[1];
@@ -102,6 +102,7 @@ int main(int argc, char** argv)
     const double scale = argc > 5 ? std::atof(argv[5]) : 1.5;
     bool dark = false;
     bool list = false;
+    bool details = false;
     bool lateWorkArea = false;
     std::vector<std::string> select;
     for (int i = 6; i < argc; ++i) {
@@ -110,6 +111,8 @@ int main(int argc, char** argv)
             dark = true;
         else if (argument == "list")
             list = true;
+        else if (argument == "details")
+            details = true;
         else if (argument == "late-work-area")
             lateWorkArea = true;
         else if (argument.starts_with("select="))
@@ -122,6 +125,9 @@ int main(int argc, char** argv)
         return captureDesktop(app, output, width, height, scale, select, lateWorkArea);
     fm::Preferences::instance().setReadOnly(true);
     fm::Preferences::instance().setViewMethod(list ? fm::Preferences::List : fm::Preferences::Grid);
+    fm::Preferences::instance().setShowDetailsPane(details);
+    if (details)
+        fm::Preferences::instance().setDetailsPaneWidth(fm::Preferences::kDefaultDetailsPaneWidth);
 
     Host host;
     fm::FolderWindow window(&host, {folder, {}, {}, {}});

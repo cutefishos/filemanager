@@ -136,6 +136,7 @@ add_library(fm-ui STATIC
     src/core/drop.cpp
     src/views/colors.cpp
     src/views/completionpopup.cpp
+    src/views/detailspane.cpp
     src/views/foldermenu.cpp
     src/views/folderpage.cpp
     src/views/folderview.cpp
