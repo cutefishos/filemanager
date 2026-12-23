@@ -8,6 +8,7 @@
 #include "base/settings.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace fm {
 
@@ -38,6 +39,10 @@ Preferences::Preferences(const std::string& path)
     m_gridIconSize = s.doubleValue("gridIconSize", m_gridIconSize);
     m_sidebarWidth = s.doubleValue("sidebarWidth", m_sidebarWidth);
     m_showHiddenFiles = s.boolValue("showHiddenFiles", m_showHiddenFiles);
+    m_showDetailsPane = s.boolValue("showDetailsPane", m_showDetailsPane);
+    const double paneWidth = s.doubleValue("detailsPaneWidth", m_detailsPaneWidth);
+    if (std::isfinite(paneWidth))
+        m_detailsPaneWidth = std::clamp(paneWidth, 180.0, 420.0);
     // Type sorting used to be stored as 6, which is not a model column.
     if (m_sortMode == 6)
         m_sortMode = Type;
@@ -66,8 +71,29 @@ void Preferences::save()
     s.setValue("gridIconSize", m_gridIconSize);
     s.setValue("sidebarWidth", m_sidebarWidth);
     s.setValue("showHiddenFiles", m_showHiddenFiles);
+    s.setValue("showDetailsPane", m_showDetailsPane);
+    s.setValue("detailsPaneWidth", m_detailsPaneWidth);
     s.sync();
     changed.emit();
+}
+
+void Preferences::setShowDetailsPane(bool show)
+{
+    if (m_showDetailsPane == show)
+        return;
+    m_showDetailsPane = show;
+    save();
+}
+
+void Preferences::setDetailsPaneWidth(double width)
+{
+    if (!std::isfinite(width))
+        return;
+    width = std::clamp(std::round(width), 180.0, 420.0);
+    if (m_detailsPaneWidth == width)
+        return;
+    m_detailsPaneWidth = width;
+    save();
 }
 
 void Preferences::setShowHiddenFiles(bool show)

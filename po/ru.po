@@ -1370,3 +1370,30 @@ msgstr "Файловый менеджер"
 #: data/cutefish-filemanager.desktop
 msgid "Browse and manage your files"
 msgstr "Просмотр и управление файлами"
+
+msgid "Details Pane"
+msgstr "Панель сведений"
+
+msgid "Select a file to preview"
+msgstr "Выберите файл для предпросмотра"
+
+msgid "Details"
+msgstr "Сведения"
+
+msgid "Resolution"
+msgstr "Разрешение"
+
+msgid "Modified"
+msgstr "Изменён"
+
+msgid "Created"
+msgstr "Создан"
+
+msgid "Location"
+msgstr "Расположение"
+
+msgid "Items"
+msgstr "Объекты"
+
+msgid "Results"
+msgstr "Результаты"

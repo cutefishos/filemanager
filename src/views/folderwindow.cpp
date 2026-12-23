@@ -8,6 +8,7 @@
 #include "model/places.h"
 #include "ops/operations.h"
 #include "views/folderview.h"
+#include "views/detailspane.h"
 #include "views/gridview.h"
 #include "dialogs/archivepasswordprompt.h"
 #include "views/foldermenu.h"
@@ -292,6 +293,14 @@ public:
         forward->setName("forwardButton");
         pathBar = addChild<PathBar>();
         viewMode = addChild<ViewModeButtons>();
+        detailsPlate = addChild<ui::HeaderButtonGroup>();
+        details = detailsPlate->addButton("filemanager-details-pane", 24);
+        details->setName("detailsPaneButton");
+        details->setToolTip(tr("Details Pane"));
+        details->onClicked = [] {
+            auto& preferences = Preferences::instance();
+            preferences.setShowDetailsPane(!preferences.showDetailsPane());
+        };
         searchPlate = addChild<ui::HeaderButtonGroup>();
         search = searchPlate->addButton("search");
         search->setName("searchButton");
@@ -308,6 +317,7 @@ public:
         navigation->setVisible(!titleOnly);
         pathBar->setVisible(!titleOnly);
         viewMode->setVisible(!titleOnly);
+        detailsPlate->setVisible(!titleOnly);
         searchPlate->setVisible(!titleOnly);
         title->setVisible(titleOnly);
         requestLayout();
@@ -318,6 +328,8 @@ public:
     ui::HeaderButton* forward;
     PathBar* pathBar;
     ViewModeButtons* viewMode;
+    ui::HeaderButtonGroup* detailsPlate;
+    ui::HeaderButton* details;
     ui::HeaderButtonGroup* searchPlate;
     ui::HeaderButton* search;
     ui::Label* title;
@@ -347,7 +359,11 @@ protected:
         const double viewModeX = searchX - ui::window_controls::kSpacing - viewModeSize.width;
         viewMode->setGeometry({viewModeX, kButtonsTopMargin + (kButtonSize - viewModeSize.height) / 2,
                                viewModeSize.width, viewModeSize.height});
-        const double pathEnd = viewModeX - ui::window_controls::kSpacing;
+        const ui::SizeF detailsSize = detailsPlate->sizeHint();
+        const double detailsX = viewModeX - ui::window_controls::kSpacing - detailsSize.width;
+        detailsPlate->setGeometry({detailsX, kButtonsTopMargin + (kButtonSize - detailsSize.height) / 2,
+                                   detailsSize.width, detailsSize.height});
+        const double pathEnd = detailsX - ui::window_controls::kSpacing;
         pathBar->setGeometry({x, kButtonsTopMargin, std::max(0.0, pathEnd - x), kButtonSize});
     }
 
@@ -373,6 +389,83 @@ private:
     bool m_titleOnly = false;
 };
 
+// Fill the section of the shared toolbar that extends over the details
+// pane. Without it the title bar exposed the translucent window background.
+class DetailsHeaderBackdrop : public ui::View
+{
+protected:
+    void paint(ui::Painter& painter) override
+    {
+        painter.fillRect(localRect(), ui::Theme::current().secondBackground);
+    }
+};
+
+// The right-hand counterpart of SidebarDivider: dragging left makes the
+// pane wider. The window supplies the available width to keep the file view usable.
+class DetailsDivider : public ui::View
+{
+public:
+    static constexpr double kWidth = 9;
+    DetailsDivider() { setTouchBehavior(ui::TouchBehavior::Drag); }
+    double paneWidth = Preferences::kDefaultDetailsPaneWidth;
+    double maximumWidth = 420;
+    std::function<void(double)> onResized;
+    std::function<void(std::optional<double>)> onFinished;
+    bool acceptsPointer() const override { return true; }
+    ui::CursorShape cursorShape() const override { return ui::CursorShape::ResizeHorizontal; }
+
+protected:
+    void paint(ui::Painter& painter) override
+    {
+        const double height = geometry().height;
+        if (height < 64)
+            return;
+        painter.fillRoundedRect({(kWidth - 3) / 2, (height - 30) / 2, 3, 30}, 1.5,
+                                ui::Theme::current().disabledText.withAlpha(0.32));
+    }
+
+    void pointerPress(const ui::PointerEvent& event) override
+    {
+        if (event.button != ui::MouseButton::Left)
+            return;
+        if (event.clickCount == 2) {
+            m_dragging = false;
+            onFinished(Preferences::kDefaultDetailsPaneWidth);
+            return;
+        }
+        m_dragging = true;
+        m_startWidth = paneWidth;
+        m_startX = mapToWindow(event.position).x;
+    }
+
+    void pointerMove(const ui::PointerEvent& event) override
+    {
+        if (m_dragging)
+            onResized(widthAt(event));
+    }
+
+    void pointerRelease(const ui::PointerEvent& event) override
+    {
+        if (!m_dragging)
+            return;
+        m_dragging = false;
+        const double width = widthAt(event);
+        onFinished(width == m_startWidth ? std::nullopt : std::optional{width});
+    }
+
+private:
+    double widthAt(const ui::PointerEvent& event) const
+    {
+        const double delta = std::round(m_startX - mapToWindow(event.position).x);
+        if (delta == 0)
+            return m_startWidth;
+        return std::clamp(std::round(m_startWidth + delta), 180.0, maximumWidth);
+    }
+    bool m_dragging = false;
+    double m_startWidth = Preferences::kDefaultDetailsPaneWidth;
+    double m_startX = 0;
+};
+
 class FolderWindowRoot : public ui::View
 {
 public:
@@ -383,6 +476,11 @@ public:
         sidebar = addChild<SideBar>(FolderWindow::kHeaderInset);
         pages = addChild<ui::View>();
         pages->setName("pages");
+        detailsHeader = addChild<DetailsHeaderBackdrop>();
+        detailsHeader->setName("detailsHeaderBackdrop");
+        detailsHeader->setVisible(false);
+        detailsPane = addChild<DetailsPane>();
+        detailsPane->setVisible(false);
         tabBar = addChild<ui::WindowTabBar>();
         tabBar->setName("folderTabBar");
         tabBar->setTabWidthRange(140, 0);
@@ -400,6 +498,22 @@ public:
         divider = addChild<ui::SidebarDivider>(SideBar::kMinimumWidth, SideBar::kMaximumWidth,
                                                SideBar::kDefaultWidth);
         divider->setName("sidebarDivider");
+        detailsDivider = addChild<DetailsDivider>();
+        detailsDivider->setName("detailsDivider");
+        detailsDivider->setVisible(false);
+        detailsWidth = Preferences::instance().detailsPaneWidth();
+        detailsDivider->onResized = [this](double width) {
+            previewWidth = width;
+            requestLayout();
+        };
+        detailsDivider->onFinished = [this](std::optional<double> width) {
+            previewWidth.reset();
+            if (width) {
+                detailsWidth = *width;
+                Preferences::instance().setDetailsPaneWidth(*width);
+            }
+            requestLayout();
+        };
         sidebar->setVisible(!standalone);
         divider->setVisible(!standalone);
         sidebarWidth = std::clamp(Preferences::instance().sidebarWidth(), SideBar::kMinimumWidth,
@@ -421,6 +535,11 @@ public:
     ui::SidebarDivider* divider;
     double sidebarWidth;
     ui::View* pages;
+    DetailsHeaderBackdrop* detailsHeader;
+    DetailsPane* detailsPane;
+    DetailsDivider* detailsDivider;
+    double detailsWidth = Preferences::kDefaultDetailsPaneWidth;
+    std::optional<double> previewWidth;
     ui::WindowTabBar* tabBar;
     ui::HeaderButton* newTab;
     SearchScopeBar* scopeBar;
@@ -443,18 +562,34 @@ protected:
         const double width = geometry().width;
         const double height = geometry().height;
         // The folder view keeps the width it has at the window's minimum size.
+        const bool detailsShown = detailsPane->isVisible();
+        // Keep room for the file view even at the window's minimum size.
+        const double minimumContent = detailsShown ? 240 : kMinimumContentWidth;
+        const double minimumPane = detailsShown ? 180 : 0;
         const double widest = std::max(SideBar::kMinimumWidth,
-                                       std::min(SideBar::kMaximumWidth, width - kMinimumContentWidth));
+                                       std::min(SideBar::kMaximumWidth, width - minimumContent - minimumPane));
         const double left = standalone ? 0 : std::min(sidebarWidth, widest);
+        const double maxPane = std::max(180.0, std::min(420.0, width - left - minimumContent));
+        const double paneWidth = detailsShown ? std::clamp(previewWidth.value_or(detailsWidth), 180.0, maxPane) : 0;
         sidebar->setGeometry({0, 0, left, height});
         row->sidebarWidth = left;
         row->requestLayout();
         divider->setSidebarWidth(left);
         divider->setGeometry({left - ui::SidebarDivider::kWidth / 2, 0, ui::SidebarDivider::kWidth, height});
         const ui::RectF content {left, 0, std::max(0.0, width - left), height};
-        pages->setGeometry(content);
+        const double fileWidth = std::max(0.0, content.width - paneWidth);
+        pages->setGeometry({left, 0, fileWidth, height});
         for (const auto& page : pages->children())
-            page->setGeometry({0, 0, content.width, content.height});
+            page->setGeometry({0, 0, fileWidth, height});
+        const double paneTop = barsHeight();
+        detailsHeader->setVisible(detailsShown);
+        detailsHeader->setGeometry({left + fileWidth, 0, paneWidth, paneTop});
+        detailsPane->setGeometry({left + fileWidth, paneTop, paneWidth, std::max(0.0, height - paneTop)});
+        detailsDivider->setVisible(detailsShown);
+        detailsDivider->paneWidth = paneWidth;
+        detailsDivider->maximumWidth = maxPane;
+        detailsDivider->setGeometry({left + fileWidth - DetailsDivider::kWidth / 2, paneTop,
+                                     DetailsDivider::kWidth, std::max(0.0, height - paneTop)});
 
         double y = FolderWindow::kHeaderInset;
         const double tabBarHeight = tabsShown ? FolderWindow::kTabBarHeight : 0;
@@ -684,6 +819,7 @@ void FolderWindow::retranslate()
     m_sidebar->retranslate();
     m_pathBar->retranslate();
     m_root->row->viewMode->retranslate();
+    m_root->row->details->setToolTip(tr("Details Pane"));
     m_root->scopeBar->retranslate();
     m_root->trashBar->retranslate();
     for (const Tab& tab : m_tabs)
@@ -753,6 +889,10 @@ void FolderWindow::addShortcuts()
         setCurrentTab((m_currentTab + tabCount() - 1) % std::max(1, tabCount()));
     });
     window.addShortcut(ui::ControlModifier, 'f', [this] { m_pathBar->openSearch(); });
+    window.addShortcut(ui::AltModifier, 'p', [] {
+        auto& preferences = Preferences::instance();
+        preferences.setShowDetailsPane(!preferences.showDetailsPane());
+    });
 }
 
 static bool onVolume(const std::string& path, const std::string& root)
@@ -825,6 +965,19 @@ void FolderWindow::openTabSelecting(const FolderPage::Start& start, int index)
     }));
     tab.subscriptions.push_back(raw->model().notification.connect([this](const std::string& message) {
         notify(message);
+    }));
+    const auto selectionUpdated = [this, raw] {
+        if (currentPage() == raw)
+            updateDetailsPane();
+    };
+    tab.subscriptions.push_back(raw->model().selectionChanged.connect(selectionUpdated));
+    tab.subscriptions.push_back(raw->model().statusChanged.connect(selectionUpdated));
+    tab.subscriptions.push_back(raw->model().listingCompleted.connect(selectionUpdated));
+    tab.subscriptions.push_back(raw->model().rowsChanged.connect([selectionUpdated](const ContentsChange&) {
+        selectionUpdated();
+    }));
+    tab.subscriptions.push_back(raw->model().rowDataChanged.connect([selectionUpdated](int) {
+        selectionUpdated();
     }));
     tab.subscriptions.push_back(raw->model().countChanged.connect([this, raw] {
         if (currentPage() == raw)
@@ -1119,7 +1272,19 @@ void FolderWindow::updateHeader()
     const double height = headerHeight();
     for (const Tab& tab : m_tabs)
         tab.page->setHeaderHeight(height);
+    updateDetailsPane();
     m_root->requestLayout();
+}
+
+void FolderWindow::updateDetailsPane()
+{
+    const bool show = m_kind == Kind::Browser && Preferences::instance().showDetailsPane();
+    m_root->row->details->setChecked(show);
+    if (!show && !m_root->detailsPane->isVisible())
+        return;
+    m_root->detailsPane->setVisible(show);
+    FolderPage* page = currentPage();
+    m_root->detailsPane->updateSelection(show && page ? &page->model() : nullptr);
 }
 
 void FolderWindow::updateBackground()
@@ -1306,11 +1471,22 @@ void FolderWindow::buildMainMenu()
     view->addSeparator();
     const size_t refresh = view->addItem(tr("Refresh"), onPage([](FolderPage& page) { page.model().refresh(); }));
     view->setItemKeyEquivalent(refresh, "F5", 0);
-    view->onAboutToShow = [prepare, view, icons, list, hidden] {
+    std::optional<size_t> details;
+    if (browser) {
+        view->addSeparator();
+        details = view->addItem(tr("Details Pane"), [] {
+            auto& preferences = Preferences::instance();
+            preferences.setShowDetailsPane(!preferences.showDetailsPane());
+        });
+        view->setItemKeyEquivalent(*details, "p", alt);
+    }
+    view->onAboutToShow = [prepare, view, icons, list, hidden, details] {
         prepare();
         const Preferences& preferences = Preferences::instance();
         view->setItemChecked(icons, preferences.viewMethod() == Preferences::Grid);
         view->setItemChecked(list, preferences.viewMethod() == Preferences::List);
+        if (details)
+            view->setItemChecked(*details, preferences.showDetailsPane());
         if (ui::commandKeys())
             view->setItemKeyEquivalent(hidden, ".", ui::ControlModifier | ui::ShiftModifier);
         else
