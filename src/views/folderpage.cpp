@@ -146,6 +146,8 @@ std::string FolderPage::currentUrl() const
 
 std::string FolderPage::shownUrl() const
 {
+    if (!m_model->searchText().empty())
+        return m_model->searchFolder();
     return m_columns ? m_columns->shownPath() : currentUrl();
 }
 

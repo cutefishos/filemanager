@@ -53,7 +53,8 @@ public:
     FolderView* view() const { return m_view; }
     std::string currentUrl() const;
     // The folder the title and the path are for: in the columns mode the
-    // selected folder, whose contents show, else the current one.
+    // selected folder, whose contents show, else the current one. A search
+    // begun there keeps it.
     std::string shownUrl() const;
     std::string folderName() const;
     // "Searching “…”" while searching, else the folder's name.

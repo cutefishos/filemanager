@@ -235,6 +235,8 @@ ColumnBrowser::ColumnBrowser(FolderModelHost* host, FolderModel& model)
         rebuild();
         m_childTimer.start();
     }));
+    // Back from a search, the folder it was in is selected again once listed.
+    m_shown = model.searchFolder();
     rebuild();
     m_childTimer.start();
 }

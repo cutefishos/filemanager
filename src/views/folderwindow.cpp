@@ -107,7 +107,7 @@ public:
 protected:
     bool folderIsHome() const
     {
-        return m_model && m_model->resolvedUrl() == FolderModel::resolve("~");
+        return m_model && m_model->searchFolderUrl() == FolderModel::resolve("~");
     }
 
     void layout() override
@@ -1122,7 +1122,7 @@ void FolderWindow::updateHeader()
     m_root->tabsShown = m_tabs.size() > 1 || m_incoming || m_detaching;
     m_root->scopeShown = !model.searchText().empty();
     m_root->trashShown = model.isTrash() && model.searchText().empty();
-    m_root->scopeBar->setModel(&model, page->folderName());
+    m_root->scopeBar->setModel(&model, FolderModel::folderName(page->shownUrl()));
     m_root->trashBar->setModel(&model);
     const double height = headerHeight();
     for (const Tab& tab : m_tabs)

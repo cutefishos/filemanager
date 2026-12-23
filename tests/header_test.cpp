@@ -13,6 +13,7 @@
 #include "base/url.h"
 #include "ui/application.h"
 #include "ui/header_button.h"
+#include "ui/label.h"
 #include "ui/menu.h"
 #include "ui/test_input.h"
 #include "ui/text_area.h"
@@ -178,6 +179,35 @@ TEST(HeaderTest, TrashOffersNoColumns)
     EXPECT_FALSE(list->isChecked());
     EXPECT_EQ(group->geometry().width, width);
     EXPECT_DOUBLE_EQ(gap(), 6);
+    preferences.setViewMethod(fm::Preferences::Grid);
+}
+
+TEST(HeaderTest, SearchScopeNamesTheShownFolder)
+{
+    fmtest::TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    std::filesystem::create_directories(directory.filePath("picked"));
+    auto& preferences = fm::Preferences::instance();
+    preferences.setViewMethod(fm::Preferences::Columns);
+    WindowHost host;
+    fm::FolderPage::Start start;
+    start.url = base::url::fromLocalFile(directory.path());
+    start.selection = {base::url::fromLocalFile(directory.filePath("picked"))};
+    fm::FolderWindow folderWindow(&host, start, {600, 500});
+    folderWindow.show();
+    fm::FolderPage* page = folderWindow.currentPage();
+    ASSERT_TRUE(runUntil(s_app->loop(), [&] { return page->tabTitle() == "picked"; }));
+    page->model().setSearchText("anything");
+    folderWindow.window().grab();
+    ui::View* bar = findView(folderWindow.window().contentView(), "searchScopeBar");
+    ASSERT_TRUE(bar);
+    bool named = false;
+    for (const auto& child : bar->children()) {
+        const auto* label = dynamic_cast<ui::Label*>(child.get());
+        named |= label && label->isVisible() && label->text().find("picked") != std::string::npos;
+    }
+    EXPECT_TRUE(named);
+    page->model().setSearchText({});
     preferences.setViewMethod(fm::Preferences::Grid);
 }
 

@@ -752,3 +752,51 @@ TEST_F(ColumnBrowserTest, DividersStopBelowTheBars)
     EXPECT_TRUE(divided(42));
     EXPECT_TRUE(divided(395));
 }
+
+TEST_F(ColumnBrowserTest, SearchLooksInTheShownFolder)
+{
+    fm::FolderModel& model = m_page->model();
+    model.setSearchHome(false);
+    std::ofstream(m_top + "/needle-top.txt") << "x";
+    std::ofstream(m_top + "/alpha/needle-in.txt") << "x";
+    selectInTop("alpha");
+    ASSERT_TRUE(until([this] { return m_page->shownUrl() == m_top + "/alpha"; }));
+    std::vector<std::string> shown;
+    const auto subscription = m_page->shownUrlChanged.connect([&] { shown.push_back(m_page->shownUrl()); });
+    model.setSearchText("needle");
+    EXPECT_EQ(model.searchFolder(), m_top + "/alpha");
+    EXPECT_TRUE(until([&] { return model.status() == fm::FolderModel::Status::Ready && model.count() == 1; }));
+    EXPECT_EQ(model.item(0)->name, "needle-in.txt");
+
+    // Emptied and typed again at once, it is still in that folder.
+    model.setSearchText({});
+    model.setSearchText("needle-");
+    EXPECT_EQ(model.searchFolder(), m_top + "/alpha");
+
+    // Ended, the columns are as they were, under the same path all along.
+    model.setSearchText({});
+    EXPECT_TRUE(until([this] { return column(m_top + "/alpha") != nullptr; }));
+    EXPECT_EQ(m_page->currentUrl(), m_top);
+    EXPECT_EQ(model.selectedPath(), m_top + "/alpha");
+    EXPECT_EQ(std::count(shown.begin(), shown.end(), m_top + "/alpha"), std::ptrdiff_t(shown.size()));
+
+    // Back from a folder opened from the results, too.
+    model.setSearchText("inner");
+    ASSERT_TRUE(until([&] { return model.count() == 1; }));
+    m_page->openUrl(m_top + "/alpha/inner");
+    ASSERT_TRUE(settle(m_top + "/alpha/inner"));
+    m_page->goBack();
+    ASSERT_TRUE(settle(m_top));
+    EXPECT_TRUE(until([this] { return m_page->shownUrl() == m_top + "/alpha"; }));
+
+    // With a file selected, in the folder that has it; so in the other views.
+    selectInTop("file.txt");
+    model.setSearchText("needle");
+    EXPECT_EQ(model.searchFolder(), m_top);
+    model.setSearchText({});
+    fm::Preferences::instance().setViewMethod(fm::Preferences::List);
+    selectInTop("alpha");
+    model.setSearchText("needle");
+    EXPECT_EQ(model.searchFolder(), m_top);
+    model.setSearchText({});
+}

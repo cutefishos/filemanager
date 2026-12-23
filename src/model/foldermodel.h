@@ -173,6 +173,10 @@ public:
     // Search.
     const std::string& searchText() const { return m_searchText; }
     void setSearchText(const std::string& text);
+    // The folder a search is in unless in home: the current one, or the one
+    // that was selected where new documents would go into it.
+    std::string searchFolder() const { return m_searchTarget ? m_searchTarget->path : m_url; }
+    std::string searchFolderUrl() const { return m_searchTarget ? m_searchTarget->url : resolvedUrl(); }
     bool searchHome() const { return m_searchHome; }
     void setSearchHome(bool home);
     bool searchBusy() const { return m_searchBusy; }
@@ -324,6 +328,8 @@ private:
     bool m_sortDirsFirst = true;
     bool m_showHiddenFiles = false;
     std::string m_searchText;
+    // Selected as the search began, and again once it ends.
+    FileItemPtr m_searchTarget;
     bool m_searchHome = true;
     bool m_searchBusy = false;
 

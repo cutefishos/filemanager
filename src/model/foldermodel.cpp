@@ -459,6 +459,7 @@ void FolderModel::setUrl(const std::string& url)
 
     // Opening a folder ends a search; opening the searched one lists it again.
     const bool wasSearching = !m_searchText.empty();
+    m_searchTarget.reset();
     if (wasSearching) {
         m_searchText.clear();
         searchChanged.emit();
@@ -870,8 +871,18 @@ void FolderModel::setSearchText(const std::string& text)
 {
     if (m_searchText == text)
         return;
+    if (m_searchText.empty()) {
+        // Begun again before the folder of the last one is back: still that one.
+        if (!m_searchTarget || m_pendingSelection != std::vector<std::string> {m_searchTarget->url})
+            m_searchTarget = selectedTarget();
+        // A folder opened from the results leads back to it.
+        if (m_searchTarget)
+            m_history.setCurrentSelection({m_searchTarget->url});
+    }
     m_searchText = text;
     updateSearch();
+    if (text.empty() && m_searchTarget)
+        m_pendingSelection = {m_searchTarget->url};
     searchChanged.emit();
     historyChanged.emit();
 }
@@ -897,7 +908,7 @@ void FolderModel::updateSearch()
 {
     m_pendingSelection.clear();
     m_dragUrls.clear();
-    const std::string root = m_searchHome ? base::url::fromLocalFile(homePath()) : resolvedUrl();
+    const std::string root = m_searchHome ? base::url::fromLocalFile(homePath()) : searchFolderUrl();
     m_selection.clear();
     m_contents.clear();
     if (m_searchText.empty())
