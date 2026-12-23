@@ -379,8 +379,9 @@ public:
         m_boundColumns = c;
 
         const ui::Theme& theme = ui::Theme::current();
-        const ui::Color primary = m_selected ? style::selectedTextColor() : theme.text;
-        const ui::Color secondary = m_selected ? style::selectedTextColor() : theme.disabledText;
+        const bool highlighted = m_selected && !m_list->mutedSelection();
+        const ui::Color primary = highlighted ? style::selectedTextColor() : theme.text;
+        const ui::Color secondary = highlighted ? style::selectedTextColor() : theme.disabledText;
         const double textOpacity = item->isHidden ? 0.6 : 1.0;
 
         std::string icon = item->iconName;
@@ -467,7 +468,7 @@ protected:
 
         ui::Color fill {0, 0, 0, 0};
         if (m_selected)
-            fill = theme.highlight;
+            fill = m_list->mutedSelection() ? style::textAlpha(0.12) : theme.highlight;
         else if (m_index % 2 == 1)
             fill = ui::color(FmColor::AlternateRow);
         if (fill.a == 0)

@@ -78,6 +78,10 @@ public:
     double bottomMargin() const { return 6 + bottomInset(); }
     ui::RectF rowRect(int index) const;
 
+    // Selected rows in grey, for a column the keys do not go to.
+    void setMutedSelection(bool muted) { m_mutedSelection = muted; }
+    bool mutedSelection() const { return m_mutedSelection; }
+
     // For the rows.
     bool isDropTarget(int index) const { return dropTargetIndex() == index; }
     bool dropAllowed() const { return dropTargetAllowed(); }
@@ -104,6 +108,7 @@ private:
     ListColumns m_columns;
     // Null in a column.
     ListHeader* m_header = nullptr;
+    bool m_mutedSelection = false;
     std::map<int, ListRow*> m_rows;
     std::vector<ListRow*> m_spare;
     base::Subscription m_preferences;

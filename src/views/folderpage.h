@@ -23,6 +23,7 @@ class Label;
 namespace fm {
 
 class FolderModel;
+class ColumnBrowser;
 class FolderModelHost;
 class FolderView;
 class PreviewClient;
@@ -85,15 +86,20 @@ protected:
 private:
     void watchFolder();
     void createView();
+    FolderView* createColumns();
     // The grid for an arranged folder, else the preference's view.
     int wantedViewMethod() const;
     void loadArrangement();
     void restoreViewPosition(bool complete);
     bool handleKey(const ui::KeyEvent& event);
 
+    FolderModelHost* m_host;
     std::unique_ptr<FolderModel> m_model;
     std::unique_ptr<PreviewClient> m_preview;
     FolderView* m_view = nullptr;
+    // Holds the view in the columns mode, null in the others.
+    ColumnBrowser* m_columns = nullptr;
+    // Null in the columns mode, whose columns have their own.
     ui::HeaderBackdrop* m_backdrop = nullptr;
     ui::Label* m_noResults;
     class SearchPathStrip* m_pathStrip = nullptr;

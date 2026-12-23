@@ -7,6 +7,7 @@
 #include "core/preferences.h"
 #include "core/standardfolders.h"
 #include "model/foldermodel.h"
+#include "views/columnbrowser.h"
 #include "views/gridview.h"
 #include "views/listview.h"
 #include "views/pathbar.h"
@@ -34,7 +35,8 @@ static constexpr double kSmallSpacing = 6;
 static constexpr double kLargeSpacing = 12;
 
 FolderPage::FolderPage(FolderModelHost* host, const Start& start)
-    : m_model(std::make_unique<FolderModel>(host))
+    : m_host(host)
+    , m_model(std::make_unique<FolderModel>(host))
     , m_preview(std::make_unique<PreviewClient>())
 {
     setName("folderPage");
@@ -275,15 +277,16 @@ void FolderPage::createView()
 {
     m_viewMethod = wantedViewMethod();
     if (m_view) {
-        std::shared_ptr<View> old = takeChild(m_view);
+        std::shared_ptr<View> old = takeChild(m_columns ? static_cast<View*>(m_columns) : m_view);
         base::EventLoop::current()->post([old] {});
+        m_columns = nullptr;
     }
 
     FolderView* view;
     if (m_viewMethod == Preferences::List)
         view = addChild<FolderListView>(*m_model);
     else if (m_viewMethod == Preferences::Columns)
-        view = addChild<FolderListView>(*m_model, FolderListView::Style::Column);
+        view = createColumns();
     else
         view = addChild<FolderGridView>(*m_model);
     if (auto* grid = dynamic_cast<FolderGridView*>(view))
@@ -298,9 +301,12 @@ void FolderPage::createView()
     view->onKeyPressed = [this](const ui::KeyEvent& event) { return handleKey(event); };
 
     // Inside the view, so the list's column header stays above the blur.
-    m_backdrop = view->addChild<ui::HeaderBackdrop>(view);
-    m_backdrop->setBaseColor(ui::Theme::current().secondBackground);
-    m_backdrop->setSeparatorVisible(m_viewMethod != Preferences::List);
+    m_backdrop = nullptr;
+    if (!m_columns) {
+        m_backdrop = view->addChild<ui::HeaderBackdrop>(view);
+        m_backdrop->setBaseColor(ui::Theme::current().secondBackground);
+        m_backdrop->setSeparatorVisible(m_viewMethod != Preferences::List);
+    }
     if (!m_pathStrip) {
         m_pathStrip = addChild<SearchPathStrip>(this);
         m_subscriptions.push_back(m_model->selectionChanged.connect([this] { m_pathStrip->update(); }));
@@ -310,6 +316,25 @@ void FolderPage::createView()
     raiseChild(m_noResults);
     requestLayout();
     focusView();
+}
+
+FolderView* FolderPage::createColumns()
+{
+    m_columns = addChild<ColumnBrowser>(m_host, *m_model);
+    m_columns->onActivated = [this](const std::string& path, const std::vector<std::string>& selection) {
+        if (path != currentUrl())
+            m_model->setUrl(path);
+        if (selection.empty())
+            m_model->clearSelection();
+        else
+            m_model->selectUrlsWhenListed(selection);
+        focusView();
+    };
+    m_columns->onContextMenu = [this](ui::PointF position) {
+        if (onContextMenu)
+            onContextMenu(position);
+    };
+    return m_columns->activeView();
 }
 
 void FolderPage::setHeaderHeight(double height)
@@ -323,7 +348,11 @@ void FolderPage::setHeaderHeight(double height)
 void FolderPage::layout()
 {
     const ui::RectF rect = localRect();
-    if (m_view) {
+    const bool searching = !m_model->searchText().empty();
+    if (m_columns) {
+        m_columns->setGeometry(rect);
+        m_columns->setInsets(m_headerHeight, searching ? 28 : 0);
+    } else if (m_view) {
         m_view->setGeometry(rect);
         if (m_viewMethod == Preferences::List)
             m_view->setTopInset(m_headerHeight + kSmallSpacing);
@@ -332,10 +361,11 @@ void FolderPage::layout()
         m_backdrop->setBaseColor(ui::Theme::current().secondBackground);
         m_backdrop->setVisible(m_view->topInset() > 0);
         m_backdrop->setGeometry({0, 0, rect.width, m_view->headerHeight()});
-        const bool searching = !m_model->searchText().empty();
+        m_view->setBottomInset(searching ? 28 : 0);
+    }
+    if (m_view) {
         m_pathStrip->setVisible(searching);
         m_pathStrip->setGeometry({0, rect.height - 28, rect.width, 28});
-        m_view->setBottomInset(searching ? 28 : 0);
     }
 
     const FolderModel& model = *m_model;
