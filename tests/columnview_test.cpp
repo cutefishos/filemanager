@@ -431,9 +431,9 @@ TEST_F(ColumnBrowserTest, ContentsFollowARenameAndARemoval)
     ui::TestInput::click(m_window, rowPoint(m_top + "/alpha/inner"));
     ASSERT_TRUE(until([this] { return column(m_top + "/alpha/inner") != nullptr; }));
     std::filesystem::rename(m_top + "/alpha/inner", m_top + "/alpha/other");
-    EXPECT_TRUE(until([this] { return column(m_top + "/alpha/inner") == nullptr; }));
-    m_page->model().selectUrlsWhenListed({m_top + "/alpha/other"});
     EXPECT_TRUE(until([this] { return column(m_top + "/alpha/other") != nullptr; }));
+    EXPECT_EQ(column(m_top + "/alpha/inner"), nullptr);
+    EXPECT_EQ(m_page->shownUrl(), m_top + "/alpha/other");
     std::filesystem::remove_all(m_top + "/alpha/other");
     EXPECT_TRUE(until([this] { return paths() == fm::ColumnBrowser::columnPaths(m_top + "/alpha"); }));
 }
@@ -799,4 +799,15 @@ TEST_F(ColumnBrowserTest, SearchLooksInTheShownFolder)
     model.setSearchText("needle");
     EXPECT_EQ(model.searchFolder(), m_top);
     model.setSearchText({});
+}
+
+TEST_F(ColumnBrowserTest, NewFolderIsNotTheRemovedOneRenamed)
+{
+    ui::TestInput::click(m_window, rowPoint(m_top + "/alpha/inner"));
+    ASSERT_TRUE(until([this] { return m_page->shownUrl() == m_top + "/alpha/inner"; }));
+    std::filesystem::remove_all(m_top + "/alpha/inner");
+    std::filesystem::create_directory(m_top + "/alpha/fresh");
+    EXPECT_TRUE(until([this] { return m_page->shownUrl() == m_top + "/alpha"; }));
+    fmtest::runFor(s_app->loop(), 200);
+    EXPECT_EQ(m_page->model().selectionCount(), 0);
 }

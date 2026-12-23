@@ -9,7 +9,11 @@
 #include "base/collator.h"
 
 #include <algorithm>
+#include <map>
 #include <numeric>
+#include <tuple>
+#include <unordered_map>
+#include <unordered_set>
 
 namespace fm {
 
@@ -172,6 +176,42 @@ void FolderContents::setFilter(Filter filter)
     schedulePreparation();
 }
 
+// Files gone from the previous rows that are listed under another name: a new
+// file would have a creation time of its own. Those not told apart are left out.
+static std::map<std::string, std::string> findRenames(const FileItemList& previous, const FileItemList& listed,
+                                                      const std::unordered_map<std::string, int>& listedRows)
+{
+    using Key = std::tuple<int64_t, int64_t, uint64_t, bool, bool>;
+    const auto key = [](const FileItem& item) {
+        return Key {item.created, item.modified, item.size, item.isDir, item.isLink};
+    };
+    // Null once a second file has the same key.
+    std::map<Key, const FileItem*> gone;
+    std::unordered_set<std::string> before;
+    for (const FileItemPtr& item : previous) {
+        before.insert(item->url);
+        if (item->created && !listedRows.contains(item->url)) {
+            if (const auto [it, inserted] = gone.try_emplace(key(*item), item.get()); !inserted)
+                it->second = nullptr;
+        }
+    }
+    if (gone.empty())
+        return {};
+    std::map<Key, const FileItem*> added;
+    for (const FileItemPtr& item : listed) {
+        if (before.contains(item->url) || !gone.contains(key(*item)))
+            continue;
+        if (const auto [it, inserted] = added.try_emplace(key(*item), item.get()); !inserted)
+            it->second = nullptr;
+    }
+    std::map<std::string, std::string> renames;
+    for (const auto& [which, item] : added) {
+        if (const FileItem* from = gone[which]; from && item)
+            renames[from->url] = item->url;
+    }
+    return renames;
+}
+
 void FolderContents::prepare()
 {
     if (!m_lister || !isSettled())
@@ -299,6 +339,10 @@ void FolderContents::prepare()
                         std::stable_sort(positions.begin(), positions.end(), less);
                     }
 
+                    // Renames made elsewhere show in the listing alone.
+                    std::map<std::string, std::string> moved = findRenames(previous, incoming, listedRows);
+                    moved.insert(renames.begin(), renames.end());
+
                     // Which listed files a previous row keeps, and those that are new.
                     std::vector<bool> retained(incoming.size(), false);
                     std::vector<int> previousRows(previous.size(), -1);
@@ -310,9 +354,9 @@ void FolderContents::prepare()
                         if (const auto it = listedRows.find(item.url); it != listedRows.end())
                             found = it->second;
                         if (found < 0) {
-                            // A rename we made ourselves: the file went away under its old
-                            // name and is back under the new one; the row stays.
-                            if (const auto renamed = renames.find(item.url); renamed != renames.end()) {
+                            // The file went away under its old name and is back under
+                            // the new one; the row stays.
+                            if (const auto renamed = moved.find(item.url); renamed != moved.end()) {
                                 if (const auto it = listedRows.find(renamed->second); it != listedRows.end()) {
                                     found = it->second;
                                     renamedHere = true;
