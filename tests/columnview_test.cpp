@@ -166,8 +166,28 @@ protected:
         ASSERT_TRUE(until([this] { return column(m_top) && column(m_top)->model().selectedPath() == m_top + "/alpha"; }));
     }
 
+    // The service that moves and copies files, for the test's time.
+    bool startOperations()
+    {
+        base::EventLoop& loop = s_app->loop();
+        fm::OperationsClient::instance();
+        if (!m_operations.start(FILEMANAGER_DAEMON))
+            return false;
+        auto bus = base::dbus::Connection::open(base::dbus::Connection::Bus::Session, &loop);
+        if (!bus)
+            return false;
+        const base::dbus::Proxy manager(bus.get(), "org.cutefish.FileOperations", "/org/cutefish/FileOperations",
+                                        "org.cutefish.FileOperations.Manager1");
+        m_operating = true;
+        return runUntil(loop, [&] { return manager.call("CanUndo").value<bool>().has_value(); });
+    }
+
     void TearDown() override
     {
+        if (m_operating) {
+            m_operations.terminate();
+            EXPECT_TRUE(m_operations.waitForFinished(std::chrono::seconds(3)));
+        }
         m_window.setContentView(std::make_unique<ui::View>());
         fm::Preferences::instance().setViewMethod(fm::Preferences::Grid);
     }
@@ -224,9 +244,31 @@ protected:
         return view->mapToWindow({rect.x + 60, rect.y + rect.height / 2 - view->contentY()});
     }
 
+    // Goes to top and selects an entry of it.
+    void selectInTop(const std::string& name)
+    {
+        if (m_page->currentUrl() != m_top)
+            m_page->openUrl(m_top);
+        ASSERT_TRUE(settle(m_top));
+        m_page->model().selectUrlsWhenListed({m_top + "/" + name});
+        ASSERT_EQ(m_page->model().selectedPath(), m_top + "/" + name);
+    }
+
+    static int entries(const std::string& path)
+    {
+        return int(std::distance(std::filesystem::directory_iterator(path), std::filesystem::directory_iterator()));
+    }
+
+    bool press(uint32_t key, uint32_t modifiers = ui::NoModifier)
+    {
+        return m_page->view()->sendKey(ui::KeyEvent {.key = key, .modifiers = modifiers});
+    }
+
     fmtest::TemporaryDir m_directory;
     std::string m_top;
     PageHost m_host;
+    base::Process m_operations;
+    bool m_operating = false;
     ui::Window m_window;
     fm::FolderPage* m_page = nullptr;
 };
@@ -556,15 +598,7 @@ private:
 
 TEST_F(ColumnBrowserTest, DropGoesIntoTheFolderUnderThePointer)
 {
-    base::EventLoop& loop = s_app->loop();
-    fm::OperationsClient::instance();
-    base::Process daemon;
-    ASSERT_TRUE(daemon.start(FILEMANAGER_DAEMON));
-    auto bus = base::dbus::Connection::open(base::dbus::Connection::Bus::Session, &loop);
-    ASSERT_TRUE(bus);
-    const base::dbus::Proxy manager(bus.get(), "org.cutefish.FileOperations", "/org/cutefish/FileOperations",
-                                    "org.cutefish.FileOperations.Manager1");
-    ASSERT_TRUE(runUntil(loop, [&] { return manager.call("CanUndo").value<bool>().has_value(); }));
+    ASSERT_TRUE(startOperations());
 
     ASSERT_TRUE(fmtest::writeFile(m_top + "/alpha/moved.txt"));
     // On a folder's row in another column, then on the active column's empty space.
@@ -584,9 +618,6 @@ TEST_F(ColumnBrowserTest, DropGoesIntoTheFolderUnderThePointer)
     ui::TestInput::drop(m_window);
     EXPECT_TRUE(until([this] { return std::filesystem::exists(m_top + "/alpha/moved.txt"); }));
     EXPECT_EQ(m_page->currentUrl(), m_top + "/alpha");
-
-    daemon.terminate();
-    EXPECT_TRUE(daemon.waitForFinished(std::chrono::seconds(3)));
 }
 
 // The wheel scrolls the column under the pointer and leaves the others be.
@@ -643,4 +674,63 @@ TEST_F(ColumnBrowserTest, ShownFolderFollowsTheSelection)
     ASSERT_TRUE(until([this] { return m_page->shownUrl() == m_top + "/alpha"; }));
     fm::Preferences::instance().setViewMethod(fm::Preferences::List);
     EXPECT_EQ(m_page->shownUrl(), m_top);
+}
+
+TEST_F(ColumnBrowserTest, PasteGoesIntoTheShownFolder)
+{
+    ASSERT_TRUE(startOperations());
+    selectInTop("file.txt");
+    const int before = entries(m_top);
+    press('c', ui::ControlModifier);
+    selectInTop("beta");
+    press('v', ui::ControlModifier);
+    EXPECT_TRUE(until([this] { return std::filesystem::exists(m_top + "/beta/file.txt"); }));
+    EXPECT_EQ(entries(m_top), before);
+    EXPECT_EQ(m_page->currentUrl(), m_top);
+
+    // A folder copied and pasted at once is duplicated beside itself.
+    press('c', ui::ControlModifier);
+    press('v', ui::ControlModifier);
+    EXPECT_TRUE(until([&] { return entries(m_top) == before + 1; }));
+    EXPECT_EQ(entries(m_top + "/beta"), 1);
+}
+
+TEST_F(ColumnBrowserTest, NewDocumentsGoIntoTheShownFolder)
+{
+    ASSERT_TRUE(startOperations());
+    selectInTop("beta");
+    const int before = entries(m_top);
+    m_page->model().newFolder();
+    ASSERT_TRUE(settle(m_top + "/beta"));
+    // Named where it appears.
+    EXPECT_TRUE(until([this] { return m_page->view()->isRenaming(); }));
+    EXPECT_EQ(entries(m_top + "/beta"), 1);
+    EXPECT_EQ(entries(m_top), before);
+    m_page->view()->cancelRename();
+
+    // Beside a selected file, and in the folder itself in the other views.
+    selectInTop("file.txt");
+    m_page->model().newTextFile();
+    EXPECT_EQ(entries(m_top), before + 1);
+    EXPECT_EQ(m_page->currentUrl(), m_top);
+    fm::Preferences::instance().setViewMethod(fm::Preferences::List);
+    selectInTop("beta");
+    m_page->model().newTextFile();
+    EXPECT_EQ(entries(m_top), before + 2);
+    EXPECT_EQ(entries(m_top + "/beta"), 1);
+}
+
+TEST_F(ColumnBrowserTest, ReadOnlyFolderTakesNoNewDocuments)
+{
+    if (::geteuid() == 0)
+        GTEST_SKIP() << "root writes to every folder";
+    std::filesystem::permissions(m_top + "/beta", std::filesystem::perms::owner_read | std::filesystem::perms::owner_exec);
+    m_page->openUrl(m_top);
+    ASSERT_TRUE(settle(m_top));
+    selectInTop("beta");
+    m_page->model().prepareContextMenu();
+    EXPECT_FALSE(m_page->model().action("newFolder").enabled);
+    m_page->model().newFolder();
+    EXPECT_EQ(m_page->currentUrl(), m_top);
+    std::filesystem::permissions(m_top + "/beta", std::filesystem::perms::owner_all);
 }

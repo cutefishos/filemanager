@@ -75,6 +75,9 @@ public:
     // own, as on the desktop.
     void setOpensFoldersInWindows(bool inWindows);
     bool opensFoldersInWindows() const { return m_isDesktop || m_foldersInWindows; }
+    // New documents and pasted files go into the one selected folder, as where
+    // its contents show beside this one.
+    void setActsInSelectedFolder(bool acts);
 
     // Rows.
     int count() const { return m_contents.count(); }
@@ -293,7 +296,12 @@ private:
     // Mounts the image through cutefish-mountd; its volume shows in the sidebar.
     void openBundle(const FileItem& file);
     void mountDiskImage(const std::string& path);
-    void pasteTo(const std::string& destination, const std::string& selectIn);
+    // With into set, there instead, unless it is among the files itself.
+    void pasteTo(const std::string& folder, const std::string& selectInFolder, const FileItemPtr& into = nullptr);
+    // The selected folder that new documents and pasted files go into, or null.
+    FileItemPtr selectedTarget() const;
+    // The folder a new document goes into, once it is the one shown; empty for none.
+    std::string enterNewDocumentFolder();
     void createActions();
     void updateActions();
     std::string rootUrl() const;
@@ -304,6 +312,7 @@ private:
     FolderModelHost* m_host;
     const bool m_isDesktop;
     bool m_foldersInWindows = false;
+    bool m_actsInSelectedFolder = false;
     DirectoryLister m_lister;
     FolderContents m_contents;
     FolderSizeCache m_folderSizes;

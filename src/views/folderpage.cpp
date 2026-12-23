@@ -304,6 +304,7 @@ void FolderPage::loadArrangement()
 void FolderPage::createView(bool focus)
 {
     m_viewMethod = wantedViewMethod();
+    m_model->setActsInSelectedFolder(m_viewMethod == Preferences::Columns);
     if (m_view) {
         std::shared_ptr<View> old = takeChild(m_columns ? static_cast<View*>(m_columns) : m_view);
         base::EventLoop::current()->post([old] {});
