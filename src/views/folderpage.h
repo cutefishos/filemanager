@@ -44,6 +44,8 @@ public:
         std::string extract;
         // The folder's arrangement, when it was read already.
         std::shared_ptr<const ArrangedFolder> arrangement;
+        // Where the columns start, as columnsRoot().
+        std::string columnsRoot;
     };
 
     FolderPage(FolderModelHost* host, const Start& start);
@@ -56,6 +58,9 @@ public:
     // selected folder, whose contents show, else the current one. A search
     // begun there keeps it.
     std::string shownUrl() const;
+    // The folder opened with openFrom() that the current one is in, where the
+    // columns start; empty for none.
+    const std::string& columnsRoot() const { return m_columnsRoot; }
     std::string folderName() const;
     // "Searching “…”" while searching, else the folder's name.
     std::string tabTitle() const;
@@ -63,6 +68,9 @@ public:
     // The bars over the page's top: the view starts its items under them.
     void setHeaderHeight(double height);
     void openUrl(const std::string& url);
+    // The same, with the columns from root on, or from where they start by
+    // themselves if empty: a place in the sidebar, or a path typed.
+    void openFrom(const std::string& root, const std::string& url);
     void focusView();
     void goBack();
     void goForward();
@@ -105,6 +113,7 @@ private:
     FolderView* m_view = nullptr;
     // Holds the view in the columns mode, null in the others.
     ColumnBrowser* m_columns = nullptr;
+    std::string m_columnsRoot;
     base::Subscription m_shownChanged;
     // Null in the columns mode, whose columns have their own.
     ui::HeaderBackdrop* m_backdrop = nullptr;

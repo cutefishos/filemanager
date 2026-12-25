@@ -597,7 +597,7 @@ FolderWindow::FolderWindow(FileManagerHost* host, const FolderPage::Start& start
     };
     m_pathBar->onEditorAccepted = [this](const std::string& path) {
         if (FolderPage* page = currentPage())
-            page->openUrl(path);
+            page->openFrom({}, path);
     };
     m_pathBar->onOpenInNewTab = [this](const std::string& path) { openTab(path); };
     m_pathBar->onOpenInNewWindow = [this](const std::string& path) {
@@ -611,9 +611,9 @@ FolderWindow::FolderWindow(FileManagerHost* host, const FolderPage::Start& start
 
     m_sidebar->onClicked = [this](const std::string& path) {
         if (FolderPage* page = currentPage())
-            page->openUrl(path);
+            page->openFrom(path, path);
     };
-    m_sidebar->onOpenInNewTab = [this](const std::string& path) { openTab(path); };
+    m_sidebar->onOpenInNewTab = [this](const std::string& path) { openTab(path, path); };
     m_sidebar->onOpenInNewWindow = [this](const std::string& path) {
         if (FolderPage* page = currentPage())
             page->model().openInNewWindow(path);
@@ -621,7 +621,7 @@ FolderWindow::FolderWindow(FileManagerHost* host, const FolderPage::Start& start
 
     m_root->newTab->onClicked = [this] {
         if (FolderPage* page = currentPage())
-            openTab(page->shownUrl());
+            openTab(page->shownUrl(), page->columnsRoot());
     };
     m_tabBar->onCurrentChanged = [this](int index) { setCurrentTab(index); };
     m_tabBar->onCloseRequested = [this](int index) { closeTab(index); };
@@ -744,7 +744,7 @@ void FolderWindow::addShortcuts()
         return;
     window.addShortcut(ui::ControlModifier, 't', [this] {
         if (FolderPage* page = currentPage())
-            openTab(page->shownUrl());
+            openTab(page->shownUrl(), page->columnsRoot());
     });
     window.addShortcut(ui::ControlModifier, ui::key::Tab, [this] {
         setCurrentTab((m_currentTab + 1) % std::max(1, tabCount()));
@@ -797,9 +797,12 @@ void FolderWindow::recoverFolder(FolderPage* page)
         page->model().recoverFolder(path, removed);
 }
 
-void FolderWindow::openTab(const std::string& url)
+void FolderWindow::openTab(const std::string& url, const std::string& columnsRoot)
 {
-    openTabSelecting({url, {}, {}, {}});
+    FolderPage::Start start;
+    start.url = url;
+    start.columnsRoot = columnsRoot;
+    openTabSelecting(start);
 }
 
 void FolderWindow::openTabSelecting(const FolderPage::Start& start, int index)
@@ -933,7 +936,7 @@ void FolderWindow::detachTab(int index, ui::PointF position)
     syncNavigation();
 
     const FolderModel::TabState state = page->model().tabState();
-    FolderWindow* detached = m_host->openFolderWindow({page->currentUrl(), state.selection, state.back, state.forward},
+    FolderWindow* detached = m_host->openFolderWindow({page->currentUrl(), state.selection, state.back, state.forward, {}, {}, page->columnsRoot()},
                                                       m_window.get());
     const auto putBack = [this] {
         Tab tab = std::move(*m_detachedTab);
@@ -1002,7 +1005,7 @@ void FolderWindow::adoptTab(FolderWindow* source, int index)
         insertTab(std::move(tab), index);
     } else if (FolderPage* page = source->currentPage()) {
         const FolderModel::TabState state = page->model().tabState();
-        openTabSelecting({page->currentUrl(), state.selection, state.back, state.forward}, index);
+        openTabSelecting({page->currentUrl(), state.selection, state.back, state.forward, {}, {}, page->columnsRoot()}, index);
     }
     source->close();
     updateHeader();
@@ -1022,7 +1025,7 @@ void FolderWindow::showTabMenu(int index, ui::PointF position)
     m_menu = std::make_unique<ui::Menu>();
     m_menu->addItem(tr("Open In New Tab"), [this, index] {
         if (index < tabCount())
-            openTab(m_tabs[size_t(index)].page->shownUrl());
+            openTab(m_tabs[size_t(index)].page->shownUrl(), m_tabs[size_t(index)].page->columnsRoot());
     });
     m_menu->addItem(tr("Close Tab"), [this, index] { closeTab(index); });
     m_menu->popup(m_window.get(), position);
@@ -1246,7 +1249,7 @@ void FolderWindow::buildMainMenu()
     ui::Menu* file = m_mainMenu->addSubmenu(tr("File"));
     file->addItem(tr("New Window"), onPage([](FolderPage& page) { page.model().openInNewWindow(page.shownUrl()); }));
     if (browser) {
-        const size_t newTabRow = file->addItem(tr("New Tab"), onPage([this](FolderPage& page) { openTab(page.shownUrl()); }));
+        const size_t newTabRow = file->addItem(tr("New Tab"), onPage([this](FolderPage& page) { openTab(page.shownUrl(), page.columnsRoot()); }));
         file->setItemKeyEquivalent(newTabRow, "t", control);
     }
     addAction(file, "newFolder");

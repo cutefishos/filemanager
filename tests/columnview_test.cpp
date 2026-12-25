@@ -852,3 +852,46 @@ TEST_F(ColumnBrowserTest, OtherViewsOpenTheShownFolder)
     EXPECT_EQ(m_page->currentUrl(), m_top + "/alpha");
     EXPECT_EQ(m_page->shownUrl(), m_top + "/alpha");
 }
+
+TEST_F(ColumnBrowserTest, ColumnsStartFromAPlace)
+{
+    using Paths = std::vector<std::string>;
+    // Opened as a place in the sidebar is: nothing before it.
+    m_page->openFrom(m_top, m_top);
+    ASSERT_TRUE(settle(m_top));
+    EXPECT_EQ(paths(), Paths {m_top});
+    EXPECT_TRUE(press(ui::key::Left));
+    EXPECT_EQ(m_page->currentUrl(), m_top);
+
+    // It stays the start on the way in, and in another view and back.
+    m_page->openUrl(m_top + "/alpha/inner");
+    ASSERT_TRUE(settle(m_top + "/alpha/inner"));
+    EXPECT_TRUE(until([this] { return paths() == Paths {m_top, m_top + "/alpha", m_top + "/alpha/inner"}; }));
+    fm::Preferences::instance().setViewMethod(fm::Preferences::List);
+    fm::Preferences::instance().setViewMethod(fm::Preferences::Columns);
+    ASSERT_TRUE(settle(m_top + "/alpha/inner"));
+    EXPECT_EQ(paths(), (Paths {m_top, m_top + "/alpha", m_top + "/alpha/inner"}));
+
+    // The folder on show may be the place itself.
+    m_page->openFrom(m_top + "/alpha/inner", m_top + "/alpha/inner");
+    ASSERT_TRUE(settle(m_top + "/alpha/inner"));
+    EXPECT_EQ(paths(), Paths {m_top + "/alpha/inner"});
+    // A typed path shows all the way there.
+    m_page->openFrom({}, m_top + "/alpha/inner");
+    ASSERT_TRUE(settle(m_top + "/alpha/inner"));
+    EXPECT_EQ(paths(), fm::ColumnBrowser::columnPaths(m_top + "/alpha/inner"));
+
+    // Left for a folder outside, the place counts no more.
+    m_page->openFrom(m_top + "/alpha", m_top + "/alpha");
+    ASSERT_TRUE(settle(m_top + "/alpha"));
+    EXPECT_EQ(paths(), Paths {m_top + "/alpha"});
+    m_page->openUrl(m_top + "/beta");
+    ASSERT_TRUE(settle(m_top + "/beta"));
+    EXPECT_EQ(m_page->columnsRoot(), "");
+    EXPECT_EQ(paths(), fm::ColumnBrowser::columnPaths(m_top + "/beta"));
+
+    // From Computer, the home folder does not become the start on the way.
+    const std::string home = fm::homePath();
+    EXPECT_EQ(fm::ColumnBrowser::columnPaths(home, "/").front(), "/");
+    EXPECT_EQ(fm::ColumnBrowser::columnPaths(home, "/usr"), Paths {home});
+}

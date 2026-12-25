@@ -34,10 +34,18 @@ namespace fm {
 static constexpr double kSmallSpacing = 6;
 static constexpr double kLargeSpacing = 12;
 
+// A place's local path; empty for none, or one the columns do not show.
+static std::string placePath(const std::string& place)
+{
+    const auto local = place.empty() ? std::nullopt : base::url::toLocalFile(FolderModel::resolve(place));
+    return local && !local->empty() ? cleanPath(*local) : std::string();
+}
+
 FolderPage::FolderPage(FolderModelHost* host, const Start& start)
     : m_host(host)
     , m_model(std::make_unique<FolderModel>(host))
     , m_preview(std::make_unique<PreviewClient>())
+    , m_columnsRoot(placePath(start.columnsRoot))
 {
     setName("folderPage");
     setClipsChildren(true);
@@ -70,6 +78,12 @@ FolderPage::FolderPage(FolderModelHost* host, const Start& start)
         watchFolder();
         applySort();
         loadArrangement();
+        // Out of the place the columns started from, they start by themselves.
+        if (!m_columnsRoot.empty()
+            && ColumnBrowser::columnPaths(currentUrl(), m_columnsRoot).front() != m_columnsRoot)
+            m_columnsRoot.clear();
+        if (m_columns)
+            m_columns->setRoot(m_columnsRoot);
         updateViewMethod();
         if (m_view) {
             m_view->reset();
@@ -356,7 +370,7 @@ void FolderPage::createView(bool focus)
 
 FolderView* FolderPage::createColumns()
 {
-    m_columns = addChild<ColumnBrowser>(m_host, *m_model);
+    m_columns = addChild<ColumnBrowser>(m_host, *m_model, m_columnsRoot);
     m_columns->onActivated = [this](const std::string& path, const std::vector<std::string>& selection) {
         if (path != currentUrl())
             m_model->setUrl(path);
@@ -416,6 +430,17 @@ void FolderPage::layout()
 void FolderPage::paint(ui::Painter& painter)
 {
     painter.fillRect(localRect(), ui::Theme::current().secondBackground);
+}
+
+void FolderPage::openFrom(const std::string& root, const std::string& url)
+{
+    m_columnsRoot = placePath(root);
+    // Another folder brings its columns itself.
+    if (m_columns && FolderModel::resolve(url) == m_model->resolvedUrl()) {
+        m_columns->setRoot(m_columnsRoot);
+        m_columns->rebuild();
+    }
+    openUrl(url);
 }
 
 void FolderPage::openUrl(const std::string& url)

@@ -76,7 +76,7 @@ public:
     int tabCount() const { return int(m_tabs.size()); }
     int currentTab() const { return m_currentTab; }
 
-    void openTab(const std::string& url);
+    void openTab(const std::string& url, const std::string& columnsRoot = {});
     void openTabSelecting(const FolderPage::Start& start, int index = -1);
     void closeTab(int index);
     void setCurrentTab(int index);

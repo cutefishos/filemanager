@@ -32,7 +32,7 @@ class ColumnBrowser : public ui::ScrollView
 public:
     static constexpr double columnWidth = 220;
 
-    ColumnBrowser(FolderModelHost* host, FolderModel& model);
+    ColumnBrowser(FolderModelHost* host, FolderModel& model, const std::string& root);
     ~ColumnBrowser() override;
 
     // The active column's view.
@@ -44,9 +44,16 @@ public:
     const std::string& shownPath() const { return m_shown; }
     base::Signal<> shownPathChanged;
 
+    // The folder the columns start from while the page's is in it, such as one
+    // opened from the sidebar; empty for none. Goes for the next folder.
+    void setRoot(const std::string& root) { m_root = root; }
+    // Shows the page's folder from its root anew.
+    void rebuild();
+
     // The folders shown for a path, outermost first and the path's own last:
-    // from the home folder, the volume or the root, whichever is nearest.
-    static std::vector<std::string> columnPaths(const std::string& path);
+    // from the root given if the path is in it, else from the home folder, a
+    // phone's or server's mount or /, whichever is nearest.
+    static std::vector<std::string> columnPaths(const std::string& path, const std::string& root = {});
 
     // The Left and Right keys. Right goes into the selected folder, to its first
     // item; Left back to the folder around, no further than the first column.
@@ -67,7 +74,6 @@ private:
     class Column;
     class Strip;
 
-    void rebuild();
     std::string selectedFolder() const;
     void updateChild();
     void listed();
@@ -90,6 +96,7 @@ private:
     // Trash, search results and folders that open in windows have no columns
     // around them.
     bool m_alone = false;
+    std::string m_root;
     std::string m_shown;
     bool m_reveal = false;
     double m_shownWidth = 0;

@@ -196,9 +196,10 @@ private:
     ColumnBrowser* m_browser;
 };
 
-ColumnBrowser::ColumnBrowser(FolderModelHost* host, FolderModel& model)
+ColumnBrowser::ColumnBrowser(FolderModelHost* host, FolderModel& model, const std::string& root)
     : m_host(host)
     , m_model(model)
+    , m_root(root)
 {
     setName("columnBrowser");
     setScrollDirections(true, false);
@@ -230,7 +231,7 @@ ColumnBrowser::ColumnBrowser(FolderModelHost* host, FolderModel& model)
     }));
     // A volume listed after its folder was opened is where the columns start.
     m_subscriptions.push_back(MountsClient::instance().mountsChanged.connect([this] {
-        if (m_alone || columnPaths(m_model.url()).size() == m_ancestors.size() + 1)
+        if (m_alone || columnPaths(m_model.url(), m_root).size() == m_ancestors.size() + 1)
             return;
         rebuild();
         m_childTimer.start();
@@ -261,7 +262,7 @@ void ColumnBrowser::setInsets(double top, double bottom)
         column->setInsets(top, bottom);
 }
 
-std::vector<std::string> ColumnBrowser::columnPaths(const std::string& path)
+std::vector<std::string> ColumnBrowser::columnPaths(const std::string& path, const std::string& start)
 {
     const std::string folder = cleanPath(path);
     const auto within = [&folder](const std::string& root) {
@@ -272,6 +273,8 @@ std::vector<std::string> ColumnBrowser::columnPaths(const std::string& path)
         root = cleanPath(mount);
     if (const std::string home = homePath(); home.size() > root.size() && within(home))
         root = home;
+    if (!start.empty() && within(cleanPath(start)))
+        root = cleanPath(start);
 
     std::vector<std::string> paths {folder};
     while (paths.back() != root && paths.back() != "/")
@@ -361,7 +364,7 @@ void ColumnBrowser::rebuild()
     };
 
     if (!m_alone) {
-        const std::vector<std::string> paths = columnPaths(url);
+        const std::vector<std::string> paths = columnPaths(url, m_root);
         for (size_t i = 0; i + 1 < paths.size(); ++i) {
             Column* column = take(paths[i]);
             if (!column)
