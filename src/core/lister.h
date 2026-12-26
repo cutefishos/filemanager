@@ -13,6 +13,7 @@
 #include "cutefish/files/url.h"
 
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -47,6 +48,8 @@ public:
     base::Signal<> started;
     base::Signal<> completed;
     base::Signal<> canceled;
+    // Each message once, however often the listing is tried again, until the
+    // folder is listed, opened again or refreshed.
     base::Signal<std::string> error;
     base::Signal<> itemsChanged;
     base::Signal<> directoryChanged;
@@ -61,6 +64,7 @@ public:
 private:
     files::DirectoryLister m_lister;
     FileItem m_rootItem;
+    std::set<std::string> m_reported;
     std::vector<base::Subscription> m_subscriptions;
 };
 

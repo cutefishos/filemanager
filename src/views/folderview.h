@@ -113,6 +113,8 @@ public:
     }
     // A double click on an item, instead of opening the selection; its model row.
     std::function<void(int row)> onActivated;
+    // The left button came up after a press here that no drag took over.
+    std::function<void()> onReleased;
     // A key the view does not take.
     std::function<bool(const ui::KeyEvent&)> onKeyPressed;
     base::Signal<> currentIndexChanged;

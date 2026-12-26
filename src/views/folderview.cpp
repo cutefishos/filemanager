@@ -534,13 +534,15 @@ void FolderView::pointerMoved(const ui::PointerEvent& event)
 
 void FolderView::pointerReleased(const ui::PointerEvent& event)
 {
-    (void)event;
+    const bool pressed = m_press.has_value();
     // A plain click inside a multiple selection narrows it to that item.
     if (m_pressedIndex >= 0 && !m_rubberBand && !m_shiftPressed && !m_ctrlPressed && !m_model.dragging()) {
         m_model.clearSelection();
         m_model.setSelected(rowOf(m_pressedIndex));
     }
     pressCanceled();
+    if (pressed && event.button == ui::MouseButton::Left && onReleased)
+        onReleased();
 }
 
 void FolderView::clearPressState()

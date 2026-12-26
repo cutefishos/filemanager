@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cutefish-filemanager\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-12 23:30+0800\n"
+"POT-Creation-Date: 2026-12-23 08:03+0100\n"
 "PO-Revision-Date: 2026-11-13 15:22+0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -917,7 +917,8 @@ msgstr "フォルダ"
 msgid "Application"
 msgstr "アプリケーション"
 
-#: src/model/foldermodel.cpp src/model/places.cpp src/views/folderwindow.cpp
+#: src/model/foldermodel.cpp src/model/pathbarmodel.cpp src/model/places.cpp
+#: src/views/folderwindow.cpp
 msgid "Trash"
 msgstr "ゴミ箱"
 
@@ -1188,13 +1189,17 @@ msgstr "検索"
 msgid "Close Window"
 msgstr "ウインドウを閉じる"
 
-#: src/views/folderwindow.cpp
+#: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Icons"
 msgstr "アイコン表示"
 
-#: src/views/folderwindow.cpp
+#: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as List"
 msgstr "リスト表示"
+
+#: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
+msgid "as Columns"
+msgstr "カラム表示"
 
 #: src/views/folderwindow.cpp
 msgid "Sort By"

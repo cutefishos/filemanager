@@ -7,6 +7,7 @@
 #include "core/preferences.h"
 #include "core/standardfolders.h"
 #include "model/foldermodel.h"
+#include "views/columnbrowser.h"
 #include "views/gridview.h"
 #include "views/listview.h"
 #include "views/pathbar.h"
@@ -33,9 +34,18 @@ namespace fm {
 static constexpr double kSmallSpacing = 6;
 static constexpr double kLargeSpacing = 12;
 
+// A place's local path; empty for none, or one the columns do not show.
+static std::string placePath(const std::string& place)
+{
+    const auto local = place.empty() ? std::nullopt : base::url::toLocalFile(FolderModel::resolve(place));
+    return local && !local->empty() ? cleanPath(*local) : std::string();
+}
+
 FolderPage::FolderPage(FolderModelHost* host, const Start& start)
-    : m_model(std::make_unique<FolderModel>(host))
+    : m_host(host)
+    , m_model(std::make_unique<FolderModel>(host))
     , m_preview(std::make_unique<PreviewClient>())
+    , m_columnsRoot(placePath(start.columnsRoot))
 {
     setName("folderPage");
     setClipsChildren(true);
@@ -53,6 +63,9 @@ FolderPage::FolderPage(FolderModelHost* host, const Start& start)
     };
     m_subscriptions.push_back(Preferences::instance().changed.connect([this, applySort] {
         applySort();
+        // Out of the columns mode, into the folder it shows, as the path says.
+        if (m_columns && wantedViewMethod() != m_viewMethod && shownUrl() != currentUrl())
+            m_model->setUrl(shownUrl());
         if (wantedViewMethod() != m_viewMethod)
             createView();
     }));
@@ -65,6 +78,13 @@ FolderPage::FolderPage(FolderModelHost* host, const Start& start)
         watchFolder();
         applySort();
         loadArrangement();
+        // Out of the place the columns started from, they start by themselves.
+        if (!m_columnsRoot.empty()
+            && ColumnBrowser::columnPaths(currentUrl(), m_columnsRoot).front() != m_columnsRoot)
+            m_columnsRoot.clear();
+        if (m_columns)
+            m_columns->setRoot(m_columnsRoot);
+        updateViewMethod();
         if (m_view) {
             m_view->reset();
             m_pendingViewPosition = m_model->viewPosition();
@@ -91,7 +111,10 @@ FolderPage::FolderPage(FolderModelHost* host, const Start& start)
         m_pendingViewPosition = NAN;
     }));
     // Not a new location: the path editor keeps the keys while the scope changes.
-    m_subscriptions.push_back(model.searchChanged.connect([this] { requestLayout(); }));
+    m_subscriptions.push_back(model.searchChanged.connect([this] {
+        updateViewMethod();
+        requestLayout();
+    }));
     m_subscriptions.push_back(model.openTabRequested.connect([this](const std::string& url) {
         if (onOpenInNewTab)
             onOpenInNewTab(url);
@@ -138,6 +161,13 @@ std::string FolderPage::currentUrl() const
     return m_model->url();
 }
 
+std::string FolderPage::shownUrl() const
+{
+    if (!m_model->searchText().empty())
+        return m_model->searchFolder();
+    return m_columns ? m_columns->shownPath() : currentUrl();
+}
+
 std::string FolderPage::folderName() const
 {
     return m_model->folderName();
@@ -147,7 +177,7 @@ std::string FolderPage::tabTitle() const
 {
     if (!m_model->searchText().empty())
         return format(tr("Searching “{text}”"), {{"text", m_model->searchText()}});
-    return folderName();
+    return FolderModel::folderName(shownUrl());
 }
 
 // Under search results, where the selected result is.
@@ -221,7 +251,26 @@ void FolderPage::retranslate()
 
 int FolderPage::wantedViewMethod() const
 {
-    return m_arrangement ? int(Preferences::Grid) : Preferences::instance().viewMethod();
+    if (m_arrangement)
+        return Preferences::Grid;
+    const int method = Preferences::instance().viewMethod();
+    // The trash, servers' folders and search results are in no folder the
+    // columns could show, and are told apart by more than their names.
+    const std::string url = m_model->url();
+    if (method == Preferences::Columns
+        && ((!url.empty() && !url.starts_with('/')) || !m_model->searchText().empty()))
+        return Preferences::List;
+    return method;
+}
+
+// Another folder or a search may ask for another view. The keys stay where
+// they are, such as in the search field.
+void FolderPage::updateViewMethod()
+{
+    if (!m_view || wantedViewMethod() == m_viewMethod)
+        return;
+    const bool focused = m_view->contentView()->hasFocus();
+    createView(focused);
 }
 
 void FolderPage::loadArrangement()
@@ -271,17 +320,21 @@ void FolderPage::loadArrangement()
             });
 }
 
-void FolderPage::createView()
+void FolderPage::createView(bool focus)
 {
     m_viewMethod = wantedViewMethod();
+    m_model->setActsInSelectedFolder(m_viewMethod == Preferences::Columns);
     if (m_view) {
-        std::shared_ptr<View> old = takeChild(m_view);
+        std::shared_ptr<View> old = takeChild(m_columns ? static_cast<View*>(m_columns) : m_view);
         base::EventLoop::current()->post([old] {});
+        m_columns = nullptr;
     }
 
     FolderView* view;
     if (m_viewMethod == Preferences::List)
         view = addChild<FolderListView>(*m_model);
+    else if (m_viewMethod == Preferences::Columns)
+        view = createColumns();
     else
         view = addChild<FolderGridView>(*m_model);
     if (auto* grid = dynamic_cast<FolderGridView*>(view))
@@ -296,9 +349,12 @@ void FolderPage::createView()
     view->onKeyPressed = [this](const ui::KeyEvent& event) { return handleKey(event); };
 
     // Inside the view, so the list's column header stays above the blur.
-    m_backdrop = view->addChild<ui::HeaderBackdrop>(view);
-    m_backdrop->setBaseColor(ui::Theme::current().secondBackground);
-    m_backdrop->setSeparatorVisible(m_viewMethod != Preferences::List);
+    m_backdrop = nullptr;
+    if (!m_columns) {
+        m_backdrop = view->addChild<ui::HeaderBackdrop>(view);
+        m_backdrop->setBaseColor(ui::Theme::current().secondBackground);
+        m_backdrop->setSeparatorVisible(m_viewMethod != Preferences::List);
+    }
     if (!m_pathStrip) {
         m_pathStrip = addChild<SearchPathStrip>(this);
         m_subscriptions.push_back(m_model->selectionChanged.connect([this] { m_pathStrip->update(); }));
@@ -307,7 +363,29 @@ void FolderPage::createView()
     raiseChild(m_pathStrip);
     raiseChild(m_noResults);
     requestLayout();
-    focusView();
+    if (focus)
+        focusView();
+    shownUrlChanged.emit();
+}
+
+FolderView* FolderPage::createColumns()
+{
+    m_columns = addChild<ColumnBrowser>(m_host, *m_model, m_columnsRoot);
+    m_columns->onActivated = [this](const std::string& path, const std::vector<std::string>& selection) {
+        if (path != currentUrl())
+            m_model->setUrl(path);
+        if (selection.empty())
+            m_model->clearSelection();
+        else
+            m_model->selectUrlsWhenListed(selection);
+        focusView();
+    };
+    m_shownChanged = m_columns->shownPathChanged.connect([this] { shownUrlChanged.emit(); });
+    m_columns->onContextMenu = [this](ui::PointF position) {
+        if (onContextMenu)
+            onContextMenu(position);
+    };
+    return m_columns->activeView();
 }
 
 void FolderPage::setHeaderHeight(double height)
@@ -321,7 +399,11 @@ void FolderPage::setHeaderHeight(double height)
 void FolderPage::layout()
 {
     const ui::RectF rect = localRect();
-    if (m_view) {
+    const bool searching = !m_model->searchText().empty();
+    if (m_columns) {
+        m_columns->setGeometry(rect);
+        m_columns->setInsets(m_headerHeight, searching ? 28 : 0);
+    } else if (m_view) {
         m_view->setGeometry(rect);
         if (m_viewMethod == Preferences::List)
             m_view->setTopInset(m_headerHeight + kSmallSpacing);
@@ -330,10 +412,11 @@ void FolderPage::layout()
         m_backdrop->setBaseColor(ui::Theme::current().secondBackground);
         m_backdrop->setVisible(m_view->topInset() > 0);
         m_backdrop->setGeometry({0, 0, rect.width, m_view->headerHeight()});
-        const bool searching = !m_model->searchText().empty();
+        m_view->setBottomInset(searching ? 28 : 0);
+    }
+    if (m_view) {
         m_pathStrip->setVisible(searching);
         m_pathStrip->setGeometry({0, rect.height - 28, rect.width, 28});
-        m_view->setBottomInset(searching ? 28 : 0);
     }
 
     const FolderModel& model = *m_model;
@@ -349,8 +432,22 @@ void FolderPage::paint(ui::Painter& painter)
     painter.fillRect(localRect(), ui::Theme::current().secondBackground);
 }
 
+void FolderPage::openFrom(const std::string& root, const std::string& url)
+{
+    m_columnsRoot = placePath(root);
+    // Another folder brings its columns itself.
+    if (m_columns && FolderModel::resolve(url) == m_model->resolvedUrl()) {
+        m_columns->setRoot(m_columnsRoot);
+        m_columns->rebuild();
+    }
+    openUrl(url);
+}
+
 void FolderPage::openUrl(const std::string& url)
 {
+    // The current folder asked for while a folder in it shows: back to it alone.
+    if (m_columns && FolderModel::resolve(url) == m_model->resolvedUrl())
+        m_model->clearSelection();
     m_model->setUrl(url);
     focusView();
 }
@@ -456,6 +553,13 @@ bool FolderPage::handleKey(const ui::KeyEvent& event)
         default:
             break;
         }
+    }
+
+    if (m_columns && modifiers == ui::NoModifier) {
+        if (key == ui::key::Left && m_columns->moveOut())
+            return true;
+        if (key == ui::key::Right && m_columns->moveIn())
+            return true;
     }
 
     if (key == ui::key::Return || key == ui::key::KeypadEnter) {
