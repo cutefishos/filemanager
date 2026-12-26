@@ -1199,7 +1199,7 @@ msgstr "リスト表示"
 
 #: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Columns"
-msgstr ""
+msgstr "カラム表示"
 
 #: src/views/folderwindow.cpp
 msgid "Sort By"

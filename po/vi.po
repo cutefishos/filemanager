@@ -1199,7 +1199,7 @@ msgstr "Dạng danh sách"
 
 #: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Columns"
-msgstr ""
+msgstr "Dạng cột"
 
 #: src/views/folderwindow.cpp
 msgid "Sort By"

@@ -1213,7 +1213,7 @@ msgstr "Liste Olarak"
 
 #: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Columns"
-msgstr ""
+msgstr "Sütun Olarak"
 
 #: src/views/folderwindow.cpp
 msgid "Sort By"

@@ -1213,7 +1213,7 @@ msgstr "luettelona"
 
 #: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Columns"
-msgstr ""
+msgstr "sarakkeina"
 
 #: src/views/folderwindow.cpp
 msgid "Sort By"

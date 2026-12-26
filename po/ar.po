@@ -1270,7 +1270,7 @@ msgstr "كقائمة"
 
 #: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Columns"
-msgstr ""
+msgstr "كأعمدة"
 
 #: src/views/folderwindow.cpp
 msgid "Sort By"

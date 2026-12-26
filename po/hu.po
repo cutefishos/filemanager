@@ -1213,7 +1213,7 @@ msgstr "Listaként"
 
 #: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Columns"
-msgstr ""
+msgstr "Oszlopokként"
 
 #: src/views/folderwindow.cpp
 msgid "Sort By"

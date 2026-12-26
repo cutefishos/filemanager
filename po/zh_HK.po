@@ -1199,7 +1199,7 @@ msgstr "以列表顯示"
 
 #: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Columns"
-msgstr ""
+msgstr "以直欄顯示"
 
 #: src/views/folderwindow.cpp
 msgid "Sort By"

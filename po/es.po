@@ -1213,7 +1213,7 @@ msgstr "Como lista"
 
 #: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Columns"
-msgstr ""
+msgstr "Como columnas"
 
 #: src/views/folderwindow.cpp
 msgid "Sort By"

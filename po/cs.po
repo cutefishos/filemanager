@@ -1227,7 +1227,7 @@ msgstr "jako seznam"
 
 #: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Columns"
-msgstr ""
+msgstr "jako sloupce"
 
 #: src/views/folderwindow.cpp
 msgid "Sort By"

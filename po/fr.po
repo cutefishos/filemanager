@@ -1213,7 +1213,7 @@ msgstr "Par liste"
 
 #: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Columns"
-msgstr ""
+msgstr "Par colonnes"
 
 #: src/views/folderwindow.cpp
 msgid "Sort By"
