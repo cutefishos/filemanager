@@ -237,6 +237,15 @@ private:
     int m_anchorIndex = 0;
     int m_hoveredIndex = -1;
     int m_pressedIndex = -1;
+    // What a press with a modifier on a selected item does to the selection
+    // once released without a drag.
+    enum class ReleaseSelection {
+        None,
+        Toggle,
+        Range,
+    };
+    ReleaseSelection m_releaseSelection = ReleaseSelection::None;
+    int m_releaseAnchor = 0;
     int m_dropTargetIndex = -1;
     bool m_dropTargetAllowed = false;
     bool m_pressActive = false;

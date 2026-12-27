@@ -389,3 +389,79 @@ TEST(ShortcutTest, DesktopIconShowsWhereItWasDropped)
     ASSERT_EQ(shown.size(), 1u);
     EXPECT_EQ(shown.front(), target);
 }
+
+// A press with a modifier on a selected icon may start a drag of the whole
+// selection, so the selection changes only once it is released in place.
+TEST(ShortcutTest, ModifierPressOnASelectedIconKeepsTheSelectionUntilReleased)
+{
+    base::EventLoop& loop = s_app->loop();
+    fmtest::TemporaryDir directory;
+    for (const char* name : {"a.txt", "b.txt", "c.txt"})
+        fmtest::writeFile(directory.filePath(name));
+    WindowHost host;
+    fm::DesktopWindow desktop(nullptr, host);
+    fm::FolderModel& model = desktop.model();
+    model.setUrl(base::url::fromLocalFile(directory.path()));
+    ui::Window& window = *desktop.window();
+    window.resize({1280, 800});
+    window.show();
+    ASSERT_TRUE(runUntil(loop, [&] { return model.status() == fm::FolderModel::Status::Ready && model.count() == 3; }));
+    window.grab();
+    fm::DesktopGridView& view = *desktop.view();
+    const std::vector<std::string> names {"a.txt", "b.txt", "c.txt"};
+    const auto at = [&](int icon) {
+        const std::string url = base::url::fromLocalFile(directory.filePath(names[size_t(icon)]));
+        const ui::RectF rect = view.cellRect(view.positioner().cellOfUrl(url));
+        return view.contentView()->mapToWindow({rect.x + rect.width / 2, rect.y + rect.height / 3});
+    };
+    const auto click = [&](int icon, uint32_t modifiers) {
+        ui::TestInput::press(window, at(icon), ui::MouseButton::Left, modifiers);
+        ui::TestInput::release(window, at(icon));
+    };
+    const auto drag = [&](int icon, uint32_t modifiers) {
+        ui::TestInput::press(window, at(icon), ui::MouseButton::Left, modifiers);
+        EXPECT_EQ(model.selectionCount(), 3);
+        ui::TestInput::movePointer(window, {at(icon).x + 40, at(icon).y + 40});
+        EXPECT_EQ(model.selectionCount(), 3);
+        ui::TestInput::release(window, {at(icon).x + 40, at(icon).y + 40});
+        EXPECT_EQ(model.selectionCount(), 3);
+    };
+
+    click(0, ui::NoModifier);
+    click(1, ui::ControlModifier);
+    click(2, ui::ControlModifier);
+    ASSERT_EQ(model.selectionCount(), 3);
+
+    drag(1, ui::ControlModifier);
+    drag(0, ui::ShiftModifier);
+    drag(1, ui::ShiftModifier);
+
+    // Released in place, each does what the click asks for.
+    ui::TestInput::press(window, at(2), ui::MouseButton::Left, ui::ControlModifier);
+    EXPECT_EQ(model.selectionCount(), 3);
+    ui::TestInput::release(window, at(2));
+    EXPECT_EQ(model.selectionCount(), 2);
+    click(0, ui::ControlModifier);
+    click(2, ui::ControlModifier);
+    click(0, ui::ControlModifier);
+    ASSERT_EQ(model.selectionCount(), 3);
+    ui::TestInput::press(window, at(1), ui::MouseButton::Left, ui::ShiftModifier);
+    EXPECT_EQ(model.selectionCount(), 3);
+    ui::TestInput::release(window, at(1));
+    EXPECT_EQ(model.selectionCount(), 2);
+
+    // A press whose release never came leaves nothing for the next click.
+    ui::TestInput::press(window, at(0), ui::MouseButton::Left, ui::ControlModifier);
+    click(2, ui::NoModifier);
+    EXPECT_EQ(model.selectionCount(), 1);
+
+    // Files arriving in between shift the items the press named.
+    click(1, ui::NoModifier);
+    click(2, ui::ControlModifier);
+    const ui::PointF pressed = at(1);
+    ui::TestInput::press(window, pressed, ui::MouseButton::Left, ui::ControlModifier);
+    fmtest::writeFile(directory.filePath("0.txt"));
+    ASSERT_TRUE(runUntil(loop, [&] { return model.count() == 4; }));
+    ui::TestInput::release(window, pressed);
+    EXPECT_EQ(model.selectionCount(), 2);
+}

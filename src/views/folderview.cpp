@@ -135,10 +135,13 @@ FolderView::FolderView(FolderModel& model)
     m_subscriptions.push_back(model.selectionChanged.connect([this] {
         stateChanged();
     }));
-    m_subscriptions.push_back(model.rowsChanged.connect([this](const ContentsChange&) {
+    m_subscriptions.push_back(model.rowsChanged.connect([this](const ContentsChange& change) {
         if (m_currentIndex >= m_model.count())
             m_currentIndex = -1;
         m_hoveredIndex = -1;
+        // The indices it holds may name other items now.
+        if (change.reordered || !change.added.empty() || !change.removed.empty())
+            m_releaseSelection = ReleaseSelection::None;
         m_content->requestLayout();
         requestLayout();
         updateItems();
@@ -275,6 +278,7 @@ void FolderView::reset()
     cancelRename();
     m_hoveredIndex = -1;
     m_pressedIndex = -1;
+    m_releaseSelection = ReleaseSelection::None;
     m_contentPress.reset();
 }
 
@@ -438,6 +442,7 @@ void FolderView::pointerPressed(const ui::PointerEvent& event)
     hover(view);
 
     m_pressActive = true;
+    m_releaseSelection = ReleaseSelection::None;
     m_press = view;
     m_contentPress = event.position;
 
@@ -445,13 +450,22 @@ void FolderView::pointerPressed(const ui::PointerEvent& event)
     if (m_hoveredIndex >= 0) {
         m_pressedIndex = m_hoveredIndex;
         const int row = rowOf(m_hoveredIndex);
+        // The press may start a drag of the whole selection.
+        const bool mayDrag = event.button == ui::MouseButton::Left && event.clickCount < 2 && m_model.isSelected(row);
 
         // Moving the current index here would move the anchor of a Shift range.
         if (!m_shiftPressed)
             setCurrentIndex(m_pressedIndex);
 
         if (m_shiftPressed && m_currentIndex != -1) {
-            selectRange(m_anchorIndex, m_hoveredIndex);
+            if (mayDrag) {
+                m_releaseSelection = ReleaseSelection::Range;
+                m_releaseAnchor = m_anchorIndex;
+            } else {
+                selectRange(m_anchorIndex, m_hoveredIndex);
+            }
+        } else if (m_ctrlPressed && mayDrag) {
+            m_releaseSelection = ReleaseSelection::Toggle;
         } else {
             // Ctrl keeps the rest of the selection.
             if (!m_ctrlPressed && !m_model.isSelected(row))
@@ -535,8 +549,12 @@ void FolderView::pointerMoved(const ui::PointerEvent& event)
 void FolderView::pointerReleased(const ui::PointerEvent& event)
 {
     (void)event;
-    // A plain click inside a multiple selection narrows it to that item.
-    if (m_pressedIndex >= 0 && !m_rubberBand && !m_shiftPressed && !m_ctrlPressed && !m_model.dragging()) {
+    if (m_releaseSelection == ReleaseSelection::Toggle) {
+        m_model.toggleSelected(rowOf(m_pressedIndex));
+    } else if (m_releaseSelection == ReleaseSelection::Range) {
+        selectRange(m_releaseAnchor, m_pressedIndex);
+    } else if (m_pressedIndex >= 0 && !m_rubberBand && !m_shiftPressed && !m_ctrlPressed && !m_model.dragging()) {
+        // A plain click inside a multiple selection narrows it to that item.
         m_model.clearSelection();
         m_model.setSelected(rowOf(m_pressedIndex));
     }
@@ -547,6 +565,7 @@ void FolderView::clearPressState()
 {
     m_pressActive = false;
     m_pressedIndex = -1;
+    m_releaseSelection = ReleaseSelection::None;
     m_press.reset();
 }
 
@@ -816,7 +835,7 @@ void FolderView::startDrag(ui::PointF view)
         return;
 
     ui::DragSource source;
-    source.mimeTypes = {"text/uri-list"};
+    source.mimeTypes = {"text/uri-list", "application/vnd.portal.filetransfer"};
     source.data = [urls](const std::string&) {
         ui::MimeData mime;
         mime.setUrls(urls);
