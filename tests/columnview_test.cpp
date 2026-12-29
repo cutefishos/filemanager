@@ -895,3 +895,59 @@ TEST_F(ColumnBrowserTest, ColumnsStartFromAPlace)
     EXPECT_EQ(fm::ColumnBrowser::columnPaths(home, "/").front(), "/");
     EXPECT_EQ(fm::ColumnBrowser::columnPaths(home, "/usr"), Paths {home});
 }
+
+// A press with a modifier on a selected item may start a drag of them all, so
+// the columns follow what its release leaves selected.
+TEST_F(ColumnBrowserTest, ModifierPressOnASelectedItemWaitsForTheRelease)
+{
+    using Rows = std::vector<std::string>;
+    const std::string alpha = m_top + "/alpha";
+    const std::string beta = m_top + "/beta";
+    const std::string file = m_top + "/file.txt";
+    const auto selected = [this] {
+        Rows found;
+        for (const std::string& url : m_page->model().selectedUrls())
+            found.push_back(base::url::toLocalFile(url).value_or(url));
+        std::sort(found.begin(), found.end());
+        return found;
+    };
+    const auto shows = [this](const std::string& path) { return column(path) != nullptr; };
+
+    // Added in a column that is not the active one: it becomes so with both.
+    ui::TestInput::press(m_window, rowPoint(beta), ui::MouseButton::Left, ui::ControlModifier);
+    ui::TestInput::release(m_window, rowPoint(beta));
+    ASSERT_TRUE(settle(m_top));
+    EXPECT_EQ(selected(), (Rows {alpha, beta}));
+    EXPECT_TRUE(until([&] { return !shows(alpha) && !shows(beta); }));
+
+    // Each press is on another row than the last, or it would be a double click.
+    // Ctrl on one of them and moved away: the whole selection is dragged.
+    ui::PointF point = rowPoint(alpha);
+    ui::TestInput::press(m_window, point, ui::MouseButton::Left, ui::ControlModifier);
+    EXPECT_EQ(selected(), (Rows {alpha, beta}));
+    ui::TestInput::movePointer(m_window, {point.x + 40, point.y + 40});
+    EXPECT_EQ(selected(), (Rows {alpha, beta}));
+    ui::TestInput::release(m_window, {point.x + 40, point.y + 40});
+    EXPECT_EQ(selected(), (Rows {alpha, beta}));
+
+    // Released in place it goes, and the other's contents show.
+    point = rowPoint(beta);
+    ui::TestInput::press(m_window, point, ui::MouseButton::Left, ui::ControlModifier);
+    EXPECT_EQ(selected(), (Rows {alpha, beta}));
+    EXPECT_FALSE(shows(alpha));
+    ui::TestInput::release(m_window, point);
+    EXPECT_EQ(selected(), Rows {alpha});
+    EXPECT_TRUE(until([&] { return shows(alpha) && !shows(beta); }));
+
+    // Shift narrows the range on the release too.
+    ui::TestInput::click(m_window, rowPoint(alpha));
+    ASSERT_EQ(selected(), Rows {alpha});
+    ui::TestInput::press(m_window, rowPoint(file), ui::MouseButton::Left, ui::ShiftModifier);
+    ui::TestInput::release(m_window, rowPoint(file));
+    ASSERT_EQ(selected(), (Rows {alpha, beta, file}));
+    point = rowPoint(beta);
+    ui::TestInput::press(m_window, point, ui::MouseButton::Left, ui::ShiftModifier);
+    EXPECT_EQ(selected(), (Rows {alpha, beta, file}));
+    ui::TestInput::release(m_window, point);
+    EXPECT_EQ(selected(), (Rows {alpha, beta}));
+}
