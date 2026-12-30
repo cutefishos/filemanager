@@ -4,6 +4,12 @@
 find_package(GTest REQUIRED)
 include(GoogleTest)
 
+# Pure geometry tests, independent of the UI/compositor.
+add_executable(detailslayout-tests detailslayout_test.cpp)
+target_include_directories(detailslayout-tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
+target_link_libraries(detailslayout-tests PRIVATE GTest::gtest_main)
+gtest_discover_tests(detailslayout-tests)
+
 add_executable(mountd-tests diskimage_test.cpp mtpbackend_test.cpp mtpmonitor_test.cpp remoteurl_test.cpp)
 target_link_libraries(mountd-tests PRIVATE mountd-core GTest::gtest_main)
 target_compile_definitions(mountd-tests PRIVATE FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
