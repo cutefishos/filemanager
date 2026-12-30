@@ -548,7 +548,7 @@ void FolderView::pointerMoved(const ui::PointerEvent& event)
 
 void FolderView::pointerReleased(const ui::PointerEvent& event)
 {
-    (void)event;
+    const bool pressed = m_press.has_value();
     if (m_releaseSelection == ReleaseSelection::Toggle) {
         m_model.toggleSelected(rowOf(m_pressedIndex));
     } else if (m_releaseSelection == ReleaseSelection::Range) {
@@ -559,6 +559,8 @@ void FolderView::pointerReleased(const ui::PointerEvent& event)
         m_model.setSelected(rowOf(m_pressedIndex));
     }
     pressCanceled();
+    if (pressed && event.button == ui::MouseButton::Left && onReleased)
+        onReleased();
 }
 
 void FolderView::clearPressState()

@@ -13,6 +13,7 @@
 #include "base/url.h"
 #include "ui/application.h"
 #include "ui/header_button.h"
+#include "ui/label.h"
 #include "ui/menu.h"
 #include "ui/test_input.h"
 #include "ui/text_area.h"
@@ -82,9 +83,10 @@ TEST(HeaderTest, ViewModeButtonsSwitchAndFollowPreferences)
 
     auto* icons = dynamic_cast<ui::HeaderButton*>(findView(window.contentView(), "iconsButton"));
     auto* list = dynamic_cast<ui::HeaderButton*>(findView(window.contentView(), "listButton"));
+    auto* columns = dynamic_cast<ui::HeaderButton*>(findView(window.contentView(), "columnsButton"));
     auto* search = findView(window.contentView(), "searchButton");
     auto* back = findView(window.contentView(), "backButton");
-    ASSERT_TRUE(icons && list && search && back);
+    ASSERT_TRUE(icons && list && columns && search && back);
     const auto center = [](ui::View* view) {
         return view->mapToWindow({view->geometry().width / 2, view->geometry().height / 2});
     };
@@ -93,12 +95,15 @@ TEST(HeaderTest, ViewModeButtonsSwitchAndFollowPreferences)
         window.grab();
         EXPECT_GT(icons->geometry().width, back->geometry().width);
         EXPECT_EQ(list->geometry().width, icons->geometry().width);
+        EXPECT_EQ(columns->geometry().width, icons->geometry().width);
         EXPECT_EQ(icons->geometry().height, back->geometry().height);
         EXPECT_EQ(center(icons).y, center(back).y);
         EXPECT_EQ(center(list).y, center(search).y);
+        EXPECT_EQ(center(columns).y, center(search).y);
         EXPECT_EQ(center(list).x - center(icons).x, icons->geometry().width);
+        EXPECT_EQ(center(columns).x - center(list).x, list->geometry().width);
         auto* group = icons->parent();
-        EXPECT_EQ(center(group).x, (center(icons).x + center(list).x) / 2);
+        EXPECT_EQ(center(group).x, (center(icons).x + center(columns).x) / 2);
         const double gap = search->mapToWindow({}).x - group->mapToWindow({group->geometry().width, 0}).x;
         EXPECT_DOUBLE_EQ(gap, 6);
     }
@@ -109,16 +114,136 @@ TEST(HeaderTest, ViewModeButtonsSwitchAndFollowPreferences)
     EXPECT_EQ(folderWindow.currentPage()->view()->name(), "FolderListView");
     EXPECT_TRUE(list->isChecked());
     EXPECT_FALSE(icons->isChecked());
+    EXPECT_FALSE(columns->isChecked());
+
+    ui::TestInput::click(window, center(columns));
+    EXPECT_EQ(preferences.viewMethod(), fm::Preferences::Columns);
+    EXPECT_EQ(folderWindow.currentPage()->view()->name(), "FolderColumnView");
+    EXPECT_TRUE(columns->isChecked());
+    EXPECT_FALSE(list->isChecked());
+    EXPECT_FALSE(icons->isChecked());
 
     ui::TestInput::click(window, center(icons));
     EXPECT_EQ(preferences.viewMethod(), fm::Preferences::Grid);
     EXPECT_EQ(folderWindow.currentPage()->view()->name(), "FolderGridView");
     EXPECT_TRUE(icons->isChecked());
     EXPECT_FALSE(list->isChecked());
+    EXPECT_FALSE(columns->isChecked());
 
     preferences.setViewMethod(fm::Preferences::List);
     EXPECT_TRUE(list->isChecked());
     EXPECT_FALSE(icons->isChecked());
+    preferences.setViewMethod(fm::Preferences::Columns);
+    EXPECT_TRUE(columns->isChecked());
+    EXPECT_FALSE(list->isChecked());
+    preferences.setViewMethod(fm::Preferences::Grid);
+}
+
+TEST(HeaderTest, TrashOffersNoColumns)
+{
+    fmtest::TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    auto& preferences = fm::Preferences::instance();
+    preferences.setViewMethod(fm::Preferences::Columns);
+    WindowHost host;
+    fm::FolderPage::Start start;
+    start.url = base::url::fromLocalFile(directory.path());
+    fm::FolderWindow folderWindow(&host, start, {600, 500});
+    ui::Window& window = folderWindow.window();
+    folderWindow.show();
+    window.grab();
+    auto* icons = dynamic_cast<ui::HeaderButton*>(findView(window.contentView(), "iconsButton"));
+    auto* list = dynamic_cast<ui::HeaderButton*>(findView(window.contentView(), "listButton"));
+    auto* columns = dynamic_cast<ui::HeaderButton*>(findView(window.contentView(), "columnsButton"));
+    auto* search = findView(window.contentView(), "searchButton");
+    ASSERT_TRUE(icons && list && columns && search);
+    ui::View* group = icons->parent();
+    const double width = group->geometry().width;
+    const auto gap = [&] { return search->mapToWindow({}).x - group->mapToWindow({group->geometry().width, 0}).x; };
+
+    folderWindow.currentPage()->openUrl("trash:/");
+    window.grab();
+    EXPECT_FALSE(columns->isVisible());
+    EXPECT_TRUE(list->isChecked());
+    EXPECT_FALSE(icons->isChecked());
+    EXPECT_EQ(group->geometry().width, width - icons->geometry().width);
+    EXPECT_DOUBLE_EQ(gap(), 6);
+    // The list shown already: the columns stay chosen for the folders.
+    ui::TestInput::click(window, list->mapToWindow({list->geometry().width / 2, list->geometry().height / 2}));
+    EXPECT_EQ(preferences.viewMethod(), fm::Preferences::Columns);
+
+    folderWindow.currentPage()->goBack();
+    window.grab();
+    EXPECT_TRUE(columns->isVisible());
+    EXPECT_TRUE(columns->isChecked());
+    EXPECT_FALSE(list->isChecked());
+    EXPECT_EQ(group->geometry().width, width);
+    EXPECT_DOUBLE_EQ(gap(), 6);
+    preferences.setViewMethod(fm::Preferences::Grid);
+}
+
+TEST(HeaderTest, SearchScopeNamesTheShownFolder)
+{
+    fmtest::TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    std::filesystem::create_directories(directory.filePath("picked"));
+    auto& preferences = fm::Preferences::instance();
+    preferences.setViewMethod(fm::Preferences::Columns);
+    WindowHost host;
+    fm::FolderPage::Start start;
+    start.url = base::url::fromLocalFile(directory.path());
+    start.selection = {base::url::fromLocalFile(directory.filePath("picked"))};
+    fm::FolderWindow folderWindow(&host, start, {600, 500});
+    folderWindow.show();
+    fm::FolderPage* page = folderWindow.currentPage();
+    ASSERT_TRUE(runUntil(s_app->loop(), [&] { return page->tabTitle() == "picked"; }));
+    page->model().setSearchText("anything");
+    folderWindow.window().grab();
+    ui::View* bar = findView(folderWindow.window().contentView(), "searchScopeBar");
+    ASSERT_TRUE(bar);
+    bool named = false;
+    for (const auto& child : bar->children()) {
+        const auto* label = dynamic_cast<ui::Label*>(child.get());
+        named |= label && label->isVisible() && label->text().find("picked") != std::string::npos;
+    }
+    EXPECT_TRUE(named);
+    page->model().setSearchText({});
+    preferences.setViewMethod(fm::Preferences::Grid);
+}
+
+TEST(HeaderTest, ColumnsRecoverFromARemovedAncestor)
+{
+    fmtest::TemporaryDir directory;
+    fmtest::TemporaryDir elsewhere;
+    ASSERT_TRUE(directory.isValid() && elsewhere.isValid());
+    std::filesystem::create_directories(directory.filePath("one/two/three"));
+    auto& preferences = fm::Preferences::instance();
+    preferences.setViewMethod(fm::Preferences::Columns);
+    WindowHost host;
+    for (const bool trashed : {false, true}) {
+        std::filesystem::create_directories(directory.filePath("one/two/three"));
+        fm::FolderPage::Start start;
+        start.url = base::url::fromLocalFile(directory.path());
+        fm::FolderWindow folderWindow(&host, start, {900, 500});
+        folderWindow.show();
+        fm::FolderPage* page = folderWindow.currentPage();
+        const auto ready = [&] { return page->model().status() == fm::FolderModel::Status::Ready; };
+        for (const char* folder : {"one", "one/two", "one/two/three"}) {
+            ASSERT_TRUE(runUntil(s_app->loop(), ready));
+            page->openUrl(directory.filePath(folder));
+        }
+        ASSERT_TRUE(runUntil(s_app->loop(), ready));
+        if (trashed)
+            std::filesystem::rename(directory.filePath("one"), elsewhere.filePath("one"));
+        else
+            std::filesystem::remove_all(directory.filePath("one"));
+        EXPECT_TRUE(runUntil(s_app->loop(), [&] { return page->currentUrl() == directory.path(); }));
+        fmtest::runFor(s_app->loop(), 500);
+        EXPECT_EQ(page->currentUrl(), directory.path()) << trashed;
+        EXPECT_EQ(page->shownUrl(), directory.path()) << trashed;
+        EXPECT_EQ(page->model().selectionCount(), 0) << trashed;
+        EXPECT_EQ(page->model().count(), 0) << trashed;
+    }
     preferences.setViewMethod(fm::Preferences::Grid);
 }
 

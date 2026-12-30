@@ -459,6 +459,7 @@ void FolderModel::setUrl(const std::string& url)
 
     // Opening a folder ends a search; opening the searched one lists it again.
     const bool wasSearching = !m_searchText.empty();
+    m_searchTarget.reset();
     if (wasSearching) {
         m_searchText.clear();
         searchChanged.emit();
@@ -498,11 +499,11 @@ void FolderModel::setUrl(const std::string& url)
     selectionChanged.emit();
 }
 
-std::string FolderModel::folderName() const
+std::string FolderModel::folderName(const std::string& url)
 {
-    if (m_url.starts_with("trash:/"))
+    if (url.starts_with("trash:/"))
         return tr("Trash");
-    std::string path = m_url;
+    std::string path = url;
     while (path.size() > 1 && path.back() == '/')
         path.pop_back();
     const std::string standard = standardFolderName(path);
@@ -870,8 +871,18 @@ void FolderModel::setSearchText(const std::string& text)
 {
     if (m_searchText == text)
         return;
+    if (m_searchText.empty()) {
+        // Begun again before the folder of the last one is back: still that one.
+        if (!m_searchTarget || m_pendingSelection != std::vector<std::string> {m_searchTarget->url})
+            m_searchTarget = selectedTarget();
+        // A folder opened from the results leads back to it.
+        if (m_searchTarget)
+            m_history.setCurrentSelection({m_searchTarget->url});
+    }
     m_searchText = text;
     updateSearch();
+    if (text.empty() && m_searchTarget)
+        m_pendingSelection = {m_searchTarget->url};
     searchChanged.emit();
     historyChanged.emit();
 }
@@ -897,7 +908,7 @@ void FolderModel::updateSearch()
 {
     m_pendingSelection.clear();
     m_dragUrls.clear();
-    const std::string root = m_searchHome ? base::url::fromLocalFile(homePath()) : resolvedUrl();
+    const std::string root = m_searchHome ? base::url::fromLocalFile(homePath()) : searchFolderUrl();
     m_selection.clear();
     m_contents.clear();
     if (m_searchText.empty())
@@ -975,9 +986,38 @@ void FolderModel::reserveCell(const std::string& name, int cell)
     m_dropTargetPositionsCleanup.start();
 }
 
+void FolderModel::setActsInSelectedFolder(bool acts)
+{
+    if (m_actsInSelectedFolder == acts)
+        return;
+    m_actsInSelectedFolder = acts;
+    updateActions();
+}
+
+FileItemPtr FolderModel::selectedTarget() const
+{
+    if (!m_actsInSelectedFolder || m_selection.size() != 1 || isTrash() || m_lister.isSearching())
+        return nullptr;
+    const auto rows = selectedRows();
+    const FileItemPtr folder = rows.empty() ? nullptr : item(rows.front());
+    return folder && folder->isDir && folder->isLocalFile() ? folder : nullptr;
+}
+
+std::string FolderModel::enterNewDocumentFolder()
+{
+    const FileItemPtr target = selectedTarget();
+    if (!target)
+        return rootItem().path;
+    if (!target->isWritable)
+        return {};
+    // Its name is typed there.
+    setUrl(target->url);
+    return target->path;
+}
+
 void FolderModel::newFolder()
 {
-    const std::string root = rootItem().path;
+    const std::string root = enterNewDocumentFolder();
     if (root.empty())
         return;
 
@@ -994,7 +1034,7 @@ void FolderModel::newFolder()
 
 void FolderModel::newTextFile()
 {
-    const std::string root = rootItem().path;
+    const std::string root = enterNewDocumentFolder();
     if (root.empty())
         return;
 
@@ -1116,10 +1156,11 @@ void FolderModel::cut()
 
 void FolderModel::paste()
 {
-    if (rootItem().path.empty() || !rootItem().isWritable)
+    const FileItemPtr into = selectedTarget();
+    if (rootItem().path.empty() || !(into ? into->isWritable : rootItem().isWritable))
         return;
 
-    pasteTo(resolvedUrl(), rootItem().path);
+    pasteTo(resolvedUrl(), rootItem().path, into);
 }
 
 void FolderModel::pasteIntoSelection()
@@ -1135,7 +1176,7 @@ void FolderModel::pasteIntoSelection()
     pasteTo(folder->url, {});
 }
 
-void FolderModel::pasteTo(const std::string& destination, const std::string& selectIn)
+void FolderModel::pasteTo(const std::string& folder, const std::string& selectInFolder, const FileItemPtr& into)
 {
     const auto types = ui::Clipboard::mimeTypes();
     const bool hasUrls = std::find(types.begin(), types.end(), "text/uri-list") != types.end();
@@ -1143,8 +1184,8 @@ void FolderModel::pasteTo(const std::string& destination, const std::string& sel
         return;
 
     const bool cut = std::find(types.begin(), types.end(), kCutSelection) != types.end();
-    ui::Clipboard::requestData("text/uri-list", [this, alive = m_alive, cut, destination,
-                                                 selectIn](std::optional<std::string> data) {
+    ui::Clipboard::requestData("text/uri-list", [this, alive = m_alive, cut, folder,
+                                                 selectInFolder, into](std::optional<std::string> data) {
         if (!*alive || !data)
             return;
         ui::MimeData mime;
@@ -1152,6 +1193,10 @@ void FolderModel::pasteTo(const std::string& destination, const std::string& sel
         const std::vector<std::string> urls = mime.urls();
         if (urls.empty())
             return;
+        // A folder just copied is pasted beside itself.
+        const bool inside = into && std::find(urls.begin(), urls.end(), into->url) == urls.end();
+        const std::string destination = inside ? into->url : folder;
+        const std::string selectIn = inside ? std::string() : selectInFolder;
         if (!selectIn.empty()) {
             for (const std::string& url : urls)
                 m_needSelectUrls.push_back(base::url::fromLocalFile(selectIn + '/' + fileName(localPathOf(url))));
@@ -1811,14 +1856,16 @@ void FolderModel::updateActions()
                                          ? format(tr("Compress “{name}”"), {{"name", items.front()->name}})
                                          : std::string(tr("Compress Items"));
 
-    set("newFolder", !trash && !searching, rootItem().isWritable);
-    set("newTextFile", !trash && !searching, rootItem().isWritable);
+    const FileItemPtr target = selectedTarget();
+    const bool canAdd = target ? target->isWritable : rootItem().isWritable;
+    set("newFolder", !trash && !searching, canAdd);
+    set("newTextFile", !trash && !searching, canAdd);
 
     if (m_clipboardTypes.empty())
         m_clipboardTypes = ui::Clipboard::mimeTypes();
     const bool clipboardUrls
             = std::find(m_clipboardTypes.begin(), m_clipboardTypes.end(), "text/uri-list") != m_clipboardTypes.end();
-    set("paste", !trash && !searching, clipboardUrls && !rootItem().path.empty() && rootItem().isWritable);
+    set("paste", !trash && !searching, clipboardUrls && !rootItem().path.empty() && canAdd);
     const bool singleFolder = rows.size() == 1 && hasDir;
     set("pasteInto", singleFolder && !trash && !hasRemoteFiles,
         singleFolder && clipboardUrls && items.front()->isWritable);

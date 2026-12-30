@@ -29,6 +29,8 @@
 #include <filesystem>
 #include <map>
 
+#include <unistd.h>
+
 using namespace cutefish;
 using fm::FolderModel;
 using fmtest::runUntil;
@@ -378,6 +380,44 @@ TEST(FolderModelTest, OpeningAFileShowsItsFolder)
             = folder.notification.connect([&](const std::string& message) { errors.push_back(message); });
     folder.setUrl(directory.filePath("missing"));
     EXPECT_TRUE(runUntil(loop(), [&] { return !errors.empty(); }));
+}
+
+// It is tried again every other second for as long as it is open.
+TEST(FolderModelTest, UnreadableFolderIsReportedOnce)
+{
+    if (::geteuid() == 0)
+        GTEST_SKIP() << "root reads every folder";
+    TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    const std::string path = directory.filePath("locked");
+    std::filesystem::create_directory(path);
+    ASSERT_TRUE(writeFile(path + "/file.txt"));
+    std::filesystem::permissions(path, std::filesystem::perms::none);
+
+    FolderModel folder;
+    std::map<std::string, int> messages;
+    const base::Subscription subscription
+            = folder.notification.connect([&](const std::string& message) { ++messages[message]; });
+    const auto denied = [&] {
+        const auto found = messages.find("Permission denied: " + path);
+        return found == messages.end() ? 0 : found->second;
+    };
+    folder.setUrl(path);
+    fmtest::runFor(loop(), 4500);
+    EXPECT_EQ(denied(), 1);
+    for (const auto& [message, times] : messages)
+        EXPECT_EQ(times, 1) << message;
+
+    // Asked for again, it says so again.
+    folder.refresh();
+    EXPECT_TRUE(runUntil(loop(), [&] { return denied() == 2; }));
+
+    // Readable again, it is listed without being asked; locked again, it is news.
+    std::filesystem::permissions(path, std::filesystem::perms::owner_all);
+    EXPECT_TRUE(runUntil(loop(), [&] { return ready(folder) && folder.count() == 1; }));
+    std::filesystem::permissions(path, std::filesystem::perms::none);
+    EXPECT_TRUE(runUntil(loop(), [&] { return denied() == 3; }));
+    std::filesystem::permissions(path, std::filesystem::perms::owner_all);
 }
 
 // A launcher outside the application folders, such as one on the desktop,

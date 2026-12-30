@@ -107,7 +107,7 @@ public:
 protected:
     bool folderIsHome() const
     {
-        return m_model && m_model->resolvedUrl() == FolderModel::resolve("~");
+        return m_model && m_model->searchFolderUrl() == FolderModel::resolve("~");
     }
 
     void layout() override
@@ -597,7 +597,7 @@ FolderWindow::FolderWindow(FileManagerHost* host, const FolderPage::Start& start
     };
     m_pathBar->onEditorAccepted = [this](const std::string& path) {
         if (FolderPage* page = currentPage())
-            page->openUrl(path);
+            page->openFrom({}, path);
     };
     m_pathBar->onOpenInNewTab = [this](const std::string& path) { openTab(path); };
     m_pathBar->onOpenInNewWindow = [this](const std::string& path) {
@@ -611,9 +611,9 @@ FolderWindow::FolderWindow(FileManagerHost* host, const FolderPage::Start& start
 
     m_sidebar->onClicked = [this](const std::string& path) {
         if (FolderPage* page = currentPage())
-            page->openUrl(path);
+            page->openFrom(path, path);
     };
-    m_sidebar->onOpenInNewTab = [this](const std::string& path) { openTab(path); };
+    m_sidebar->onOpenInNewTab = [this](const std::string& path) { openTab(path, path); };
     m_sidebar->onOpenInNewWindow = [this](const std::string& path) {
         if (FolderPage* page = currentPage())
             page->model().openInNewWindow(path);
@@ -621,7 +621,7 @@ FolderWindow::FolderWindow(FileManagerHost* host, const FolderPage::Start& start
 
     m_root->newTab->onClicked = [this] {
         if (FolderPage* page = currentPage())
-            openTab(page->currentUrl());
+            openTab(page->shownUrl(), page->columnsRoot());
     };
     m_tabBar->onCurrentChanged = [this](int index) { setCurrentTab(index); };
     m_tabBar->onCloseRequested = [this](int index) { closeTab(index); };
@@ -691,7 +691,7 @@ void FolderWindow::retranslate()
     if (m_detachedTab)
         m_detachedTab->page->retranslate();
     if (FolderPage* page = currentPage())
-        m_pathBar->updateUrl(page->currentUrl());
+        m_pathBar->updateUrl(page->shownUrl());
     if (m_archivePassword)
         m_archivePassword->retranslate();
     if (m_aboutDialog) {
@@ -744,7 +744,7 @@ void FolderWindow::addShortcuts()
         return;
     window.addShortcut(ui::ControlModifier, 't', [this] {
         if (FolderPage* page = currentPage())
-            openTab(page->currentUrl());
+            openTab(page->shownUrl(), page->columnsRoot());
     });
     window.addShortcut(ui::ControlModifier, ui::key::Tab, [this] {
         setCurrentTab((m_currentTab + 1) % std::max(1, tabCount()));
@@ -797,9 +797,12 @@ void FolderWindow::recoverFolder(FolderPage* page)
         page->model().recoverFolder(path, removed);
 }
 
-void FolderWindow::openTab(const std::string& url)
+void FolderWindow::openTab(const std::string& url, const std::string& columnsRoot)
 {
-    openTabSelecting({url, {}, {}, {}});
+    FolderPage::Start start;
+    start.url = url;
+    start.columnsRoot = columnsRoot;
+    openTabSelecting(start);
 }
 
 void FolderWindow::openTabSelecting(const FolderPage::Start& start, int index)
@@ -818,6 +821,14 @@ void FolderWindow::openTabSelecting(const FolderPage::Start& start, int index)
         updateTabBar();
         if (m_kind == Kind::DiskImage)
             updateTitle();
+    }));
+    // The path follows the selection; an open path editor and the focus stay.
+    tab.subscriptions.push_back(raw->shownUrlChanged.connect([this, raw] {
+        if (currentPage() == raw) {
+            m_sidebar->updateSelection(raw->shownUrl());
+            m_pathBar->updateUrl(raw->shownUrl());
+        }
+        updateTabBar();
     }));
     tab.subscriptions.push_back(raw->model().historyChanged.connect([this, raw] {
         if (currentPage() == raw)
@@ -925,7 +936,7 @@ void FolderWindow::detachTab(int index, ui::PointF position)
     syncNavigation();
 
     const FolderModel::TabState state = page->model().tabState();
-    FolderWindow* detached = m_host->openFolderWindow({page->currentUrl(), state.selection, state.back, state.forward},
+    FolderWindow* detached = m_host->openFolderWindow({page->currentUrl(), state.selection, state.back, state.forward, {}, {}, page->columnsRoot()},
                                                       m_window.get());
     const auto putBack = [this] {
         Tab tab = std::move(*m_detachedTab);
@@ -994,7 +1005,7 @@ void FolderWindow::adoptTab(FolderWindow* source, int index)
         insertTab(std::move(tab), index);
     } else if (FolderPage* page = source->currentPage()) {
         const FolderModel::TabState state = page->model().tabState();
-        openTabSelecting({page->currentUrl(), state.selection, state.back, state.forward}, index);
+        openTabSelecting({page->currentUrl(), state.selection, state.back, state.forward, {}, {}, page->columnsRoot()}, index);
     }
     source->close();
     updateHeader();
@@ -1014,7 +1025,7 @@ void FolderWindow::showTabMenu(int index, ui::PointF position)
     m_menu = std::make_unique<ui::Menu>();
     m_menu->addItem(tr("Open In New Tab"), [this, index] {
         if (index < tabCount())
-            openTab(m_tabs[size_t(index)].page->currentUrl());
+            openTab(m_tabs[size_t(index)].page->shownUrl(), m_tabs[size_t(index)].page->columnsRoot());
     });
     m_menu->addItem(tr("Close Tab"), [this, index] { closeTab(index); });
     m_menu->popup(m_window.get(), position);
@@ -1076,8 +1087,8 @@ void FolderWindow::syncNavigation()
         m_archivePassword = std::make_unique<ArchivePasswordPrompt>();
     m_archivePassword->setModel(&page->model(), m_window.get());
     m_pathBar->closeEditor();
-    m_sidebar->updateSelection(page->currentUrl());
-    m_pathBar->updateUrl(page->currentUrl());
+    m_sidebar->updateSelection(page->shownUrl());
+    m_pathBar->updateUrl(page->shownUrl());
     updateTabBar();
     updateHeader();
     page->focusView();
@@ -1107,14 +1118,14 @@ void FolderWindow::updateHeader()
     FolderModel& model = page->model();
     m_back->setEnabled(model.canGoBack());
     m_forward->setEnabled(model.canGoForward());
-    m_root->row->viewMode->updateMode(page->arrangement() != nullptr);
+    m_root->row->viewMode->updateMode(page->arrangement() != nullptr, model.isTrash());
 
     // A tab being dragged out or in keeps the bar up even with one tab, so
     // it can be dragged back.
     m_root->tabsShown = m_tabs.size() > 1 || m_incoming || m_detaching;
     m_root->scopeShown = !model.searchText().empty();
     m_root->trashShown = model.isTrash() && model.searchText().empty();
-    m_root->scopeBar->setModel(&model, page->folderName());
+    m_root->scopeBar->setModel(&model, FolderModel::folderName(page->shownUrl()));
     m_root->trashBar->setModel(&model);
     const double height = headerHeight();
     for (const Tab& tab : m_tabs)
@@ -1236,9 +1247,9 @@ void FolderWindow::buildMainMenu()
     // A disk image's window has no tabs, path bar or search field.
     const bool browser = m_kind == Kind::Browser;
     ui::Menu* file = m_mainMenu->addSubmenu(tr("File"));
-    file->addItem(tr("New Window"), onPage([](FolderPage& page) { page.model().openInNewWindow(page.currentUrl()); }));
+    file->addItem(tr("New Window"), onPage([](FolderPage& page) { page.model().openInNewWindow(page.shownUrl()); }));
     if (browser) {
-        const size_t newTabRow = file->addItem(tr("New Tab"), onPage([this](FolderPage& page) { openTab(page.currentUrl()); }));
+        const size_t newTabRow = file->addItem(tr("New Tab"), onPage([this](FolderPage& page) { openTab(page.shownUrl(), page.columnsRoot()); }));
         file->setItemKeyEquivalent(newTabRow, "t", control);
     }
     addAction(file, "newFolder");
@@ -1298,7 +1309,14 @@ void FolderWindow::buildMainMenu()
 
     ui::Menu* view = m_mainMenu->addSubmenu(tr("View"));
     const size_t icons = view->addItem(tr("as Icons"), [] { Preferences::instance().setViewMethod(Preferences::Grid); });
-    const size_t list = view->addItem(tr("as List"), [] { Preferences::instance().setViewMethod(Preferences::List); });
+    const size_t list = view->addItem(tr("as List"), [this] {
+        Preferences& preferences = Preferences::instance();
+        // In the trash the list already stands in for the columns.
+        const FolderPage* page = currentPage();
+        if (!page || !page->model().isTrash() || preferences.viewMethod() != Preferences::Columns)
+            preferences.setViewMethod(Preferences::List);
+    });
+    const size_t columns = view->addItem(tr("as Columns"), [] { Preferences::instance().setViewMethod(Preferences::Columns); });
     view->addSeparator();
     ui::Menu* sort = view->addSubmenu(tr("Sort By"));
     view->addSeparator();
@@ -1306,11 +1324,16 @@ void FolderWindow::buildMainMenu()
     view->addSeparator();
     const size_t refresh = view->addItem(tr("Refresh"), onPage([](FolderPage& page) { page.model().refresh(); }));
     view->setItemKeyEquivalent(refresh, "F5", 0);
-    view->onAboutToShow = [prepare, view, icons, list, hidden] {
+    view->onAboutToShow = [this, prepare, view, icons, list, columns, hidden] {
         prepare();
         const Preferences& preferences = Preferences::instance();
         view->setItemChecked(icons, preferences.viewMethod() == Preferences::Grid);
-        view->setItemChecked(list, preferences.viewMethod() == Preferences::List);
+        const FolderPage* page = currentPage();
+        const bool trash = page && page->model().isTrash();
+        const bool inColumns = preferences.viewMethod() == Preferences::Columns;
+        view->setItemChecked(list, preferences.viewMethod() == Preferences::List || (trash && inColumns));
+        view->setItemChecked(columns, inColumns);
+        view->setItemVisible(columns, !trash);
         if (ui::commandKeys())
             view->setItemKeyEquivalent(hidden, ".", ui::ControlModifier | ui::ShiftModifier);
         else

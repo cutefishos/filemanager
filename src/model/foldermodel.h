@@ -75,6 +75,9 @@ public:
     // own, as on the desktop.
     void setOpensFoldersInWindows(bool inWindows);
     bool opensFoldersInWindows() const { return m_isDesktop || m_foldersInWindows; }
+    // New documents and pasted files go into the one selected folder, as where
+    // its contents show beside this one.
+    void setActsInSelectedFolder(bool acts);
 
     // Rows.
     int count() const { return m_contents.count(); }
@@ -107,7 +110,8 @@ public:
     static std::string resolve(const std::string& url);
     Status status() const { return m_status; }
     // The folder's name for its tab: a standard folder's shown name, Trash, or the last segment.
-    std::string folderName() const;
+    std::string folderName() const { return folderName(m_url); }
+    static std::string folderName(const std::string& url);
 
     // Sorting.
     int sortMode() const { return m_sortMode; }
@@ -126,8 +130,12 @@ public:
     void recoverFolder(const std::string& parent, const std::string& removed)
     {
         m_history.recoverFolder(resolve(parent), resolve(removed));
+        m_recovering = true;
         setUrl(parent);
+        m_recovering = false;
     }
+    // While urlChanged is for a folder that was removed.
+    bool isRecovering() const { return m_recovering; }
     void up();
     void goBack();
     void goForward();
@@ -169,6 +177,10 @@ public:
     // Search.
     const std::string& searchText() const { return m_searchText; }
     void setSearchText(const std::string& text);
+    // The folder a search is in unless in home: the current one, or the one
+    // that was selected where new documents would go into it.
+    std::string searchFolder() const { return m_searchTarget ? m_searchTarget->path : m_url; }
+    std::string searchFolderUrl() const { return m_searchTarget ? m_searchTarget->url : resolvedUrl(); }
     bool searchHome() const { return m_searchHome; }
     void setSearchHome(bool home);
     bool searchBusy() const { return m_searchBusy; }
@@ -292,7 +304,12 @@ private:
     // Mounts the image through cutefish-mountd; its volume shows in the sidebar.
     void openBundle(const FileItem& file);
     void mountDiskImage(const std::string& path);
-    void pasteTo(const std::string& destination, const std::string& selectIn);
+    // With into set, there instead, unless it is among the files itself.
+    void pasteTo(const std::string& folder, const std::string& selectInFolder, const FileItemPtr& into = nullptr);
+    // The selected folder that new documents and pasted files go into, or null.
+    FileItemPtr selectedTarget() const;
+    // The folder a new document goes into, once it is the one shown; empty for none.
+    std::string enterNewDocumentFolder();
     void createActions();
     void updateActions();
     std::string rootUrl() const;
@@ -303,6 +320,8 @@ private:
     FolderModelHost* m_host;
     const bool m_isDesktop;
     bool m_foldersInWindows = false;
+    bool m_recovering = false;
+    bool m_actsInSelectedFolder = false;
     DirectoryLister m_lister;
     FolderContents m_contents;
     FolderSizeCache m_folderSizes;
@@ -314,6 +333,8 @@ private:
     bool m_sortDirsFirst = true;
     bool m_showHiddenFiles = false;
     std::string m_searchText;
+    // Selected as the search began, and again once it ends.
+    FileItemPtr m_searchTarget;
     bool m_searchHome = true;
     bool m_searchBusy = false;
 

@@ -135,6 +135,7 @@ target_link_libraries(fm-core PUBLIC Cutefish::Toolkit Cutefish::Files Cutefish:
 add_library(fm-ui STATIC
     src/core/drop.cpp
     src/views/colors.cpp
+    src/views/columnbrowser.cpp
     src/views/completionpopup.cpp
     src/views/foldermenu.cpp
     src/views/folderpage.cpp

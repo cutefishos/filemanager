@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cutefish-filemanager\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-12 23:30+0800\n"
+"POT-Creation-Date: 2026-12-23 08:03+0100\n"
 "PO-Revision-Date: 2026-11-13 16:33+0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -917,7 +917,8 @@ msgstr "檔案夾"
 msgid "Application"
 msgstr "應用程式"
 
-#: src/model/foldermodel.cpp src/model/places.cpp src/views/folderwindow.cpp
+#: src/model/foldermodel.cpp src/model/pathbarmodel.cpp src/model/places.cpp
+#: src/views/folderwindow.cpp
 msgid "Trash"
 msgstr "垃圾桶"
 
@@ -1188,13 +1189,17 @@ msgstr "尋找"
 msgid "Close Window"
 msgstr "關閉視窗"
 
-#: src/views/folderwindow.cpp
+#: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Icons"
 msgstr "以圖示顯示"
 
-#: src/views/folderwindow.cpp
+#: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as List"
 msgstr "以列表顯示"
+
+#: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
+msgid "as Columns"
+msgstr "以直欄顯示"
 
 #: src/views/folderwindow.cpp
 msgid "Sort By"

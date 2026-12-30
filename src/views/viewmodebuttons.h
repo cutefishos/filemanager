@@ -19,7 +19,8 @@ public:
     ViewModeButtons();
 
     void retranslate();
-    void updateMode(bool arranged);
+    // The trash has no columns: their button goes, and the list stands in.
+    void updateMode(bool arranged, bool trash);
     ui::SizeF sizeHint() const override;
     ui::RectF visualRect() const override;
 
@@ -30,6 +31,7 @@ protected:
 private:
     ui::HeaderButton* m_icons;
     ui::HeaderButton* m_list;
+    ui::HeaderButton* m_columns;
 };
 
 } // namespace fm
