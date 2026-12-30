@@ -15,6 +15,7 @@
 #include "ui/application.h"
 #include "ui/image.h"
 #include "ui/label.h"
+#include "ui/theme.h"
 #include "ui/window.h"
 
 #include <gtest/gtest.h>
@@ -346,4 +347,29 @@ TEST(FolderLocationTest, UnmountClosesRootAndDescendantsButKeepsSimilarNames)
     ASSERT_TRUE(runUntil(loop, [&] { return window.tabCount() == 1; }));
     EXPECT_EQ(window.currentPage()->currentUrl(), other);
     EXPECT_FALSE(host.closed);
+}
+
+// The image brings its own background, so the names follow it and not the
+// theme: dark over a light or clear picture, light over a dark one.
+TEST(DiskImageWindowTest, ColoursTheNamesForThePictureBehindThem)
+{
+    const ui::Theme before = ui::Theme::current();
+    ui::Theme::setCurrent(ui::Theme::dark());
+    fm::FolderModel model;
+    fm::FolderGridView grid(model);
+    EXPECT_EQ(grid.labelColor().argb(), ui::Theme::dark().text.argb());
+
+    // Clear all over, as a picture of an arrow alone mostly is.
+    auto arranged = ghosttyLike("/volume");
+    grid.setArrangement(arranged);
+    EXPECT_EQ(grid.labelColor().argb(), ui::Theme::light().text.argb());
+
+    auto dark = ghosttyLike("/volume");
+    std::fill_n(dark->picture.bits(), dark->picture.width() * dark->picture.height(), 0xff202020u);
+    grid.setArrangement(dark);
+    EXPECT_EQ(grid.labelColor().argb(), ui::Theme::dark().text.argb());
+
+    grid.setArrangement(nullptr);
+    EXPECT_EQ(grid.labelColor().argb(), ui::Theme::dark().text.argb());
+    ui::Theme::setCurrent(before);
 }

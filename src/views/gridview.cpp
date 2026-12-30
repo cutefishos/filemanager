@@ -80,6 +80,30 @@ GridColumns GridColumns::forWidth(double width, double iconSize)
     return columns;
 }
 
+// The colour a picture's transparent pixels were designed over.
+static constexpr ui::Color kPictureBase {255, 255, 255, 255};
+
+static double luminance(ui::Color color)
+{
+    return (color.r * 0.299 + color.g * 0.587 + color.b * 0.114) / 255.0;
+}
+
+// The mean over a grid of samples, which is plenty for telling light from dark.
+static double meanLuminance(const ui::Image& picture)
+{
+    static constexpr int kSamples = 64;
+    double sum = 0;
+    for (int row = 0; row < kSamples; ++row) {
+        for (int column = 0; column < kSamples; ++column) {
+            const ui::Color color = picture.pixel((2 * column + 1) * picture.width() / (2 * kSamples),
+                                                  (2 * row + 1) * picture.height() / (2 * kSamples));
+            const double alpha = color.a / 255.0;
+            sum += luminance(color) * alpha + luminance(kPictureBase) * (1 - alpha);
+        }
+    }
+    return sum / (kSamples * kSamples);
+}
+
 // The selection's ColorOverlay over a thumbnail: its rounded shape in the colour.
 class ThumbnailTint : public ui::View
 {
@@ -125,7 +149,7 @@ protected:
         m_label->setTextAlignment(m_labelLeading ? ui::Label::TextAlignment::Left
                                                  : ui::Label::TextAlignment::Center);
         m_label->setMaximumLineCount(m_selected ? 3 : 2);
-        m_label->setColor(m_selected ? style::selectedTextColor() : ui::Theme::current().text);
+        m_label->setColor(m_selected ? style::selectedTextColor() : m_grid->labelColor());
         return renamed;
     }
 
@@ -220,6 +244,16 @@ void FolderGridView::setArrangement(std::shared_ptr<const ArrangedFolder> arrang
     if (arrangement == m_arrangement)
         return;
     m_arrangement = std::move(arrangement);
+    m_backgroundText.reset();
+    if (m_arrangement) {
+        std::optional<double> background;
+        if (m_arrangement->layout.background == FolderLayout::Background::Color)
+            background = luminance(m_arrangement->layout.color);
+        else if (!m_arrangement->picture.isNull())
+            background = meanLuminance(m_arrangement->picture);
+        if (background)
+            m_backgroundText = *background > 0.5 ? ui::Theme::light().text : ui::Theme::dark().text;
+    }
     m_iconSize = m_arrangement && m_arrangement->layout.iconSize > 0 ? m_arrangement->layout.iconSize
                                                                       : Preferences::instance().gridIconSize();
     m_arrangedCells.clear();
@@ -247,6 +281,11 @@ void FolderGridView::updateMetrics()
     }
     if (fromRowHeight > 0)
         reflow(fromColumns, fromRowHeight);
+}
+
+ui::Color FolderGridView::labelColor() const
+{
+    return m_backgroundText ? *m_backgroundText : ui::Theme::current().text;
 }
 
 void FolderGridView::arrangeCells()
@@ -299,10 +338,14 @@ void FolderGridView::paint(ui::Painter& painter)
         return;
     const FolderLayout& layout = m_arrangement->layout;
     const ui::PointF origin {0, topInset() - scrollPosition().y};
+    // The header keeps the theme, which its title and controls are drawn for.
+    const double contentTop = std::max(0.0, origin.y);
+    const ui::RectF content {0, contentTop, localRect().width, std::max(0.0, localRect().height - contentTop)};
     if (layout.background == FolderLayout::Background::Color) {
-        painter.fillRect(localRect(), layout.color);
+        painter.fillRect(content, layout.color);
     } else if (!m_arrangement->picture.isNull()) {
         const ui::Image& picture = m_arrangement->picture;
+        painter.fillRect(content, kPictureBase);
         painter.drawImage(picture, {origin.x, origin.y, picture.width() / m_arrangement->pictureScale,
                                     picture.height() / m_arrangement->pictureScale});
     }

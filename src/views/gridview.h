@@ -64,6 +64,9 @@ public:
     double labelSize() const { return m_arrangement ? m_arrangement->layout.textSize : 0; }
     // Names beside the icons, as an arrangement may ask.
     bool labelsBeside() const { return m_arrangement && !m_arrangement->layout.labelOnBottom; }
+    // The names' colour: what reads on the arrangement's own background, else
+    // the theme's.
+    ui::Color labelColor() const;
     void increaseIconSize();
     void decreaseIconSize();
 
@@ -106,6 +109,8 @@ private:
     GridColumns m_grid;
     double m_cellHeight = 0;
     std::shared_ptr<const ArrangedFolder> m_arrangement;
+    // Set when the arrangement brings its own background.
+    std::optional<ui::Color> m_backgroundText;
     std::vector<ui::RectF> m_arrangedCells;
     base::Subscription m_preferences;
 };
