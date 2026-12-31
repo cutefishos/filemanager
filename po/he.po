@@ -1,0 +1,1358 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: cutefish-filemanager\n"
+"Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
+"POT-Creation-Date: 2026-12-12 23:30+0800\n"
+"PO-Revision-Date: 2026-12-31 12:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: he\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: daemon/archivejob.cpp
+msgid "Unknown ZIP error"
+msgstr "שגיאת ZIP לא ידועה"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected RAR archives are not supported"
+msgstr "אין תמיכה בארכיוני RAR המוגנים בסיסמה"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected 7z archives are not supported"
+msgstr "אין תמיכה בארכיוני 7z המוגנים בסיסמה"
+
+#: daemon/archivejob.cpp
+msgid "This kind of ZIP encryption is not supported"
+msgstr "אין תמיכה בסוג זה של הצפנת ZIP"
+
+#: daemon/archivejob.cpp
+msgid "Password-protected archives of this format are not supported"
+msgstr "אין תמיכה בארכיונים בתבנית זו המוגנים בסיסמה"
+
+#: daemon/archivejob.cpp
+msgid "Unknown archive error"
+msgstr "שגיאה לא ידועה בארכיון"
+
+#: daemon/archivejob.cpp
+msgid "Could not allocate memory for the archive"
+msgstr "לא ניתן להקצות זיכרון לארכיון"
+
+#: daemon/archivejob.cpp
+msgid "The first part of this multi-part archive is missing"
+msgstr "החלק הראשון של הארכיון מרובה החלקים חסר"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The source no longer exists: {path}"
+msgstr "המקור כבר אינו קיים: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not read symbolic link: {path}"
+msgstr "לא ניתן לקרוא את הקישור הסמלי: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The source is not a regular file: {path}"
+msgstr "המקור אינו קובץ רגיל: {path}"
+
+#: daemon/archivejob.cpp
+msgid "No files were selected"
+msgstr "לא נבחרו קבצים"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "The destination folder does not exist: {path}"
+msgstr "תיקיית היעד אינה קיימת: {path}"
+
+#: daemon/archivejob.cpp
+msgid "Could not allocate memory for symbolic link"
+msgstr "לא ניתן להקצות זיכרון לקישור הסמלי"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create {path}"
+msgstr "לא ניתן ליצור את {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create {path}: {error}"
+msgstr "לא ניתן ליצור את {path}: {error}"
+
+#: daemon/archivejob.cpp
+msgid "Only one archive can be extracted at a time"
+msgstr "ניתן לחלץ ארכיון אחד בלבד בכל פעם"
+
+#: daemon/archivejob.cpp
+msgid "Unrecognized archive format"
+msgstr "תבנית הארכיון אינה מוכרת"
+
+#: daemon/archivejob.cpp
+msgid "Could not create a temporary extraction folder"
+msgstr "לא ניתן ליצור תיקייה זמנית לחילוץ"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Unsafe path in archive: {path}"
+msgstr "נתיב לא בטוח בארכיון: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Hard links in archives are not supported: {path}"
+msgstr "אין תמיכה בקישורים קשיחים בארכיונים: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Invalid symbolic link path in archive: {path}"
+msgstr "נתיב הקישור הסמלי בארכיון אינו תקין: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Invalid symbolic link target: {path}"
+msgstr "יעד הקישור הסמלי אינו תקין: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Special files in archives are not supported: {path}"
+msgstr "אין תמיכה בקבצים מיוחדים בארכיונים: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not create the parent folder for {path}"
+msgstr "לא ניתן ליצור את תיקיית האב של {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not write {path}: {error}"
+msgstr "לא ניתן לכתוב את {path}: {error}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Symbolic link parent in archive: {path}"
+msgstr "תיקיית האב בארכיון היא קישור סמלי: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Duplicate path in archive: {path}"
+msgstr "נתיב כפול בארכיון: {path}"
+
+#: daemon/archivejob.cpp
+#, python-brace-format
+msgid "Could not restore symbolic link: {path}"
+msgstr "לא ניתן לשחזר את הקישור הסמלי: {path}"
+
+#: daemon/fileoperationsservice.cpp
+msgid "The task could not be published"
+msgstr "לא ניתן לפרסם את המשימה"
+
+#: mountd/apfs.cpp mountd/hfsplus.cpp
+msgid "The volume in the disk image is damaged."
+msgstr "אמצעי האחסון שבדמות הדיסק פגום."
+
+#: mountd/apfs.cpp mountd/diskimagebackend.cpp
+msgid "The disk image holds no volume that can be opened."
+msgstr "בדמות הדיסק אין אמצעי אחסון שניתן לפתוח."
+
+#: mountd/apfs.cpp mountd/diskimage.cpp
+msgid "Encrypted disk images cannot be opened."
+msgstr "לא ניתן לפתוח דמויות דיסק מוצפנות."
+
+#: mountd/diskimage.cpp
+msgid "The file is not a disk image that can be opened."
+msgstr "הקובץ אינו דמות דיסק שניתן לפתוח."
+
+#: mountd/diskimage.cpp
+msgid "Sparse disk images cannot be opened."
+msgstr "לא ניתן לפתוח דמויות דיסק דלילות."
+
+#: mountd/diskimage.cpp
+msgid "Disk images split into several files cannot be opened."
+msgstr "לא ניתן לפתוח דמויות דיסק שמפוצלות לכמה קבצים."
+
+#: mountd/diskimage.cpp
+msgid "The disk image is damaged."
+msgstr "דמות הדיסק פגומה."
+
+#: mountd/diskimage.cpp
+msgid "The disk image uses a compression that cannot be read."
+msgstr "לא ניתן לקרוא את שיטת הדחיסה של דמות הדיסק."
+
+#: mountd/fusemount.cpp
+#, python-brace-format
+msgid "Cannot create {path}"
+msgstr "לא ניתן ליצור את {path}"
+
+#: mountd/fusemount.cpp
+msgid "Cannot start the FUSE session"
+msgstr "לא ניתן להתחיל הפעלת FUSE"
+
+#: mountd/fusemount.cpp
+#, python-brace-format
+msgid "Cannot mount {path}"
+msgstr "לא ניתן לעגון את {path}"
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "“{path}” is not an absolute path."
+msgstr "״{path}״ אינו נתיב מוחלט."
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "“{location}” is not a location that can be connected to."
+msgstr "לא ניתן להתחבר למיקום ״{location}״."
+
+#: mountd/mountservice.cpp
+#, python-brace-format
+msgid "Already connecting to “{location}”."
+msgstr "כבר מתבצעת התחברות אל ״{location}״."
+
+#: mountd/mtpbackend.cpp
+msgid "The device could not be opened. Unplug it and connect it again."
+msgstr "לא ניתן לפתוח את ההתקן. יש לנתק ולחבר אותו מחדש."
+
+#: mountd/mtpbackend.cpp
+msgid "The device's files are not available. Unlock it and allow access to its data on its screen; if that does not help, choose file transfer in its USB settings."
+msgstr "קובצי ההתקן אינם זמינים. יש לבטל את נעילת ההתקן ולאשר גישה לנתונים במסך שלו. אם הבעיה נמשכת, יש לבחור בהעברת קבצים בהגדרות ה־USB שלו."
+
+#: mountd/sftpbackend.cpp
+msgid "Cannot start an SSH session"
+msgstr "לא ניתן לפתוח חיבור SSH"
+
+#: mountd/smbbackend.cpp
+msgid "The share does not exist."
+msgstr "השיתוף אינו קיים."
+
+#: mountd/smbbackend.cpp
+msgid "The server could not be reached."
+msgstr "לא ניתן להגיע לשרת."
+
+#: src/app/dialogs.cpp src/model/foldermodel.cpp
+msgid "Delete"
+msgstr "מחיקה"
+
+#: src/app/dialogs.cpp
+msgid "Do you want to delete it permanently?"
+msgstr "למחוק את הפריט לצמיתות?"
+
+#: src/app/dialogs.cpp src/model/foldermodel.cpp
+msgid "Empty Trash"
+msgstr "ריקון האשפה"
+
+#: src/app/dialogs.cpp
+msgid "Do you want to permanently delete all files from the Trash?"
+msgstr "למחוק לצמיתות את כל הקבצים שבאשפה?"
+
+#: src/app/dialogs.cpp
+msgid "Run Program"
+msgstr "הפעלת תוכנית"
+
+#: src/app/dialogs.cpp
+#, python-brace-format
+msgid "“{name}” is a program. Only run it if you trust where it came from."
+msgstr "״{name}״ היא תוכנית. יש להפעיל אותה רק אם המקור שלה מהימן."
+
+#: src/app/dialogs.cpp
+msgid "Run"
+msgstr "הפעלה"
+
+#: src/chooser/chooserwindow.cpp src/model/places.cpp src/views/sidebar.cpp
+msgid "Favorites"
+msgstr "מועדפים"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Save As:"
+msgstr "שמירה בשם:"
+
+#: src/chooser/chooserwindow.cpp
+msgid "File Type:"
+msgstr "סוג הקובץ:"
+
+#: src/chooser/chooserwindow.cpp src/model/foldermodel.cpp
+msgid "New Folder"
+msgstr "תיקייה חדשה"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/archivepassworddialog.cpp
+#: src/dialogs/openwithdialog.cpp src/dialogs/serverdialogs.cpp
+#: src/dialogs/unlockdialog.cpp
+msgid "Cancel"
+msgstr "ביטול"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Replace File?"
+msgstr "להחליף את הקובץ?"
+
+#: src/chooser/chooserwindow.cpp
+#, python-brace-format
+msgid "“{name}” already exists. Replace it?"
+msgstr "״{name}״ כבר קיים. להחליף אותו?"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/iotaskdialog.cpp
+msgid "Replace"
+msgstr "החלפה"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Device unavailable"
+msgstr "ההתקן אינו זמין"
+
+#: src/chooser/chooserwindow.cpp src/dialogs/iotaskdialog.cpp
+#: src/views/sidebar.cpp
+msgid "Close"
+msgstr "סגירה"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Folder name"
+msgstr "שם התיקייה"
+
+#: src/chooser/chooserwindow.cpp
+msgid "Create"
+msgstr "יצירה"
+
+#: src/chooser/filechooser.cpp
+msgid "Save File"
+msgstr "שמירת קובץ"
+
+#: src/chooser/filechooser.cpp src/dialogs/openwithdialog.cpp
+#: src/model/foldermodel.cpp
+msgid "Open"
+msgstr "פתיחה"
+
+#: src/chooser/filechooser.cpp
+msgid "Save"
+msgstr "שמירה"
+
+#: src/chooser/filechooser.cpp
+msgid "Select Folder"
+msgstr "בחירת תיקייה"
+
+#: src/chooser/filechooser.cpp
+msgid "Select a file"
+msgstr "בחירת קובץ"
+
+#: src/chooser/filechooser.cpp
+#, python-brace-format
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "נבחר פריט {n}"
+msgstr[1] "נבחרו {n} פריטים"
+
+#: src/chooser/filechooser.cpp
+msgid "This folder is unavailable or cannot be read."
+msgstr "התיקייה אינה זמינה או שאי אפשר לקרוא אותה."
+
+#: src/chooser/filechooser.cpp
+msgid "The folder could not be created. Choose another name."
+msgstr "לא ניתן ליצור את התיקייה. יש לבחור שם אחר."
+
+#: src/chooser/filechooser.cpp
+msgid "Enter a file name without slashes."
+msgstr "יש להזין שם קובץ ללא לוכסנים."
+
+#: src/chooser/filechooser.cpp
+msgid "You do not have permission to save here."
+msgstr "אין לך הרשאה לשמור כאן."
+
+#: src/chooser/filechooser.cpp
+msgid "Choose a local file or folder."
+msgstr "יש לבחור קובץ או תיקייה מקומיים."
+
+#: src/chooser/filechooser.cpp
+msgid "The selected item is no longer available."
+msgstr "הפריט שנבחר אינו זמין עוד."
+
+#: src/chooser/filechooser.cpp
+msgid "Select folders only."
+msgstr "יש לבחור תיקיות בלבד."
+
+#: src/chooser/filechooser.cpp
+msgid "Select files only."
+msgstr "יש לבחור קבצים בלבד."
+
+#: src/chooser/filechooser.cpp
+msgid "Select a file to open."
+msgstr "יש לבחור קובץ לפתיחה."
+
+#: src/chooser/filechooser.cpp
+msgid "A suggested file name is invalid."
+msgstr "אחד משמות הקבצים המוצעים אינו תקין."
+
+#: src/chooser/filechooser.cpp
+msgid "No file names were provided."
+msgstr "לא נמסרו שמות קבצים."
+
+#: src/core/dates.cpp
+msgid "Now"
+msgstr "עכשיו"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "לפני דקה {n}"
+msgstr[1] "לפני {n} דקות"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "לפני שעה {n}"
+msgstr[1] "לפני {n} שעות"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "לפני יום {n}"
+msgstr[1] "לפני {n} ימים"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "Today at {time}"
+msgstr "היום בשעה {time}"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "Yesterday at {time}"
+msgstr "אתמול בשעה {time}"
+
+#: src/core/dates.cpp
+#, python-brace-format
+msgid "{date} at {time}"
+msgstr "{date} בשעה {time}"
+
+#: src/core/drop.cpp
+msgid "Could not save the image."
+msgstr "לא ניתן לשמור את התמונה."
+
+#: src/core/mounts.cpp
+msgid "No session bus"
+msgstr "אין אפיק תקשורת להפעלה הנוכחית"
+
+#: src/core/standardfolders.cpp src/views/folderwindow.cpp
+msgid "Home"
+msgstr "בית"
+
+#: src/core/standardfolders.cpp src/desktop/desktopwindow.cpp
+msgid "Desktop"
+msgstr "שולחן העבודה"
+
+#: src/core/standardfolders.cpp
+msgid "Documents"
+msgstr "מסמכים"
+
+#: src/core/standardfolders.cpp
+msgid "Downloads"
+msgstr "הורדות"
+
+#: src/core/standardfolders.cpp
+msgid "Music"
+msgstr "מוזיקה"
+
+#: src/core/standardfolders.cpp
+msgid "Pictures"
+msgstr "תמונות"
+
+#: src/core/standardfolders.cpp
+msgid "Videos"
+msgstr "סרטונים"
+
+#: src/core/standardfolders.cpp
+msgid "Templates"
+msgstr "תבניות"
+
+#: src/core/standardfolders.cpp
+msgid "Public"
+msgstr "ציבורי"
+
+#: src/core/standardfolders.cpp
+msgid "Applications"
+msgstr "יישומים"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "File"
+msgstr "קובץ"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "New Window"
+msgstr "חלון חדש"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "Edit"
+msgstr "עריכה"
+
+#: src/desktop/desktopwindow.cpp src/views/foldermenu.cpp
+#: src/views/folderwindow.cpp
+msgid "Select All"
+msgstr "בחירת הכול"
+
+#: src/desktop/desktopwindow.cpp src/views/folderwindow.cpp
+msgid "View"
+msgstr "תצוגה"
+
+#: src/dialogs/archivepassworddialog.cpp
+#, python-brace-format
+msgid "The password for “{name}” is incorrect. Try again."
+msgstr "הסיסמה של ״{name}״ שגויה. נא לנסות שוב."
+
+#: src/dialogs/archivepassworddialog.cpp
+#, python-brace-format
+msgid "Enter the password to extract “{name}”."
+msgstr "יש להזין סיסמה לחילוץ ״{name}״."
+
+#: src/dialogs/archivepassworddialog.cpp src/dialogs/serverdialogs.cpp
+msgid "Password"
+msgstr "סיסמה"
+
+#: src/dialogs/archivepassworddialog.cpp
+msgid "Extract"
+msgstr "חילוץ"
+
+#: src/dialogs/archivepassworddialog.cpp
+msgid "Password Required"
+msgstr "נדרשת סיסמה"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Replace Item"
+msgstr "החלפת פריט"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "An older item named “{name}” already exists in this location."
+msgstr "במיקום זה כבר קיים פריט ישן יותר בשם ״{name}״."
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "A newer item named “{name}” already exists in this location."
+msgstr "במיקום זה כבר קיים פריט חדש יותר בשם ״{name}״."
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "An item named “{name}” already exists in this location."
+msgstr "במיקום זה כבר קיים פריט בשם ״{name}״."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the link you’re creating?"
+msgstr "להחליף אותו בקישור שנוצר כעת?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re moving?"
+msgstr "להחליף אותו בפריט החדש יותר שמועבר לכאן?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re moving?"
+msgstr "להחליף אותו בפריט הישן יותר שמועבר לכאן?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re moving?"
+msgstr "להחליף אותו בפריט שמועבר לכאן?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re restoring?"
+msgstr "להחליף אותו בפריט החדש יותר שמשוחזר כעת?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re restoring?"
+msgstr "להחליף אותו בפריט הישן יותר שמשוחזר כעת?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re restoring?"
+msgstr "להחליף אותו בפריט שמשוחזר כעת?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the newer one you’re copying?"
+msgstr "להחליף אותו בפריט החדש יותר שמועתק לכאן?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the older one you’re copying?"
+msgstr "להחליף אותו בפריט הישן יותר שמועתק לכאן?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Do you want to replace it with the one you’re copying?"
+msgstr "להחליף אותו בפריט שמועתק לכאן?"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Apply to All"
+msgstr "החלה על הכול"
+
+#: src/dialogs/iotaskdialog.cpp src/dialogs/progressrow.cpp
+msgid "Stop"
+msgstr "עצירה"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Skip"
+msgstr "דילוג"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Keep Both"
+msgstr "שמירת שניהם"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Modifying “{name}” requires an administrator name and password."
+msgstr "כדי לשנות את ״{name}״ נדרשים שם וסיסמה של מנהל מערכת."
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Authenticate"
+msgstr "אימות"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Copying “{name}” to “{destination}”"
+msgstr "העתקת ״{name}״ אל ״{destination}״"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Copying {n} item to “{destination}”"
+msgid_plural "Copying {n} items to “{destination}”"
+msgstr[0] "העתקת פריט {n} אל ״{destination}״"
+msgstr[1] "העתקת {n} פריטים אל ״{destination}״"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving “{name}” to “{destination}”"
+msgstr "העברת ״{name}״ אל ״{destination}״"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving {n} item to “{destination}”"
+msgid_plural "Moving {n} items to “{destination}”"
+msgstr[0] "העברת פריט {n} אל ״{destination}״"
+msgstr[1] "העברת {n} פריטים אל ״{destination}״"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving “{name}” to Trash"
+msgstr "העברת ״{name}״ לאשפה"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Moving {n} item to Trash"
+msgid_plural "Moving {n} items to Trash"
+msgstr[0] "העברת פריט {n} לאשפה"
+msgstr[1] "העברת {n} פריטים לאשפה"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Restoring “{name}”"
+msgstr "שחזור ״{name}״"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Restoring {n} item"
+msgid_plural "Restoring {n} items"
+msgstr[0] "שחזור פריט {n}"
+msgstr[1] "שחזור {n} פריטים"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Deleting “{name}”"
+msgstr "מחיקת ״{name}״"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Deleting {n} item"
+msgid_plural "Deleting {n} items"
+msgstr[0] "מחיקת פריט {n}"
+msgstr[1] "מחיקת {n} פריטים"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Emptying Trash"
+msgstr "ריקון האשפה"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Renaming “{name}” to “{destination}”"
+msgstr "שינוי השם ״{name}״ ל־״{destination}״"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Creating “{name}”"
+msgstr "יצירת ״{name}״"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Creating links in “{destination}”"
+msgstr "יצירת קישורים בתוך ״{destination}״"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Compressing to “{destination}”"
+msgstr "דחיסה אל ״{destination}״"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Extracting to “{destination}”"
+msgstr "חילוץ אל ״{destination}״"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Preparing…"
+msgstr "בהכנה…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "About a second remaining"
+msgstr "נותרה כשנייה"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "About {n} second remaining"
+msgid_plural "About {n} seconds remaining"
+msgstr[0] "נותרה כ־{n} שנ׳"
+msgstr[1] "נותרו כ־{n} שניות"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "About a minute remaining"
+msgstr "נותרה כדקה"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "About {n} minute remaining"
+msgid_plural "About {n} minutes remaining"
+msgstr[0] "נותרה כ־{n} דק׳"
+msgstr[1] "נותרו כ־{n} דקות"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Stopping…"
+msgstr "מתבצעת עצירה…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Waiting for your choice"
+msgstr "בהמתנה לבחירתך"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Finishing…"
+msgstr "לקראת סיום…"
+
+#: src/dialogs/iotaskdialog.cpp
+msgid "Working…"
+msgstr "בעבודה…"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "Working on “{name}”…"
+msgstr "מתבצעת פעולה על ״{name}״…"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{processed} of {total}"
+msgstr "{processed} מתוך {total}"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{processed} of {n} item"
+msgid_plural "{processed} of {n} items"
+msgstr[0] "{processed} מתוך פריט {n}"
+msgstr[1] "{processed} מתוך {n} פריטים"
+
+#. TRANSLATORS: progress and the time left, such as "3 of 10 items — About a minute remaining".
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "{amount} — {remaining}"
+msgstr "{amount} — {remaining}"
+
+#: src/dialogs/iotaskdialog.cpp
+#, python-brace-format
+msgid "“{name}” already exists in this location."
+msgstr "״{name}״ כבר קיים במיקום זה."
+
+#: src/dialogs/openwithdialog.cpp
+msgid "Open With"
+msgstr "פתיחה באמצעות"
+
+#: src/dialogs/openwithdialog.cpp
+msgid "No applications"
+msgstr "אין יישומים"
+
+#: src/dialogs/openwithdialog.cpp
+msgid "Set as default"
+msgstr "קביעה כברירת מחדל"
+
+#: src/dialogs/propertiesdialog.cpp src/model/foldermodel.cpp
+msgid "Properties"
+msgstr "מאפיינים"
+
+#: src/dialogs/propertiesdialog.cpp
+#, python-brace-format
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "קובץ {n}"
+msgstr[1] "{n} קבצים"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Type:"
+msgstr "סוג:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Location:"
+msgstr "מיקום:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Size:"
+msgstr "גודל:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Calculating…"
+msgstr "בחישוב…"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Created:"
+msgstr "נוצר:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Modified:"
+msgstr "שונה:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Accessed:"
+msgstr "גישה אחרונה:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Owner:"
+msgstr "בעלים:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Group:"
+msgstr "קבוצה:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Everyone:"
+msgstr "כולם:"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Permissions"
+msgstr "הרשאות"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Read & Write"
+msgstr "קריאה וכתיבה"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Read Only"
+msgstr "קריאה בלבד"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "No Access"
+msgstr "אין גישה"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Custom"
+msgstr "מותאם אישית"
+
+#: src/dialogs/propertiesdialog.cpp
+msgid "Allow running as a program"
+msgstr "מתן אפשרות להפעלה כתוכנית"
+
+#. TRANSLATORS: example addresses; keep the two addresses as they are.
+#: src/dialogs/serverdialogs.cpp
+msgid "smb://server/share or sftp://user@server"
+msgstr "smb://server/share או sftp://user@server"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Recent Servers"
+msgstr "שרתים אחרונים"
+
+#: src/dialogs/serverdialogs.cpp src/views/sidebar.cpp
+msgid "Connect"
+msgstr "התחברות"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Connect to Server"
+msgstr "התחברות לשרת"
+
+#: src/dialogs/serverdialogs.cpp
+#, python-brace-format
+msgid "The name or password for “{address}” is incorrect. Try again."
+msgstr "השם או הסיסמה עבור ״{address}״ שגויים. נא לנסות שוב."
+
+#: src/dialogs/serverdialogs.cpp
+#, python-brace-format
+msgid "Enter your name and password for “{address}”."
+msgstr "יש להזין שם וסיסמה עבור ״{address}״."
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Registered user"
+msgstr "משתמש רשום"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Guest"
+msgstr "אורח"
+
+#: src/dialogs/serverdialogs.cpp
+msgctxt "user name"
+msgid "Name"
+msgstr "שם"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Domain (optional)"
+msgstr "תחום (לא חובה)"
+
+#: src/dialogs/serverdialogs.cpp
+msgid "Remember this password"
+msgstr "שמירת הסיסמה"
+
+#: src/dialogs/unlockdialog.cpp
+#, python-brace-format
+msgid "Enter the passphrase to unlock “{name}”."
+msgstr "יש להזין את ביטוי הסיסמה לביטול הנעילה של ״{name}״."
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Passphrase"
+msgstr "ביטוי סיסמה"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock"
+msgstr "ביטול נעילה"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlocking…"
+msgstr "הנעילה מתבטלת…"
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock failed."
+msgstr "ביטול הנעילה נכשל."
+
+#: src/dialogs/unlockdialog.cpp
+msgid "Unlock Volume"
+msgstr "ביטול נעילת אמצעי אחסון"
+
+#: src/model/foldermodel.cpp src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "פריט {n}"
+msgstr[1] "{n} פריטים"
+
+#: src/model/foldermodel.cpp
+msgid "Folder"
+msgstr "תיקייה"
+
+#: src/model/foldermodel.cpp
+msgid "Application"
+msgstr "יישום"
+
+#: src/model/foldermodel.cpp src/model/places.cpp src/views/folderwindow.cpp
+msgid "Trash"
+msgstr "אשפה"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "New Folder"
+msgstr "תיקייה חדשה"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "New Text"
+msgstr "טקסט חדש"
+
+#: src/model/foldermodel.cpp
+msgid "Only local files can be compressed."
+msgstr "ניתן לדחוס רק קבצים מקומיים."
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "Archive"
+msgstr "ארכיון"
+
+#: src/model/foldermodel.cpp
+msgctxt "default file name"
+msgid "Extracted"
+msgstr "קבצים שחולצו"
+
+#: src/model/foldermodel.cpp
+msgid "Compressing canceled."
+msgstr "הדחיסה בוטלה."
+
+#: src/model/foldermodel.cpp
+msgid "Extracting canceled."
+msgstr "החילוץ בוטל."
+
+#: src/model/foldermodel.cpp
+msgid "Open with"
+msgstr "פתיחה באמצעות"
+
+#: src/model/foldermodel.cpp
+msgid "Show in Enclosing Folder"
+msgstr "הצגה בתיקייה המכילה"
+
+#: src/model/foldermodel.cpp
+msgid "Compress"
+msgstr "דחיסה"
+
+#: src/model/foldermodel.cpp
+msgid "Cut"
+msgstr "גזירה"
+
+#: src/model/foldermodel.cpp
+msgid "Copy"
+msgstr "העתקה"
+
+#: src/model/foldermodel.cpp
+msgid "Paste"
+msgstr "הדבקה"
+
+#: src/model/foldermodel.cpp
+msgid "New Text"
+msgstr "טקסט חדש"
+
+#: src/model/foldermodel.cpp
+msgid "Move To Trash"
+msgstr "העברה לאשפה"
+
+#: src/model/foldermodel.cpp
+msgid "Rename"
+msgstr "שינוי שם"
+
+#: src/model/foldermodel.cpp
+msgid "Open in Terminal"
+msgstr "פתיחה במסוף"
+
+#: src/model/foldermodel.cpp
+msgid "Set as Wallpaper"
+msgstr "הגדרה כרקע שולחן העבודה"
+
+#: src/model/foldermodel.cpp
+msgid "Change background"
+msgstr "שינוי הרקע"
+
+#: src/model/foldermodel.cpp
+msgid "Restore"
+msgstr "שחזור"
+
+#: src/model/foldermodel.cpp
+msgid "Show Hidden Files"
+msgstr "הצגת קבצים מוסתרים"
+
+#: src/model/foldermodel.cpp src/views/pathbar.cpp src/views/sidebar.cpp
+msgid "Open In New Window"
+msgstr "פתיחה בחלון חדש"
+
+#: src/model/foldermodel.cpp src/views/folderwindow.cpp src/views/pathbar.cpp
+#: src/views/sidebar.cpp
+msgid "Open In New Tab"
+msgstr "פתיחה בלשונית חדשה"
+
+#: src/model/foldermodel.cpp
+msgid "Undo"
+msgstr "ביטול פעולה"
+
+#: src/model/foldermodel.cpp
+msgid "Redo"
+msgstr "ביצוע חוזר"
+
+#: src/model/foldermodel.cpp
+#, python-brace-format
+msgid "Compress “{name}”"
+msgstr "דחיסת ״{name}״"
+
+#: src/model/foldermodel.cpp
+msgid "Compress Items"
+msgstr "דחיסת פריטים"
+
+#: src/model/foldermodel.cpp
+msgid "Hide Hidden Files"
+msgstr "הסתרת קבצים מוסתרים"
+
+#: src/model/pathbarmodel.cpp src/model/places.cpp
+msgid "Computer"
+msgstr "מחשב"
+
+#: src/model/places.cpp
+msgid "Locations"
+msgstr "מיקומים"
+
+#: src/model/places.cpp
+msgid "Internal Drives"
+msgstr "כוננים פנימיים"
+
+#: src/model/places.cpp
+msgid "Network"
+msgstr "רשת"
+
+#: src/model/places.cpp
+#, python-brace-format
+msgid "“{address}” is not a server address. Enter one such as smb://server/share or sftp://user@server."
+msgstr "״{address}״ אינה כתובת שרת. יש להזין כתובת כגון smb://server/share או sftp://user@server."
+
+#: src/model/places.cpp
+msgid "It is in use. Close the files open there and try again."
+msgstr "המיקום נמצא בשימוש. יש לסגור את הקבצים הפתוחים בו ולנסות שוב."
+
+#: src/ops/operations.cpp
+msgid "The file operations service stopped."
+msgstr "שירות פעולות הקבצים נעצר."
+
+#: src/ops/operations.cpp
+msgid "The session bus cannot be reached."
+msgstr "לא ניתן להגיע לאפיק התקשורת של ההפעלה הנוכחית."
+
+#: src/preview/previewcontroller.cpp
+msgid "Preview is unavailable for this location."
+msgstr "תצוגה מקדימה אינה זמינה במיקום זה."
+
+#: src/preview/previewcontroller.cpp
+msgid "This file is no longer available."
+msgstr "הקובץ אינו זמין עוד."
+
+#. TRANSLATORS: the shown file's place among those previewed, such as "3 of 10".
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{index} of {count}"
+msgstr "{index} מתוך {count}"
+
+#. TRANSLATORS: on a previewed font file. "Install" adds the font to the user's fonts, "Remove" takes
+#. it out of them again, "Installed" says the font came with the system.
+#: src/preview/previewwindow.cpp
+msgid "Install"
+msgstr "התקנה"
+
+#: src/preview/previewwindow.cpp
+msgid "Remove"
+msgstr "הסרה"
+
+#: src/preview/previewwindow.cpp
+msgid "Installed"
+msgstr "מותקן"
+
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "Open with {application}"
+msgstr "פתיחה באמצעות {application}"
+
+#. TRANSLATORS: a folder's size and how many items it holds, such as "4 KB, 3 items".
+#: src/preview/previewwindow.cpp
+#, python-brace-format
+msgid "{size}, {count}"
+msgstr "{size}, {count}"
+
+#: src/preview/previewwindow.cpp
+msgid "The rest of this file is not shown."
+msgstr "שאר הקובץ אינו מוצג."
+
+#: src/preview/previewwindow.cpp
+msgid "This image could not be displayed."
+msgstr "לא ניתן להציג את התמונה."
+
+#: src/preview/previewwindow.cpp
+msgid "Quick Look"
+msgstr "מבט מהיר"
+
+#: src/views/foldermenu.cpp
+msgid "New Documents"
+msgstr "מסמכים חדשים"
+
+#. TRANSLATORS: the last item of the Open with submenu, which lists every application.
+#: src/views/foldermenu.cpp
+msgid "Other"
+msgstr "אחר"
+
+#: src/views/folderpage.cpp
+msgid "No Results"
+msgstr "אין תוצאות"
+
+#: src/views/folderpage.cpp
+#, python-brace-format
+msgid "Searching “{text}”"
+msgstr "חיפוש ״{text}״"
+
+#: src/views/folderwindow.cpp
+msgid "Search:"
+msgstr "חיפוש:"
+
+#. TRANSLATORS: the folder a search looks in, in quotation marks.
+#: src/views/folderwindow.cpp
+#, python-brace-format
+msgid "“{name}”"
+msgstr "״{name}״"
+
+#. TRANSLATORS: a button that empties the Trash.
+#: src/views/folderwindow.cpp
+msgid "Empty"
+msgstr "ריק"
+
+#: src/views/folderwindow.cpp data/cutefish-filemanager.desktop
+msgid "Files"
+msgstr "קבצים"
+
+#: src/views/folderwindow.cpp
+msgid "Close Tab"
+msgstr "סגירת לשונית"
+
+#: src/views/folderwindow.cpp
+msgid "Browses and organizes your files."
+msgstr "עיון בקבצים וארגונם."
+
+#: src/views/folderwindow.cpp
+msgid "About Files"
+msgstr "על קבצים"
+
+#: src/views/folderwindow.cpp
+msgid "Hide Files"
+msgstr "הסתרת קבצים"
+
+#: src/views/folderwindow.cpp
+msgid "New Tab"
+msgstr "לשונית חדשה"
+
+#: src/views/folderwindow.cpp
+msgid "Find"
+msgstr "חיפוש"
+
+#: src/views/folderwindow.cpp
+msgid "Close Window"
+msgstr "סגירת חלון"
+
+#: src/views/folderwindow.cpp
+msgid "as Icons"
+msgstr "כסמלים"
+
+#: src/views/folderwindow.cpp
+msgid "as List"
+msgstr "כרשימה"
+
+#: src/views/folderwindow.cpp
+msgid "Sort By"
+msgstr "מיון לפי"
+
+#: src/views/folderwindow.cpp
+msgid "Refresh"
+msgstr "רענון"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Name"
+msgstr "שם"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Original Location"
+msgstr "מיקום מקורי"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Date Deleted"
+msgstr "תאריך המחיקה"
+
+#: src/views/folderwindow.cpp
+msgid "Date"
+msgstr "תאריך"
+
+#: src/views/folderwindow.cpp
+msgid "Type"
+msgstr "סוג"
+
+#: src/views/folderwindow.cpp src/views/listview.cpp
+msgid "Size"
+msgstr "גודל"
+
+#: src/views/folderwindow.cpp
+msgid "Go"
+msgstr "מעבר"
+
+#: src/views/folderwindow.cpp
+msgid "Back"
+msgstr "חזרה"
+
+#: src/views/folderwindow.cpp
+msgid "Forward"
+msgstr "קדימה"
+
+#: src/views/folderwindow.cpp
+msgid "Enclosing Folder"
+msgstr "התיקייה המכילה"
+
+#: src/views/folderwindow.cpp
+msgid "Go to Location…"
+msgstr "מעבר למיקום…"
+
+#: src/views/folderwindow.cpp
+msgid "Connect to Server…"
+msgstr "התחברות לשרת…"
+
+#: src/views/folderwindow.cpp
+msgid "Window"
+msgstr "חלון"
+
+#: src/views/folderwindow.cpp
+msgid "Minimize"
+msgstr "מזעור"
+
+#: src/views/folderwindow.cpp
+msgid "Zoom"
+msgstr "שינוי גודל"
+
+#: src/views/folderwindow.cpp
+msgid "Show Previous Tab"
+msgstr "הצגת הלשונית הקודמת"
+
+#: src/views/folderwindow.cpp
+msgid "Show Next Tab"
+msgstr "הצגת הלשונית הבאה"
+
+#: src/views/listview.cpp
+msgid "Date Modified"
+msgstr "תאריך שינוי"
+
+#: src/views/listview.cpp
+msgid "Kind"
+msgstr "סוג"
+
+#: src/views/pathbar.cpp
+msgid "Search or Enter Path"
+msgstr "חיפוש או הזנת נתיב"
+
+#: src/views/previewclient.cpp
+#, python-brace-format
+msgid "Could not open preview: {error}"
+msgstr "לא ניתן לפתוח תצוגה מקדימה: {error}"
+
+#: src/views/renameeditor.cpp
+msgid "Choose a name other than . or .."
+msgstr "יש לבחור שם שונה מנקודה אחת או משתי נקודות"
+
+#: src/views/renameeditor.cpp
+msgid "Names cannot contain / or line breaks."
+msgstr "שמות אינם יכולים לכלול את התו / או מעברי שורה."
+
+#: src/views/sidebar.cpp
+msgid "Remove from Favorites"
+msgstr "הסרה מהמועדפים"
+
+#: src/views/sidebar.cpp
+msgid "Eject"
+msgstr "שליפה"
+
+#: src/views/sidebar.cpp
+msgid "Unmount"
+msgstr "ניתוק העגינה"
+
+#: src/views/sidebar.cpp
+msgid "Server Identity Changed"
+msgstr "זהות השרת השתנתה"
+
+#: src/views/sidebar.cpp
+msgid "Unknown Server"
+msgstr "שרת לא מוכר"
+
+#: src/views/sidebar.cpp
+#, python-brace-format
+msgid "The identity of “{address}” is not the one it had before. Someone may be impersonating it. Connect only if its administrator changed its key."
+msgstr "הזהות של ״{address}״ שונה מבעבר. ייתכן שמישהו מתחזה לשרת. יש להתחבר רק אם מנהל השרת החליף את המפתח שלו."
+
+#: src/views/sidebar.cpp
+#, python-brace-format
+msgid "The identity of “{address}” cannot be verified. Check that its key fingerprint is the one you expect before you connect."
+msgstr "לא ניתן לאמת את הזהות של ״{address}״. לפני ההתחברות יש לוודא שטביעת האצבע של המפתח תואמת לזו הצפויה."
+
+#: src/views/sidebar.cpp
+msgid "Connect Anyway"
+msgstr "התחברות בכל זאת"
+
+#: src/views/sidebar.cpp
+msgid "Device operation failed"
+msgstr "הפעולה בהתקן נכשלה"
+
+#: data/cutefish-filemanager.desktop
+msgid "File Manager"
+msgstr "מנהל קבצים"
+
+#: data/cutefish-filemanager.desktop
+msgid "Browse and manage your files"
+msgstr "עיון בקבצים וניהולם"
