@@ -426,6 +426,10 @@ void FolderView::openContextMenu(ui::PointF view)
 
 void FolderView::pointerPressed(const ui::PointerEvent& event)
 {
+    // The window goes back and forward with these.
+    if (event.button == ui::MouseButton::Back || event.button == ui::MouseButton::Forward)
+        return;
+
     const ui::PointF view = fromContent(event.position);
     m_content->setFocus(ui::FocusReason::Mouse);
 

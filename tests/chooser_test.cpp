@@ -3,12 +3,15 @@
 
 #include "testutil.h"
 
+#include "chooser/chooserwindow.h"
 #include "chooser/filechooser.h"
 #include "core/preferences.h"
 
 #include "base/json.h"
 #include "base/url.h"
 #include "ui/application.h"
+#include "ui/test_input.h"
+#include "ui/window.h"
 
 #include <gtest/gtest.h>
 
@@ -243,4 +246,39 @@ TEST(FileChooserTest, InvalidRequestsAreRefused)
 {
     EXPECT_FALSE(FileChooser::isValidRequest(*Value::parse(R"({"mode":"Delete"})")));
     EXPECT_TRUE(FileChooser::isValidRequest(*Value::parse(R"({"mode":"SaveFiles"})")));
+}
+
+// The side buttons go through the history, also over the places, which take
+// no other button than the left one.
+TEST(FileChooserTest, SideButtonsGoBackAndForward)
+{
+    TemporaryDir directory;
+    std::filesystem::create_directory(directory.filePath("Project"));
+    writeFile(directory.filePath("Project/note.txt"));
+    FileChooser chooser(request(R"({"mode":"OpenFile"})", directory.path()));
+    fm::ChooserWindow chooserWindow(chooser);
+    ui::Window& window = *chooserWindow.window();
+    chooserWindow.show();
+    ASSERT_TRUE(runUntil(s_app->loop(), [&] { return listed(chooser, 1); }));
+    window.grab();
+    const double width = window.size().width;
+    const double height = window.size().height;
+
+    // A row, the space under the rows, and the places.
+    for (const ui::PointF point : {ui::PointF {width / 2, 100}, ui::PointF {width / 2, height / 2},
+                                   ui::PointF {60, 60}}) {
+        SCOPED_TRACE(::testing::Message() << point.x << ", " << point.y);
+        chooser.activate(rowFor(chooser, "Project"));
+        ASSERT_TRUE(runUntil(s_app->loop(), [&] { return listed(chooser, 1) && rowFor(chooser, "note.txt") == 0; }));
+        window.grab();
+        ui::TestInput::click(window, point, ui::MouseButton::Back);
+        EXPECT_EQ(chooser.directory(), directory.path());
+        ASSERT_TRUE(runUntil(s_app->loop(), [&] { return listed(chooser, 1) && rowFor(chooser, "Project") == 0; }));
+        window.grab();
+        ui::TestInput::click(window, point, ui::MouseButton::Forward);
+        EXPECT_EQ(chooser.directory(), directory.filePath("Project"));
+        ASSERT_TRUE(runUntil(s_app->loop(), [&] { return listed(chooser, 1) && rowFor(chooser, "note.txt") == 0; }));
+        chooser.back();
+        ASSERT_TRUE(runUntil(s_app->loop(), [&] { return listed(chooser, 1) && rowFor(chooser, "Project") == 0; }));
+    }
 }

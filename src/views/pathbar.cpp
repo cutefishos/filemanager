@@ -245,10 +245,12 @@ int Breadcrumbs::crumbAt(ui::PointF point) const
 
 void Breadcrumbs::pointerPress(const ui::PointerEvent& event)
 {
-    m_pressed = crumbAt(event.position);
+    // The window goes back or forward with these; the crumbs stay inert until the release.
+    const bool sideButton = event.button == ui::MouseButton::Back || event.button == ui::MouseButton::Forward;
+    m_pressed = sideButton ? -1 : crumbAt(event.position);
     m_pressedButton = event.button;
     m_pressPosition = event.position;
-    m_dragged = false;
+    m_dragged = sideButton;
     requestPaint();
 }
 
@@ -361,9 +363,9 @@ public:
     bool acceptsPointer() const override { return true; }
 
 protected:
-    void pointerRelease(const ui::PointerEvent&) override
+    void pointerRelease(const ui::PointerEvent& event) override
     {
-        if (onClicked)
+        if (event.button == ui::MouseButton::Left && onClicked)
             onClicked();
     }
 };

@@ -195,6 +195,8 @@ protected:
     }
     void pointerPress(const ui::PointerEvent& event) override
     {
+        if (event.button != ui::MouseButton::Left)
+            return;
         m_pressed = scopeAt(event.position);
         requestPaint();
     }
@@ -587,6 +589,15 @@ FolderWindow::FolderWindow(FileManagerHost* host, const FolderPage::Start& start
     };
     m_forward->onClicked = [this] {
         if (FolderPage* page = currentPage())
+            page->goForward();
+    };
+    m_window->onPointerPressed = [this](ui::PointF, ui::MouseButton button) {
+        FolderPage* page = currentPage();
+        if (!page)
+            return;
+        if (button == ui::MouseButton::Back)
+            page->goBack();
+        else if (button == ui::MouseButton::Forward)
             page->goForward();
     };
     m_root->row->search->onClicked = [this] { m_pathBar->openSearch(); };

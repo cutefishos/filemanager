@@ -13,6 +13,7 @@
 #include "base/url.h"
 #include "ui/application.h"
 #include "ui/header_button.h"
+#include "ui/label.h"
 #include "ui/menu.h"
 #include "ui/test_driver.h"
 #include "ui/test_input.h"
@@ -21,6 +22,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <filesystem>
 #include <memory>
 
@@ -280,6 +282,163 @@ TEST(HeaderTest, SortByMenuChoosesTheDirection)
     EXPECT_EQ(preferences.trashSortMode(), trashMode);
     EXPECT_FALSE(preferences.sortDesc());
     preferences.setTrashSort(trashMode, trashDesc);
+}
+
+// The side buttons go through the folder history wherever the pointer is, and
+// act on nothing under it.
+TEST(HeaderTest, SideButtonsGoBackAndForward)
+{
+    base::EventLoop& loop = s_app->loop();
+    fmtest::TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    std::filesystem::create_directories(directory.filePath("a/b"));
+    const std::string root = directory.path();
+    const std::string a = directory.filePath("a");
+    auto& preferences = fm::Preferences::instance();
+
+    for (const int method : {fm::Preferences::Grid, fm::Preferences::List}) {
+        SCOPED_TRACE(method);
+        preferences.setViewMethod(method);
+        WindowHost host;
+        fm::FolderPage::Start start;
+        start.url = base::url::fromLocalFile(root);
+        fm::FolderWindow folderWindow(&host, start);
+        ui::Window& window = folderWindow.window();
+        folderWindow.show();
+        fm::FolderPage* page = folderWindow.currentPage();
+        fm::FolderModel& model = page->model();
+        const auto listed = [&](const std::string& path) {
+            const bool ready = runUntil(loop, [&] {
+                return page->currentUrl() == path && model.status() == fm::FolderModel::Status::Ready
+                        && model.count() == 1;
+            });
+            window.grab();
+            return ready;
+        };
+        ASSERT_TRUE(listed(root));
+        page->openUrl(a);
+        ASSERT_TRUE(listed(a));
+
+        fm::FolderView* view = page->view();
+        const bool grid = method == fm::Preferences::Grid;
+        const ui::PointF onItem = view->mapToWindow({70, view->headerHeight() + (grid ? 50 : 20)});
+        const ui::PointF empty = view->mapToWindow({view->geometry().width / 2, view->geometry().height - 40});
+        ui::View* pathBar = findView(window.contentView(), "pathBar");
+        ASSERT_NE(pathBar, nullptr);
+        const ui::PointF header = pathBar->mapToWindow({20, pathBar->geometry().height / 2});
+
+        ui::TestInput::click(window, onItem);
+        ASSERT_TRUE(model.isSelected(0));
+
+        for (const ui::PointF point : {onItem, empty, header}) {
+            SCOPED_TRACE(::testing::Message() << point.x << ", " << point.y);
+            model.clearSelection();
+            ui::TestInput::click(window, point, ui::MouseButton::Back);
+            ASSERT_TRUE(listed(root));
+            // Nowhere further back.
+            ui::TestInput::click(window, point, ui::MouseButton::Back);
+            ASSERT_TRUE(listed(root));
+            model.clearSelection();
+            ui::TestInput::click(window, point, ui::MouseButton::Forward);
+            ASSERT_TRUE(listed(a));
+            EXPECT_FALSE(model.hasSelection());
+            ui::TestInput::click(window, point, ui::MouseButton::Forward);
+            ASSERT_TRUE(listed(a));
+            EXPECT_FALSE(model.hasSelection());
+        }
+
+        // The selection stays where a side button has nowhere to go.
+        model.setSelected(0);
+        ui::TestInput::click(window, empty, ui::MouseButton::Forward);
+        EXPECT_TRUE(model.hasSelection());
+    }
+    preferences.setViewMethod(fm::Preferences::Grid);
+}
+
+// Nor do they press the crumb of the folded folders or a search's clear button.
+TEST(HeaderTest, SideButtonsLeaveThePathBarAlone)
+{
+    base::EventLoop& loop = s_app->loop();
+    fmtest::TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    const std::string root = directory.path();
+    std::string deep = root;
+    for (int i = 0; i < 8; ++i)
+        deep += "/a folder with a long name " + std::to_string(i);
+    std::filesystem::create_directories(deep);
+
+    WindowHost host;
+    fm::FolderPage::Start start;
+    start.url = base::url::fromLocalFile(root);
+    fm::FolderWindow folderWindow(&host, start);
+    ui::Window& window = folderWindow.window();
+    folderWindow.show();
+    fm::FolderPage* page = folderWindow.currentPage();
+    fm::FolderModel& model = page->model();
+    const auto listed = [&](const std::string& path) {
+        const bool ready = runUntil(loop, [&] {
+            return page->currentUrl() == path && model.status() == fm::FolderModel::Status::Ready;
+        });
+        window.grab();
+        return ready;
+    };
+    const auto menuOpen = [&] {
+        const auto& windows = s_app->windows();
+        return std::any_of(windows.begin(), windows.end(), [&](const ui::Window* popup) {
+            return popup->isPopup() && popup->parentWindow() == &window && !popup->isHidden();
+        });
+    };
+    ASSERT_TRUE(listed(root));
+    page->openUrl(deep);
+    ASSERT_TRUE(listed(deep));
+
+    ui::View* pathBar = findView(window.contentView(), "pathBar");
+    ASSERT_NE(pathBar, nullptr);
+    ui::View* crumbs = findView(pathBar, "breadcrumbs");
+    ASSERT_NE(crumbs, nullptr);
+    ui::Label* fold = nullptr;
+    for (const auto& child : crumbs->children()) {
+        if (auto* label = dynamic_cast<ui::Label*>(child.get()); label && label->text() == "…")
+            fold = label;
+    }
+    ASSERT_NE(fold, nullptr);
+    ASSERT_TRUE(fold->isVisible());
+    const ui::PointF onFold = fold->mapToWindow({fold->geometry().width / 2, fold->geometry().height / 2});
+
+    ui::TestInput::click(window, onFold, ui::MouseButton::Forward);
+    EXPECT_FALSE(menuOpen());
+    EXPECT_EQ(page->currentUrl(), deep);
+    ui::TestInput::click(window, onFold, ui::MouseButton::Back);
+    EXPECT_FALSE(menuOpen());
+    ASSERT_TRUE(listed(root));
+    ui::TestInput::click(window, onFold, ui::MouseButton::Forward);
+    EXPECT_FALSE(menuOpen());
+    ASSERT_TRUE(listed(deep));
+
+    model.setSearchText("nothing");
+    window.grab();
+    ui::View* editor = findView(pathBar, "pathEditor");
+    ASSERT_NE(editor, nullptr);
+    ASSERT_TRUE(editor->isVisible());
+    const ui::RectF bar = pathBar->geometry();
+    const ui::PointF onClear = pathBar->mapToWindow({bar.width - 14, bar.height / 2});
+
+    ui::TestInput::click(window, onClear, ui::MouseButton::Forward);
+    EXPECT_EQ(model.searchText(), "nothing");
+    ui::TestInput::click(window, onClear);
+    EXPECT_EQ(model.searchText(), "");
+    window.grab();
+
+    model.setSearchText("nothing");
+    window.grab();
+    ui::TestInput::click(window, onClear, ui::MouseButton::Back);
+    EXPECT_EQ(model.searchText(), "");
+    EXPECT_EQ(page->currentUrl(), deep);
+    ASSERT_TRUE(listed(deep));
+
+    // The left button does open the folded folders.
+    ui::TestInput::click(window, onFold);
+    EXPECT_TRUE(menuOpen());
 }
 
 // A new session language takes the text again where the user was: the tabs,

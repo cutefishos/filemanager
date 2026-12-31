@@ -173,6 +173,8 @@ protected:
 
     void pointerPress(const ui::PointerEvent& event) override
     {
+        if (event.button != ui::MouseButton::Left)
+            return;
         m_pressed = rowAt(event.position);
         requestPaint();
     }
@@ -764,6 +766,12 @@ ChooserWindow::ChooserWindow(FileChooser& chooser)
     m_root = root.get();
     m_window->setContentView(std::move(root));
     m_window->onCloseRequested = [this] { m_chooser.cancel(); };
+    m_window->onPointerPressed = [this](ui::PointF, ui::MouseButton button) {
+        if (button == ui::MouseButton::Back)
+            m_chooser.back();
+        else if (button == ui::MouseButton::Forward)
+            m_chooser.forward();
+    };
 
     const std::string parent = chooser.request()["parent_window"].toString();
     if (parent.starts_with("wayland:"))

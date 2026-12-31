@@ -314,6 +314,8 @@ protected:
 
     void pointerPress(const ui::PointerEvent& event) override
     {
+        if (event.button == ui::MouseButton::Back || event.button == ui::MouseButton::Forward)
+            return;
         m_pressedRow = rowAt(event.position);
         m_press = event.position;
         m_pressedButton = event.button;
