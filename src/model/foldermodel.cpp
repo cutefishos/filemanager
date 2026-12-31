@@ -1324,7 +1324,7 @@ void FolderModel::keyDeletePress()
 
 void FolderModel::restoreFromTrash()
 {
-    if (m_selection.empty() || !action("restore").visible)
+    if (m_selection.empty() || !action("restore").visible || !action("restore").enabled)
         return;
     OperationsClient::instance().restore(selectedUrls());
 }
@@ -1803,7 +1803,11 @@ void FolderModel::updateActions()
     // The context menu only lists these with a selection; the desktop menu bar always.
     set("copy", !trash, !rows.empty());
     set("cut", !trash, !rows.empty() && canMoveItems && !hasStandardFolder);
-    set("restore", items.size() >= 1 && trash, true);
+    // Only whole items go back; a search also finds files inside a trashed folder.
+    set("restore", items.size() >= 1 && trash,
+        !searching || std::all_of(items.begin(), items.end(), [](const FileItemPtr& file) {
+            return file->url.starts_with("trash:/") && std::count(file->url.begin(), file->url.end(), '/') == 2;
+        }));
     set("openWith", items.size() == 1 && !trash && !hasDir, true);
     set("showInFolder", searching && rows.size() == 1, true);
 
