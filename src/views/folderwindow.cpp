@@ -1339,6 +1339,20 @@ void FolderWindow::buildMainMenu()
         if (!trash)
             sortItem(tr("Type"), Preferences::Type);
         sortItem(tr("Size"), Preferences::Size);
+        sort->addSeparator();
+        const bool sortDesc = trash ? preferences.trashSortDesc() : preferences.sortDesc();
+        const auto directionItem = [&](const std::string& text, bool descending) {
+            const size_t index = sort->addItem(text, [trash, descending] {
+                Preferences& preferences = Preferences::instance();
+                if (trash)
+                    preferences.setTrashSort(preferences.trashSortMode(), descending);
+                else
+                    preferences.setSort(preferences.sortMode(), descending);
+            });
+            sort->setItemChecked(index, sortDesc == descending);
+        };
+        directionItem(tr("Ascending"), false);
+        directionItem(tr("Descending"), true);
     };
 
     ui::Menu* go = m_mainMenu->addSubmenu(tr("Go"));

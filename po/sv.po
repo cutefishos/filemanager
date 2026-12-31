@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: filemanager\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-12 23:30+0800\n"
+"POT-Creation-Date: 2026-12-31 22:14+0800\n"
 "PO-Revision-Date: 2026-12-03 21:16+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -932,7 +932,8 @@ msgstr "Mapp"
 msgid "Application"
 msgstr "Program"
 
-#: src/model/foldermodel.cpp src/model/places.cpp src/views/folderwindow.cpp
+#: src/model/foldermodel.cpp src/model/pathbarmodel.cpp src/model/places.cpp
+#: src/views/folderwindow.cpp
 msgid "Trash"
 msgstr "Papperskorgen"
 
@@ -1203,11 +1204,11 @@ msgstr "Hitta"
 msgid "Close Window"
 msgstr "Stäng fönstret"
 
-#: src/views/folderwindow.cpp
+#: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Icons"
 msgstr "som ikoner"
 
-#: src/views/folderwindow.cpp
+#: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as List"
 msgstr "som lista"
 
@@ -1242,6 +1243,14 @@ msgstr "Typ"
 #: src/views/folderwindow.cpp src/views/listview.cpp
 msgid "Size"
 msgstr "Storlek"
+
+#: src/views/folderwindow.cpp
+msgid "Ascending"
+msgstr "Stigande"
+
+#: src/views/folderwindow.cpp
+msgid "Descending"
+msgstr "Fallande"
 
 #: src/views/folderwindow.cpp
 msgid "Go"

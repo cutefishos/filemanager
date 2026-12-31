@@ -14,6 +14,7 @@
 #include "ui/application.h"
 #include "ui/header_button.h"
 #include "ui/menu.h"
+#include "ui/test_driver.h"
 #include "ui/test_input.h"
 #include "ui/text_area.h"
 #include "ui/window.h"
@@ -220,6 +221,65 @@ TEST(HeaderTest, WindowShowsItsMenusInTheMenuBar)
     file->onAboutToShow();
     folderWindow.reset();
     fmtest::runFor(loop, 50);
+}
+
+// Sort By offers the direction beside the column, in icon view too, and the
+// Trash keeps a direction of its own.
+TEST(HeaderTest, SortByMenuChoosesTheDirection)
+{
+    base::EventLoop& loop = s_app->loop();
+    fmtest::TemporaryDir directory;
+    ASSERT_TRUE(directory.isValid());
+    for (const char* name : {"a.txt", "b.txt", "c.txt"})
+        ASSERT_TRUE(fmtest::writeFile(directory.filePath(name)));
+    auto& preferences = fm::Preferences::instance();
+    preferences.setViewMethod(fm::Preferences::Grid);
+    preferences.setSort(fm::Preferences::Name, false);
+    const int trashMode = preferences.trashSortMode();
+    const bool trashDesc = preferences.trashSortDesc();
+
+    WindowHost host;
+    fm::FolderPage::Start start;
+    start.url = base::url::fromLocalFile(directory.path());
+    fm::FolderWindow folderWindow(&host, start);
+    ui::Window& window = folderWindow.window();
+    folderWindow.show();
+    fm::FolderModel& model = folderWindow.currentPage()->model();
+    ASSERT_TRUE(runUntil(loop, [&] { return model.status() == fm::FolderModel::Status::Ready && model.count() == 3; }));
+    EXPECT_EQ(model.item(0)->name, "a.txt");
+
+    ui::TestDriver driver(window, [](const std::string& message) { ADD_FAILURE() << message; });
+    const auto choose = [&](const std::string& item) {
+        // View, and in it Sort By.
+        ui::Menu* sort = window.mainMenu()->submenu(3)->submenu(3);
+        ASSERT_TRUE(sort);
+        sort->popup(&window, {100, 100});
+        driver.choosePopupItem(item);
+        fmtest::runFor(loop, 50);
+    };
+
+    choose("Descending");
+    EXPECT_TRUE(preferences.sortDesc());
+    EXPECT_EQ(preferences.sortMode(), fm::Preferences::Name);
+    ASSERT_TRUE(runUntil(loop, [&] { return model.count() == 3 && model.item(0)->name == "c.txt"; }));
+
+    // Another column keeps the direction.
+    choose("Size");
+    EXPECT_TRUE(preferences.sortDesc());
+    EXPECT_EQ(preferences.sortMode(), fm::Preferences::Size);
+    choose("Name");
+    choose("Ascending");
+    EXPECT_FALSE(preferences.sortDesc());
+    ASSERT_TRUE(runUntil(loop, [&] { return model.count() == 3 && model.item(0)->name == "a.txt"; }));
+    EXPECT_EQ(preferences.trashSortDesc(), trashDesc);
+
+    folderWindow.currentPage()->openUrl("trash:/");
+    ASSERT_TRUE(model.isTrash());
+    choose(trashDesc ? "Ascending" : "Descending");
+    EXPECT_EQ(preferences.trashSortDesc(), !trashDesc);
+    EXPECT_EQ(preferences.trashSortMode(), trashMode);
+    EXPECT_FALSE(preferences.sortDesc());
+    preferences.setTrashSort(trashMode, trashDesc);
 }
 
 // A new session language takes the text again where the user was: the tabs,

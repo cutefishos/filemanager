@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: cutefish-filemanager\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-12 23:30+0800\n"
+"POT-Creation-Date: 2026-12-31 22:14+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -932,7 +932,8 @@ msgstr ""
 msgid "Application"
 msgstr ""
 
-#: src/model/foldermodel.cpp src/model/places.cpp src/views/folderwindow.cpp
+#: src/model/foldermodel.cpp src/model/pathbarmodel.cpp src/model/places.cpp
+#: src/views/folderwindow.cpp
 msgid "Trash"
 msgstr ""
 
@@ -1203,11 +1204,11 @@ msgstr ""
 msgid "Close Window"
 msgstr ""
 
-#: src/views/folderwindow.cpp
+#: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as Icons"
 msgstr ""
 
-#: src/views/folderwindow.cpp
+#: src/views/folderwindow.cpp src/views/viewmodebuttons.cpp
 msgid "as List"
 msgstr ""
 
@@ -1241,6 +1242,14 @@ msgstr ""
 
 #: src/views/folderwindow.cpp src/views/listview.cpp
 msgid "Size"
+msgstr ""
+
+#: src/views/folderwindow.cpp
+msgid "Ascending"
+msgstr ""
+
+#: src/views/folderwindow.cpp
+msgid "Descending"
 msgstr ""
 
 #: src/views/folderwindow.cpp
