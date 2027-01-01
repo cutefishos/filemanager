@@ -52,6 +52,7 @@ public:
     void updateSelection(const std::string& path);
     // The Connect to Server dialog, over the window.
     void connectToServer();
+    void showDeviceError(const std::string& message);
 
     std::function<void(const std::string& path)> onClicked;
     std::function<void(const std::string& path)> onOpenInNewTab;
@@ -70,7 +71,6 @@ private:
                      bool anonymousAllowed, bool retry);
     void askHostKey(const std::string& address, const std::string& fingerprint, bool changed);
     void askPassphrase(std::string udi, std::string name);
-    void showDeviceError(const std::string& message);
     void removeConfirm(ui::ConfirmDialog* dialog);
 
     std::unique_ptr<PlacesModel> m_places;

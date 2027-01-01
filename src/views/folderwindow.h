@@ -107,6 +107,7 @@ private:
         std::vector<base::Subscription> subscriptions;
     };
 
+    void finishClose();
     void updateMounts();
     void recoverFolder(FolderPage* page);
     void insertTab(Tab tab, int index);

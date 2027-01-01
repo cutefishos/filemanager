@@ -16,6 +16,7 @@
 #include <systemd/sd-bus.h>
 
 #include <filesystem>
+#include <optional>
 
 using namespace cutefish;
 using base::dbus::Connection;
@@ -187,6 +188,24 @@ TEST(PlacesModelTest, EncryptedAndInternalDisks)
         objects[ObjectPath{kCleartext}][kService + ".Filesystem"] = mountPoints("/media/Stick");
         call.reply(std::string("/media/Stick"));
     });
+    std::optional<MethodCall> pendingUnmount;
+    cleartext.addMethod("Unmount", "a{sv}", "", [&](MethodCall& call) {
+        pendingUnmount = call;
+        auto& filesystem = objects[ObjectPath{kCleartext}][kService + ".Filesystem"];
+        filesystem = mountPoints("");
+        service->emitSignal(kCleartext, "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                            kService + ".Filesystem", filesystem, std::vector<std::string>());
+    });
+    std::optional<MethodCall> pendingLock;
+    encrypted.addMethod("Lock", "a{sv}", "", [&](MethodCall& call) {
+        if (!pendingLock) {
+            pendingLock = call;
+            return;
+        }
+        objects.erase(ObjectPath{kCleartext});
+        objects[ObjectPath{kStick}][kService + ".Encrypted"]["CleartextDevice"] = Variant(ObjectPath{"/"});
+        call.reply();
+    });
     ASSERT_TRUE(encrypted.publish() && cleartext.publish());
 
     TemporaryDir config;
@@ -240,4 +259,31 @@ TEST(PlacesModelTest, EncryptedAndInternalDisks)
     EXPECT_EQ(stick.path(), "/media/Stick");
     EXPECT_EQ(unlockFailures.size(), 1u);
     EXPECT_TRUE(failed.empty());
+
+    // The last tab can close on the mount change before Unmount replies.
+    int finished = 0;
+    const auto subscription = places.teardownsFinished.connect([&] { ++finished; });
+    places.requestTeardown(stickRow);
+    ASSERT_TRUE(fmtest::runUntil(loop, [&] {
+        return pendingUnmount && !places.at(stickRow).accessible;
+    }));
+    EXPECT_TRUE(places.teardownPending());
+    EXPECT_EQ(finished, 0);
+    pendingUnmount->reply();
+    ASSERT_TRUE(fmtest::runUntil(loop, [&] { return pendingLock.has_value(); }));
+    EXPECT_TRUE(places.teardownPending());
+    pendingLock->replyError("org.freedesktop.UDisks2.Error.Failed", "Lock failed");
+    ASSERT_TRUE(fmtest::runUntil(loop, [&] { return !failed.empty(); }));
+    EXPECT_FALSE(places.teardownPending());
+    EXPECT_EQ(finished, 1);
+    EXPECT_FALSE(places.at(stickRow).locked);
+
+    // Retry on the unmounted volume. Only Lock remains.
+    places.requestTeardown(stickRow);
+    ASSERT_TRUE(fmtest::runUntil(loop, [&] { return places.at(stickRow).locked; }));
+    EXPECT_FALSE(places.teardownPending());
+    EXPECT_EQ(finished, 2);
+    places.requestSetup(stickRow);
+    EXPECT_EQ(asked.size(), 2u);
+    EXPECT_EQ(failed.size(), 1u);
 }

@@ -131,6 +131,7 @@ PlacesModel::PlacesModel(bool volumes, std::string settingsFile, base::dbus::Con
         m_subscriptions.push_back(m_volumes->volumeChanged.connect([this](const std::string& id) { deviceAdded(id); }));
         m_subscriptions.push_back(m_volumes->operationFinished.connect(
                 [this](const std::string& id, const std::string& operation, const std::string& path) {
+                    finishTeardown(operation);
                     if (operation == "unlock")
                         unlocked.emit(id);
                     if ((operation != "mount" && operation != "unlock") || path.empty())
@@ -148,6 +149,7 @@ PlacesModel::PlacesModel(bool volumes, std::string settingsFile, base::dbus::Con
                 }));
         m_subscriptions.push_back(m_volumes->operationFailed.connect(
                 [this](const std::string& id, const std::string& operation, const std::string& message) {
+                    finishTeardown(operation);
                     if (operation == "unlock")
                         unlockFailed.emit(id, false);
                     else
@@ -568,6 +570,14 @@ void PlacesModel::unmountLocation(const std::string& id)
     });
 }
 
+void PlacesModel::finishTeardown(const std::string& operation)
+{
+    if (operation != "unmount" && operation != "eject")
+        return;
+    if (--m_pendingTeardowns == 0)
+        teardownsFinished.emit();
+}
+
 void PlacesModel::requestEject(int row)
 {
     if (row < 0 || row >= count() || !at(row).isDevice())
@@ -575,8 +585,10 @@ void PlacesModel::requestEject(int row)
     const std::string id = at(row).udi;
     if (isMountId(id))
         unmountLocation(id);
-    else if (m_volumes)
+    else if (m_volumes) {
+        ++m_pendingTeardowns;
         m_volumes->eject(id);
+    }
 }
 
 void PlacesModel::requestTeardown(int row)
@@ -586,8 +598,10 @@ void PlacesModel::requestTeardown(int row)
     const std::string id = at(row).udi;
     if (isMountId(id))
         unmountLocation(id);
-    else if (m_volumes)
+    else if (m_volumes) {
+        ++m_pendingTeardowns;
         m_volumes->unmount(id);
+    }
 }
 
 } // namespace fm

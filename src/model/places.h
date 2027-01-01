@@ -79,6 +79,7 @@ public:
     void requestSetup(int row);
     void requestEject(int row);
     void requestTeardown(int row);
+    bool teardownPending() const { return m_pendingTeardowns != 0; }
 
     std::vector<std::string> recentServers() const;
     void removeRecentServer(const std::string& address);
@@ -93,6 +94,7 @@ public:
     void answerPassphrase(const std::string& udi, const std::string& passphrase);
 
     base::Signal<> changed;
+    base::Signal<> teardownsFinished;
     base::Signal<> favoritesChanged;
     base::Signal<std::string> deviceSetupDone;
     base::Signal<std::string> deviceOperationFailed;
@@ -118,9 +120,11 @@ private:
     void deviceAdded(const std::string& id);
     void deviceRemoved(const std::string& id);
     void setVolume(Place& place, const files::Volume& volume);
+    void finishTeardown(const std::string& operation);
     void unmountLocation(const std::string& id);
 
     std::vector<Place> m_items;
+    int m_pendingTeardowns = 0;
     std::unique_ptr<files::VolumeManager> m_volumes;
     std::map<std::string, base::dbus::VariantMap> m_connecting;
     std::vector<base::Subscription> m_subscriptions;

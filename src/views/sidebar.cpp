@@ -578,8 +578,6 @@ SideBar::SideBar(double headerHeight)
             }));
     m_subscriptions.push_back(m_places->passphraseRequested.connect(
             [this](std::string udi, std::string name) { askPassphrase(std::move(udi), std::move(name)); }));
-    m_subscriptions.push_back(m_places->deviceOperationFailed.connect(
-            [this](const std::string& message) { showDeviceError(message); }));
     m_list->rebuild();
 }
 
