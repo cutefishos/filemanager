@@ -5,6 +5,7 @@
 #include "core/common.h"
 #include "core/standardfolders.h"
 
+#include "base/appimage.h"
 #include "base/application_bundle.h"
 #include "base/application_registry.h"
 #include "base/dbus.h"
@@ -185,9 +186,17 @@ static bool isBundle(const std::string& path)
     return !base::bundle::bundlePath(path).empty() && base::mime::typeForFile(path) == "inode/directory";
 }
 
+static bool isAppImage(const std::string& path)
+{
+    if (base::appimage::appImagePath(path).empty())
+        return false;
+    struct stat st{};
+    return stat(path.c_str(), &st) == 0 && S_ISREG(st.st_mode);
+}
+
 bool launchFile(const std::string& path)
 {
-    if (isDesktopFile(path) || isBundle(path))
+    if (isDesktopFile(path) || isBundle(path) || isAppImage(path))
         return launchApplication(path);
     return startCommand({path});
 }

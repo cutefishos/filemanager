@@ -10,6 +10,7 @@
 #include "core/standardfolders.h"
 #include "core/thumbnails.h"
 
+#include "base/appimage.h"
 #include "base/application_registry.h"
 #include "base/dbus.h"
 #include "base/event_loop.h"
@@ -1212,9 +1213,19 @@ void FolderModel::openSelected()
             continue;
         }
 
+        // Installed AppImages run directly; others ask first, as programs do.
+        if ((mimeType == "application/x-iso9660-appimage" || mimeType == "application/vnd.appimage"
+             || !base::appimage::appImagePath(file->path).empty())
+            && file->isLocalFile()) {
+            if (base::ApplicationRegistry::instance().installedById(file->path))
+                launcher::launchFile(file->path);
+            else if (m_host)
+                m_host->confirmLaunch(file->path);
+            continue;
+        }
+
         // A program's mode bits and owner come with the medium it is on, so every one asks first.
-        if (mimeType == "application/x-executable" || mimeType == "application/x-sharedlib"
-            || mimeType == "application/x-iso9660-appimage" || mimeType == "application/vnd.appimage") {
+        if (mimeType == "application/x-executable" || mimeType == "application/x-sharedlib") {
             if (m_host)
                 m_host->confirmLaunch(file->path);
             continue;

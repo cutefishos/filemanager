@@ -5,6 +5,7 @@
 #include "core/config.h"
 #include "core/standardfolders.h"
 
+#include "base/appimage.h"
 #include "base/application_bundle.h"
 #include "base/desktop_entry.h"
 #include "base/file.h"
@@ -78,6 +79,13 @@ DirectoryLister::DirectoryLister()
             if (const auto bundle = base::bundle::read(item.localPath(), {})) {
                 item.setMimeType(base::bundle::kType);
                 item.setIconName(bundle->icon.empty() ? kBundleIconFallback : bundle->icon);
+            }
+            return;
+        }
+        if (item.isFile() && !base::appimage::appImagePath(item.localPath()).empty()) {
+            if (const auto entry = base::appimage::read(item.localPath())) {
+                if (!entry->icon.empty())
+                    item.setIconName(entry->icon);
             }
             return;
         }
