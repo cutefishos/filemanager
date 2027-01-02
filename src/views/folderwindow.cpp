@@ -3,6 +3,7 @@
 
 #include "views/colors.h"
 #include "views/folderwindow.h"
+#include "core/notifications.h"
 #include "core/preferences.h"
 #include "core/standardfolders.h"
 #include "model/places.h"
@@ -666,6 +667,12 @@ FolderWindow::FolderWindow(FileManagerHost* host, const FolderPage::Start& start
                 closeTab(i);
         }
     }));
+    m_subscriptions.push_back(m_sidebar->places().deviceOperationFailed.connect([this](const std::string& message) {
+        if (m_closed)
+            notifications::show("cutefish-filemanager", "drive-removable-media", message, 5000);
+        else
+            m_sidebar->showDeviceError(message);
+    }));
     m_subscriptions.push_back(m_sidebar->places().changed.connect([this] { updateMounts(); }));
     updateMounts();
 
@@ -736,9 +743,23 @@ void FolderWindow::show()
 
 void FolderWindow::close()
 {
-    // The window goes on the next turn, not from inside its own handlers.
+    if (m_closed)
+        return;
     m_closed = true;
     m_window->hide();
+
+    // Losing the mount can close the last tab before UDisks replies to
+    // Unmount. Keep the sidebar's VolumeManager alive through Lock/Eject.
+    if (m_sidebar->places().teardownPending()) {
+        m_subscriptions.push_back(m_sidebar->places().teardownsFinished.connect([this] { finishClose(); }));
+        return;
+    }
+    finishClose();
+}
+
+void FolderWindow::finishClose()
+{
+    // Destroy the window outside its own handlers.
     base::EventLoop::current()->post([this, alive = m_alive] {
         if (*alive)
             m_host->windowClosed(this);
